@@ -14,8 +14,8 @@
     "city": "臺中市",
     "district": "沙鹿區",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.2384605,
+    "longitude": 120.561409
   },
   {
     "id": "temple_03",
@@ -23,8 +23,8 @@
     "city": "臺中市",
     "district": "沙鹿區",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.2227802,
+    "longitude": 120.5708008
   },
   {
     "id": "temple_04",
@@ -32,8 +32,8 @@
     "city": "臺中市",
     "district": "沙鹿區",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.2178192,
+    "longitude": 120.5676346
   },
   {
     "id": "temple_05",
@@ -41,8 +41,8 @@
     "city": "臺中市",
     "district": "大肚區",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.1384718,
+    "longitude": 120.5503098
   },
   {
     "id": "temple_06",
@@ -50,8 +50,8 @@
     "city": "臺中市",
     "district": "大肚區",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.1299273,
+    "longitude": 120.5544673
   },
   {
     "id": "temple_07",
@@ -59,8 +59,8 @@
     "city": "臺中市",
     "district": "大肚區",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.112047,
+    "longitude": 120.5781583
   },
   {
     "id": "temple_08",
@@ -68,8 +68,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.0999107,
+    "longitude": 120.5720978
   },
   {
     "id": "temple_09",
@@ -77,8 +77,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.1025162,
+    "longitude": 120.5614014
   },
   {
     "id": "temple_10",
@@ -86,8 +86,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.1037598,
+    "longitude": 120.5483017
   },
   {
     "id": "temple_11",
@@ -104,8 +104,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.0958483,
+    "longitude": 120.54589
   },
   {
     "id": "temple_13",
@@ -131,8 +131,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.0867195,
+    "longitude": 120.5363007
   },
   {
     "id": "temple_16",
@@ -140,8 +140,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "第一天駐駕",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.067726,
+    "longitude": 120.538514
   },
   {
     "id": "temple_17",
@@ -149,8 +149,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.0614491,
+    "longitude": 120.5347977
   },
   {
     "id": "temple_18",
@@ -158,8 +158,8 @@
     "city": "彰化縣",
     "district": "大村鄉",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.9777393,
+    "longitude": 120.5723038
   },
   {
     "id": "temple_19",
@@ -167,8 +167,8 @@
     "city": "彰化縣",
     "district": "花壇鄉",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.0429707,
+    "longitude": 120.5474014
   },
   {
     "id": "temple_20",
@@ -176,8 +176,8 @@
     "city": "彰化縣",
     "district": "花壇鄉",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.0233307,
+    "longitude": 120.5490036
   },
   {
     "id": "temple_21",
@@ -194,8 +194,8 @@
     "city": "彰化縣",
     "district": "員林市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.9600391,
+    "longitude": 120.5707016
   },
   {
     "id": "temple_23",
@@ -203,8 +203,8 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.7935104,
+    "longitude": 120.4595032
   },
   {
     "id": "temple_24",
@@ -221,8 +221,8 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.8005409,
+    "longitude": 120.4570007
   },
   {
     "id": "temple_26",
@@ -230,8 +230,8 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.7963791,
+    "longitude": 120.4539719
   },
   {
     "id": "temple_27",
@@ -239,8 +239,8 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.797169,
+    "longitude": 120.46463
   },
   {
     "id": "temple_28",
@@ -248,8 +248,8 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "第二天、第五天駐駕",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.8013401,
+    "longitude": 120.460701
   },
   {
     "id": "temple_29",
@@ -257,8 +257,8 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.7828407,
+    "longitude": 120.4851227
   },
   {
     "id": "temple_30",
@@ -275,8 +275,8 @@
     "city": "雲林縣",
     "district": "虎尾鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.7073879,
+    "longitude": 120.4276962
   },
   {
     "id": "temple_32",
@@ -284,8 +284,8 @@
     "city": "嘉義縣",
     "district": "新港鄉",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.5566196,
+    "longitude": 120.3479004
   },
   {
     "id": "temple_33",
