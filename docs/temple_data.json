@@ -95,8 +95,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.1004835,
+    "longitude": 120.5424927
   },
   {
     "id": "temple_12",
@@ -122,8 +122,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "西勢里",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.08467,
+    "longitude": 120.5338946
   },
   {
     "id": "temple_15",
@@ -185,8 +185,8 @@
     "city": "彰化縣",
     "district": "員林市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.964273,
+    "longitude": 120.571112
   },
   {
     "id": "temple_22",
@@ -212,8 +212,8 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.802662,
+    "longitude": 120.459583
   },
   {
     "id": "temple_25",
@@ -266,8 +266,8 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.792868,
+    "longitude": 120.456833
   },
   {
     "id": "temple_31",
