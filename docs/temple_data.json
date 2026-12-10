@@ -293,8 +293,8 @@
     "city": "彰化縣",
     "district": "北斗鎮",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 23.872772,
+    "longitude": 120.525272
   },
   {
     "id": "temple_34",
@@ -302,8 +302,8 @@
     "city": "彰化縣",
     "district": "彰化市",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.076535,
+    "longitude": 120.543602
   },
   {
     "id": "temple_35",
@@ -311,7 +311,7 @@
     "city": "臺中市",
     "district": "清水區",
     "notes": "",
-    "latitude": null,
-    "longitude": null
+    "latitude": 24.280557,
+    "longitude": 120.581368
   }
 ]
