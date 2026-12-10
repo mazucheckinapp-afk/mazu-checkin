@@ -286,5 +286,32 @@
     "notes": "",
     "latitude": null,
     "longitude": null
+  },
+  {
+    "id": "temple_33",
+    "name": "北斗奠安宮",
+    "city": "彰化縣",
+    "district": "北斗鎮",
+    "notes": "",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "id": "temple_34",
+    "name": "彰化天后宮",
+    "city": "彰化縣",
+    "district": "彰化市",
+    "notes": "",
+    "latitude": null,
+    "longitude": null
+  },
+  {
+    "id": "temple_35",
+    "name": "清水朝興宮",
+    "city": "臺中市",
+    "district": "清水區",
+    "notes": "",
+    "latitude": null,
+    "longitude": null
   }
 ]
