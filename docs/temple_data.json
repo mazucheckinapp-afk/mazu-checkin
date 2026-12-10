@@ -3,10 +3,10 @@
     "id": "temple_01",
     "name": "鎮瀾宮",
     "city": "臺中市",
-    "district": "沙鹿區",
-    "notes": "",
-    "latitude": null,
-    "longitude": null
+    "district": "大甲區",
+    "notes": "GPS 試行站",
+    "latitude": 24.345222,
+    "longitude": 120.623583
   },
   {
     "id": "temple_02",
