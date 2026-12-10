@@ -81,7 +81,7 @@ function card(temple, recordOnly = false) {
   const visit = records.get(temple.id);
   const query = hasCoordinates(temple)
     ? [temple.latitude, temple.longitude].join(',')
-    : [temple.city, temple.district, temple.name].join(' ');
+    : temple.address || [temple.city, temple.district, temple.name].join(' ');
   const mark = visit?.verified ? '已取得印章' : visit?.legacy ? '舊版展示打卡' :
     visit ? '已儲存參拜紀錄' : hasCoordinates(temple) ? 'GPS 打卡' : 'GPS 座標待確認';
   const detail = recordOnly ? `
@@ -95,6 +95,7 @@ function card(temple, recordOnly = false) {
     <div class="card-top"><div class="temple-icon">⛩️</div><div>
       <h3>${escapeHtml(temple.name)}</h3><div class="muted">📍 ${escapeHtml(temple.city)}・${escapeHtml(temple.district)}</div>
     </div></div>
+    ${temple.address ? `<div class="muted">${escapeHtml(temple.address)}</div>` : ''}
     ${temple.notes ? `<span class="chip">${escapeHtml(temple.notes)}</span>` : ''}
     <div><span class="chip ${visit ? 'done' : ''}">${mark}</span></div>${detail}
     <div class="actions"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer">🗺️ 地圖導航</a>${action}</div>

@@ -111,10 +111,11 @@
     "id": "temple_13",
     "name": "和美糖聖宮",
     "city": "彰化縣",
-    "district": "彰化市",
+    "district": "和美鎮",
     "notes": "",
     "latitude": null,
-    "longitude": null
+    "longitude": null,
+    "address": "彰化縣和美鎮糖友里糖友一街67-1號"
   },
   {
     "id": "temple_14",
