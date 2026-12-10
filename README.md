@@ -1,19 +1,44 @@
 # 🏮 大甲媽祖遶境 GPS 智慧打卡
 
-包含 Flutter 手機 APP 原始碼，以及 `web-demo/` 瀏覽器互動展示版。
+本專案包含 Flutter 原始碼，以及可部署為 GitHub Pages 的 `docs/` PWA 網站。
+
+## PWA 網站功能
+
+- 探索 32 個宮廟站點、開啟 Google Maps 導航。
+- 在前景使用「開始巡禮」時，提供 50 公尺內站點提醒；切換 App 或鎖定螢幕時會暫停定位提醒。
+- 具有座標的站點可進行 50 公尺 GPS 驗證、拍照打卡與數位印章蒐集。
+- 照片、心得、打卡紀錄與印章均保存於目前裝置的瀏覽器資料庫；不設帳號、不同裝置不會同步。
+- 「問卷調查」會先顯示說明與外部表單提醒；使用者主動點選後才會在新分頁開啟 Google Forms。系統不會自動傳送 GPS 座標、照片、打卡紀錄或其他本機資料至問卷。
+- 「我的印章」已升級為數位巡禮護照。只有 GPS 驗證成功且資料已儲存的站點才會取得印章；舊版有效印章資格會保留。
+- 集滿全部有效印章後，可在本機產生非官方 PNG 巡禮完成紀念證書；姓名或暱稱、證書與分享資料均不會上傳。
 
 ## 啟動 Flutter
 
 1. 安裝 Flutter SDK / Android Studio，確認 `flutter doctor`。
-2. 在本資料夾執行 `flutter create --platforms=android,ios,web .` 產生原生平台檔案（已存在的 lib 程式碼請保留）。
-3. 執行 `flutter pub get`。
-4. Android：參照 `SETUP.md` 加入定位、相機、通知權限。iOS 同理。
-5. 執行 `flutter run`。
+2. 執行 `flutter pub get`。
+3. Android：依 [SETUP.md](SETUP.md) 設定定位、相機與通知權限；iOS 同理。
+4. 執行 `flutter run`。
 
 ## 資料與限制
 
-`assets/temple_data.json` 由使用者提供的《大甲媽祖.pdf》整理，總計 32 間。**PDF 未提供經緯度**，所有座標皆為 null；請在正式啟用打卡前逐筆查證與補入。宮廟名稱及路線不代表已核實的官方年度遶境資訊。現階段定位與 50m 驗證僅在使用者按下打卡時執行；不包含背景 geofencing，亦無雲端照片上傳。Web 照片儲存僅作示範，手機版本會複製到 App 文件目錄。
+`assets/temple_data.json` 由使用者提供的《大甲媽祖.pdf》整理，總計 32 間。宮廟名稱、路線與座標仍應於正式使用前逐筆查證，並以主辦單位與各宮廟的年度公告為準。
 
-## GitHub Pages 展示版
+## GitHub Pages
 
-GitHub Repository → Settings → Pages → Build and deployment → Deploy from a branch → main /docs。網站展示版使用瀏覽器本地儲存模擬打卡，**不代表真實 GPS 驗證**。
+請參閱 [PWA_DEPLOY.md](PWA_DEPLOY.md)；Pages 發布來源為 `main` 分支的 `/docs` 目錄。
+
+## PWA 版本更新
+
+正式版本資訊統一由 `docs/version.json` 管理。目前正式版本為 `1.3.1`；其中的 `cacheVersion`（目前為 `mazu-checkin-v13`）僅供 Service Worker 快取使用，與正式版本號分開。
+
+## 多年度巡禮
+
+每次巡禮都會保存當時的宮廟清單快照與目標數量。封存後建立的新旅程從零開始；舊旅程維持唯讀，歷史照片、心得與印章不會混入新護照。首次升級時，既有打卡會複製到「既有巡禮」，原始 `visits` 資料不會刪除。
+
+系統會在啟動、回到前景、網路恢復及使用者手動檢查時確認版本。新版資源會先下載完成並等待使用者選擇「立即更新」；此時才切換 Service Worker 並重新載入，不需要重新安裝 PWA。選擇「稍後更新」不會中斷目前使用。
+
+更新流程不會清除 IndexedDB、localStorage、打卡紀錄、照片、心得、印章或巡禮進度。
+
+## 印章圖稿
+
+`docs/images/stamps/stamp-manifest.json` 以宮廟唯一 ID 對應印章資源。目前 35 筆對照均使用清楚標示的暫用圖案；正式宮廟專屬圖稿尚待使用者提供及確認。正式圖稿加入時，請保留 ID 對照並更新 Service Worker 預快取清單與版本資訊。

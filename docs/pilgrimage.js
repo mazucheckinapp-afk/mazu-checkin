@@ -1,4 +1,9 @@
 const $ = id => document.getElementById(id);
+const surveyButton = document.querySelector('[data-info="feedback"]');
+if (surveyButton) {
+  surveyButton.dataset.info = 'survey';
+  surveyButton.querySelector('span:last-child').textContent = '問卷調查';
+}
 const radius = 50;
 const maxAccuracy = 30;
 const locationOptions = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
@@ -15,6 +20,7 @@ let watchId = null;
 let touring = false;
 let database;
 let installPrompt;
+let currentJourney;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -23,12 +29,7 @@ function escapeHtml(value) {
 }
 
 function openDatabase() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open('mazu-pilgrimage', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore('visits', { keyPath: 'id' });
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
+  return window.mazuJourneys.open();
 }
 
 function useStore(mode, operation) {
@@ -45,17 +46,10 @@ async function initialize() {
   if (!response.ok) throw new Error('宮廟資料讀取失敗。');
   temples = await response.json();
   try {
-    const old = JSON.parse(localStorage.getItem('mazu_demo_checkins_v2') || '{}');
-    for (const [id, entry] of Object.entries(old || {})) {
-      if (entry) records.set(id, { id, time: entry.time, legacy: true });
-    }
-  } catch {}
-  try {
     database = await openDatabase();
-    for (const visit of await useStore('readonly', store => store.getAll())) {
-      if (visit.deleted) records.delete(visit.id);
-      else records.set(visit.id, visit);
-    }
+    currentJourney = await window.mazuJourneys.initialize(temples);
+    temples = currentJourney.templeSnapshot;
+    for (const visit of await window.mazuJourneys.visits(currentJourney.id)) records.set(visit.id, visit);
   } catch {
     database = null;
     $('appStatus').textContent = '無法開啟本機資料庫。請允許網站儲存資料後重新載入。';
@@ -130,6 +124,16 @@ function render() {
       ? `<button class="stamp" data-stamp="${escapeHtml(temple.id)}"><span class="stamp-mark" aria-hidden="true">🏮</span><strong>${name}</strong><small>已收集</small></button>`
       : `<div class="stamp locked"><strong>${name}</strong><small>${hasCoordinates(temple) ? '尚未取得' : 'GPS 尚未開放'}</small></div>`;
   }).join('');
+  document.dispatchEvent(new CustomEvent('mazu-render', { detail: { temples, records, journey: currentJourney } }));
+}
+
+async function loadJourney(journey) {
+  currentJourney = journey;
+  temples = journey.templeSnapshot;
+  records.clear();
+  for (const visit of await window.mazuJourneys.visits(journey.id)) records.set(visit.id, visit);
+  render();
+  selectPanel('stamps');
 }
 
 function selectPanel(id) {
@@ -142,6 +146,45 @@ function selectPanel(id) {
   document.querySelectorAll('.panel').forEach(panel => panel.classList.toggle('active', panel.id === id));
   window.scrollTo(0, 0);
 }
+
+const informationEntries = {
+  guide: {
+    title: '使用說明',
+    body: `<h3>開始巡禮</h3><p>可從「宮廟探索」搜尋站點、查看地圖導航；需要時請點選「取得定位」查看目前位置。</p><h3>拍照打卡</h3><p>選擇站點後可拍攝或選取一至兩張照片，並留下最多 100 字心得。具有 GPS 座標的站點，儲存時會以 50 公尺距離及定位精度進行驗證。</p><h3>資料保存</h3><p>打卡紀錄、照片與印章僅保存在目前裝置的瀏覽器中；清除網站資料或更換裝置後可能無法保留。</p>`
+  },
+  terms: {
+    title: '使用條款',
+    body: `<h3>服務性質</h3><p>本系統為非官方的巡禮輔助工具，提供宮廟探索、個人打卡與本機紀錄功能，不代表主辦單位、宮廟或任何政府機關。</p><h3>資訊使用</h3><p>遶境路線、站點與活動資訊可能隨年度調整，請以主辦單位與各宮廟的正式公告為準。</p><h3>使用責任</h3><p>請依現場指示與交通規則使用本系統；本機打卡與數位印章不構成活動資格、官方證明或任何獎勵依據。</p>`
+  },
+  privacy: {
+    title: '隱私權政策',
+    body: `<h3>定位資料</h3><p>定位僅在您主動使用「取得定位」、「開始巡禮」或儲存需驗證的打卡時，由瀏覽器處理。本系統不設帳號，也不將定位資料上傳至伺服器。</p><h3>照片與心得</h3><p>您選擇的照片、心得與打卡時間儲存於此裝置的瀏覽器資料庫。清除瀏覽器網站資料可能造成資料遺失。</p><h3>外部服務</h3><p>點選地圖導航後會前往 Google Maps；其資料處理方式依 Google 的服務與隱私權政策為準。</p>`
+  },
+  safety: {
+    title: '巡禮安全須知',
+    body: `<h3>優先注意安全</h3><ul><li>請勿在行進、騎車、開車或穿越道路時操作手機。</li><li>請遵從交通管制、工作人員與宮廟現場指示。</li><li>定位可能有誤差，請勿因打卡而進入管制區、危險區或影響他人通行。</li></ul><h3>拍照提醒</h3><p>拍攝前請尊重現場規範與他人隱私，避免記錄他人臉部、車牌、住址或其他敏感資訊。</p>`
+  },
+  survey: {
+    title: '使用者滿意度與使用體驗問卷',
+    body: `<p>感謝您使用大甲媽祖遶境 GPS 智慧打卡系統。本問卷旨在了解使用者的操作體驗、功能需求及改善建議，作為全國專題競賽研究分析與系統持續優化之參考。</p><p>誠摯邀請您填寫問卷，提供寶貴的意見。</p><h3>外部表單提醒</h3><p>按下「前往填寫問卷」後，將開啟 Google 外部表單；問卷資料將依該表單的設定進行處理。</p><p>本系統不會自動傳送您的 GPS 座標、照片、打卡紀錄或其他本機資料至問卷。</p><button type="button" data-external-url="https://forms.gle/U2iLqfakTnW4B3Pb6">前往填寫問卷</button>`
+  },
+  about: {
+    title: '關於本系統',
+    body: `<h3>大甲媽祖智慧打卡</h3><p>本系統以手機 PWA 方式提供宮廟探索、個人巡禮紀錄、拍照打卡與數位印章功能，可從瀏覽器安裝至手機主畫面使用。</p><h3>開發原則</h3><p>保留既有美術、導覽與 35 個宮廟站點，採用本機優先的資料保存方式；不需下載 App，也不提供 App Store 或 Google Play 上架版本。</p>`
+  }
+};
+
+function openInformation(key) {
+  const entry = informationEntries[key];
+  if (!entry) return;
+  $('infoTitle').textContent = entry.title;
+  $('infoBody').innerHTML = key === 'about' && window.mazuUpdate
+    ? window.mazuUpdate.aboutHtml()
+    : entry.body;
+  $('infoModal').showModal();
+}
+
+$('infoClose').onclick = () => $('infoModal').close();
 
 function positionError(error) {
   return ({
@@ -301,6 +344,10 @@ function updateReflection() {
 }
 
 function openCheckin(temple) {
+  if (currentJourney?.status !== 'active') {
+    $('appStatus').textContent = '歷史巡禮護照為唯讀；請切換至進行中的旅程後再打卡。';
+    return;
+  }
   if (!database) {
     $('appStatus').textContent = '目前無法儲存，請允許網站儲存資料後重新載入。';
     $('appStatus').scrollIntoView({ block: 'center' });
@@ -389,8 +436,9 @@ $('checkinForm').onsubmit = async event => {
       await verifyArrival(selected);
     }
     const visit = { id: selected.id, photos, reflection, time: new Date().toISOString(), verified };
+    const isNewStamp = verified && !existing?.verified;
     try {
-      await useStore('readwrite', store => store.put(visit));
+      await window.mazuJourneys.saveVisit(currentJourney, visit);
     } catch {
       throw new Error('無法儲存紀錄，請檢查裝置剩餘空間後再試。');
     }
@@ -400,6 +448,7 @@ $('checkinForm').onsubmit = async event => {
     $('appStatus').textContent = verified ? '打卡完成，已收集這一站的印章。' : '已儲存這一站的參拜紀錄。';
     render();
     selectPanel(verified ? 'stamps' : 'records');
+    if (isNewStamp) window.mazuPassport?.showCeremony(selected);
   } catch (error) {
     $('checkinStatus').textContent = positionError(error);
   } finally {
@@ -408,9 +457,10 @@ $('checkinForm').onsubmit = async event => {
 };
 
 async function removeVisit(id) {
+  if (currentJourney?.status !== 'active') return;
   if (!database || !window.confirm('確定移除這一站的紀錄及已取得的印章？')) return;
   try {
-    await useStore('readwrite', store => store.put({ id, deleted: true }));
+    await window.mazuJourneys.removeVisit(currentJourney.id, id);
     records.delete(id);
     render();
   } catch {
@@ -421,7 +471,7 @@ async function removeVisit(id) {
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  const { panel, checkin, remove, stamp } = button.dataset;
+  const { panel, checkin, remove, stamp, info } = button.dataset;
   if (panel) selectPanel(panel);
   if (button.dataset.city) {
     city = button.dataset.city;
@@ -433,7 +483,19 @@ document.addEventListener('click', event => {
     selectPanel('records');
     $('record-' + stamp)?.focus();
   }
+  if (button.dataset.externalUrl) {
+    const form = window.open(button.dataset.externalUrl, '_blank', 'noopener,noreferrer');
+    if (form) form.opener = null;
+  }
+  if (info) openInformation(info);
 });
+
+document.addEventListener('mazu-passport-ready', render);
+document.addEventListener('mazu-passport-record', event => {
+  selectPanel('records');
+  $('record-' + event.detail)?.focus();
+});
+document.addEventListener('mazu-switch-journey', event => { loadJourney(event.detail).catch(error => { $('appStatus').textContent = error.message; }); });
 
 $('search').addEventListener('input', render);
 window.addEventListener('beforeinstallprompt', event => {
@@ -449,6 +511,3 @@ $('install').onclick = async () => {
 };
 
 initialize().catch(error => { $('appStatus').textContent = error.message; });
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));
-}

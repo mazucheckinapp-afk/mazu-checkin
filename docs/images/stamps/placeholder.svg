@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">暫用數位巡禮印章</title>
+  <desc id="desc">朱紅色圓形暫用印章，等待正式宮廟專屬圖稿</desc>
+  <g fill="none" stroke="#a83432" stroke-width="8">
+    <circle cx="120" cy="120" r="104"/><circle cx="120" cy="120" r="82" stroke-width="3" stroke-dasharray="4 5"/>
+  </g>
+  <text x="120" y="93" text-anchor="middle" fill="#a83432" font-size="30" font-family="serif" font-weight="700">巡禮紀念</text>
+  <text x="120" y="132" text-anchor="middle" fill="#a83432" font-size="32" font-family="serif" font-weight="700">暫用印章</text>
+  <text x="120" y="164" text-anchor="middle" fill="#a83432" font-size="16" font-family="sans-serif">待正式圖稿確認</text>
+</svg>
