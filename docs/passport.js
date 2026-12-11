@@ -37,6 +37,9 @@
   function assetFor(id) {
     return state.manifest.stamps?.[id]?.asset || PLACEHOLDER;
   }
+  function assetStatusFor(id) {
+    return state.manifest.stamps?.[id]?.status || 'fallback';
+  }
 
   function validTemples() {
     return state.temples.filter(temple => validVisit(state.records.get(temple.id)));
@@ -74,7 +77,8 @@
     host.innerHTML = visible.map(temple => {
       const visit = state.records.get(temple.id);
       const earned = validVisit(visit);
-      return `<article class="stamp-card ${earned ? 'earned' : 'locked'}"><span class="lock" aria-hidden="true">${earned ? '✓' : '🔒'}</span><button type="button" data-open-stamp="${escapeHtml(temple.id)}" aria-label="查看${escapeHtml(temple.name)}印章"><img src="${escapeHtml(assetFor(temple.id))}" alt="${escapeHtml(temple.name)}${earned ? '暫用紀念印章' : '未取得印章'}"><strong>${escapeHtml(temple.name)}</strong><small>${earned ? `首次取得：${date(visit.time)}` : '尚未取得'}</small><small class="temporary">暫用圖稿</small></button></article>`;
+      const official = assetStatusFor(temple.id) === 'official';
+      return `<article class="stamp-card ${earned ? 'earned' : 'locked'}"><span class="lock" aria-hidden="true">${earned ? '✓' : '🔒'}</span><button type="button" data-open-stamp="${escapeHtml(temple.id)}" aria-label="查看${escapeHtml(temple.name)}印章"><img src="${escapeHtml(assetFor(temple.id))}" onerror="this.onerror=null;this.src='./images/stamps/placeholder.svg'" alt="${escapeHtml(temple.name)}${earned ? (official ? '正式紀念印章' : '暫用紀念印章') : '未取得印章'}"><strong>${escapeHtml(temple.name)}</strong><small>${earned ? `首次取得：${date(visit.time)}` : '尚未取得'}</small>${official ? '<small class="official">正式印章</small>' : '<small class="temporary">暫用圖稿</small>'}</button></article>`;
     }).join('') || '<div class="empty">此篩選條件沒有印章。</div>';
     document.getElementById('stampCount').textContent = `已收集 ${stamped.length}／${state.temples.length} 枚`;
     showCertificateControl(summary, stamped.length === state.temples.length && state.temples.length > 0);
@@ -97,7 +101,8 @@
     const visit = state.records.get(id);
     const earned = validVisit(visit);
     const modal = dialog('stampDetailModal');
-    modal.innerHTML = `<h2>${escapeHtml(temple.name)}</h2><div class="info-body"><img class="ceremony-stamp" src="${escapeHtml(assetFor(id))}" alt="${escapeHtml(temple.name)}暫用印章"><p>${earned ? `首次取得：${date(visit.time)}` : '尚未通過 GPS 驗證與拍照打卡，尚未取得印章。'}</p><p class="passport-note">目前顯示暫用圖稿，正式圖稿確認後將依此宮廟 ID 更新。</p></div>${earned ? `<button type="button" data-passport-record="${escapeHtml(id)}">查看對應打卡紀錄</button>` : ''}<button type="button" class="secondary" data-close-passport-dialog>關閉</button>`;
+    const official = assetStatusFor(id) === 'official';
+    modal.innerHTML = `<h2>${escapeHtml(temple.name)}</h2><div class="info-body stamp-detail"><img class="stamp-detail-art" src="${escapeHtml(assetFor(id))}" onerror="this.onerror=null;this.src='./images/stamps/placeholder.svg'" alt="${escapeHtml(temple.name)}${official ? '正式印章' : '暫用印章'}"><p>${earned ? `首次取得：${date(visit.time)}` : '尚未通過 GPS 驗證與拍照打卡，尚未取得印章。'}</p><p class="passport-note">${official ? '此為對應宮廟 ID 的正式數位印章。' : '目前顯示暫用圖稿，正式圖稿確認後將依此宮廟 ID 更新。'}</p></div>${earned ? `<button type="button" data-passport-record="${escapeHtml(id)}">查看對應打卡紀錄</button>` : ''}<button type="button" class="secondary" data-close-passport-dialog>關閉</button>`;
     modal.showModal();
   }
 
@@ -121,7 +126,7 @@
   function showCeremony(temple) {
     playFeedback();
     const modal = dialog('stampCeremonyModal', 'sheet ceremony');
-    modal.innerHTML = `<img class="ceremony-stamp" src="${escapeHtml(assetFor(temple.id))}" alt="${escapeHtml(temple.name)}暫用印章"><h2>成功取得印章</h2><p>${escapeHtml(temple.name)}</p><p class="blessing">媽祖慈悲・福佑平安</p><button type="button" data-close-passport-dialog>略過</button>`;
+    modal.innerHTML = `<img class="ceremony-stamp" src="${escapeHtml(assetFor(temple.id))}" onerror="this.onerror=null;this.src='./images/stamps/placeholder.svg'" alt="${escapeHtml(temple.name)}印章"><h2>成功取得印章</h2><p>${escapeHtml(temple.name)}</p><p class="blessing">媽祖慈悲・福佑平安</p><button type="button" data-close-passport-dialog>略過</button>`;
     modal.showModal();
     window.setTimeout(() => { if (modal.open) modal.close(); }, 2000);
   }
@@ -159,6 +164,7 @@
     const canvas = certificateCanvas(name);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!blob) return;
+    try { await window.mazuJourneys.saveCertificate(state.journey, { name, completedAt: state.journey?.completedAt || new Date().toISOString(), imageDataUrl: canvas.toDataURL('image/png'), certificateVersion: 1 }); } catch (error) { alert(error.message || '證書資料未能保存。'); return; }
     const url = URL.createObjectURL(blob);
     const modal = dialog('certificateModal', 'sheet certificate-dialog');
     modal.innerHTML = `<h2>紀念證書已產生</h2><img class="certificate-preview" src="${url}" alt="巡禮完成紀念證書預覽"><a class="actions" download="mazu-pilgrimage-certificate.png" href="${url}">儲存 PNG 圖片</a><button type="button" data-share-certificate>分享圖片</button><button type="button" class="secondary" data-close-passport-dialog>關閉</button>`;
