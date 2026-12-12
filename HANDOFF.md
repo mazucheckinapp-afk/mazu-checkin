@@ -16,7 +16,7 @@
 ## 2. 專案與版本登錄
 | 項目 | 路徑／識別 | 狀態 |
 |---|---|---|
-| 正式網站 | GitHub: mazucheckinapp-afk/mazu-checkin；正式網址 https://mazucheckinapp-afk.github.io/mazu-checkin/ | Pages `main:/docs` 已驗證 build commit `fe31dc2359b264836f0562a3011b6623f7c36c2c`；正式 PWA 資產 release commit `0e629d3a34c0618d6d0f139b851c702e38e3f80f`、tag `v1.4.0` |
+| 正式網站 | GitHub: mazucheckinapp-afk/mazu-checkin；正式網址 https://mazucheckinapp-afk.github.io/mazu-checkin/ | Pages `main:/docs` 已驗證功能資產 build `fe31dc2359b264836f0562a3011b6623f7c36c2c`，交接紀錄 build `50be0985c3ff7f75fae2e33cab339d6c8b113e65`；正式 PWA 資產 release commit `0e629d3a34c0618d6d0f139b851c702e38e3f80f`、tag `v1.4.0` |
 | Android POC | D:\mazu-background-test | Debug APK 已建置、已安裝，未戶外實測 |
 | iPhone PWA 測試站 | https://library1615-max.github.io/mazu-checkin-ios-field-test/ | Pages `codex/iphone-pwa-field-test-v2:/docs`，部署 commit `7942b81e5fc9187682b1c9dba0514b3ce147f831`；版本 `1.4.0-ios-field.2`；尚未實機驗證 |
 | 原 iPhone 測試分支 | codex/iphone-pwa-field-test；commit `91faa572f6f9a2ba37352c72a1b14b5ce4ff1a3f` | 基礎 commit 為 `a595fa696bd97c847fadae0e22c7db54fbab843c`；保留作歷史，不再作測試站來源 |
@@ -123,7 +123,7 @@ SHA-256：555E03C1D0BCDA4B91D78E86DA2836BEF8DC6C8315CCAA2597A8798574F11864
 
 ### 部署與線上驗證結果
 
-- 已以非 force push 將發行分支 fast-forward 推送至正式 `main`；發布前 `a595fa6…`，正式 Pages build commit 為 `fe31dc2359b264836f0562a3011b6623f7c36c2c`，狀態 `built`。
+- 已以非 force push 將發行分支 fast-forward 推送至正式 `main`；發布前 `a595fa6…`，功能資產 Pages build commit 為 `fe31dc2359b264836f0562a3011b6623f7c36c2c`，狀態 `built`。後續交接紀錄 commit `50be098…` 已再次建置，未變更 `docs/` 資產。
 - 線上正式網址已驗證 `version.json` 為 `1.4.0`、cache key 為 `mazu-checkin-v17`、`sw.js` 使用同一 key；首頁不含任何測試站標示，且包含診斷面板按鈕。
 - 線上 `pilgrimage.js` 已驗證含 50m 規則、80m／30 秒重設、30 秒資料時效、前景恢復、音效啟用、Wake Lock 與本機 JSON 匯出邏輯。
 - 已正規化比對線上與發行工作樹的核心文字檔（首頁、定位程式、version、Service Worker、旅程／護照／更新、manifest、宮廟資料）；Service Worker 的 55 個資產 URL 可取得，39 個二進位資產 SHA-256 與發行工作樹一致。
