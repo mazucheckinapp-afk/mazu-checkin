@@ -2,7 +2,7 @@
 
 - 文件版本：v1.2
 - 更新日期：2026-12-12
-- 狀態：已授權正式發布 v1.4.0；正式資產整合 commit 已建立，等待 GitHub Pages 部署與線上驗證。iPhone 實機功能仍待老師現地驗證。
+- 狀態：v1.4.0 已正式發布並完成線上資產驗證；iPhone 實機功能與鎖屏背景定位仍待老師現地驗證。
 
 ## 1. 專案目標與不可違反的原則
 保留正式網站完整功能，改善 Android 與 iPhone 定位、宮廟接近提醒及打卡可靠性。原生背景定位須獨立驗證，不得把 PWA 前景定位或編譯成功當作鎖屏測試成功。
@@ -16,7 +16,7 @@
 ## 2. 專案與版本登錄
 | 項目 | 路徑／識別 | 狀態 |
 |---|---|---|
-| 正式網站 | GitHub: mazucheckinapp-afk/mazu-checkin；正式網址 https://mazucheckinapp-afk.github.io/mazu-checkin/ | 發布前 Pages `main:/docs` commit `a595fa696bd97c847fadae0e22c7db54fbab843c`；正式資產整合 commit `0e629d3a34c0618d6d0f139b851c702e38e3f80f`，等待部署驗證 |
+| 正式網站 | GitHub: mazucheckinapp-afk/mazu-checkin；正式網址 https://mazucheckinapp-afk.github.io/mazu-checkin/ | Pages `main:/docs` 已驗證 build commit `fe31dc2359b264836f0562a3011b6623f7c36c2c`；正式 PWA 資產 release commit `0e629d3a34c0618d6d0f139b851c702e38e3f80f`、tag `v1.4.0` |
 | Android POC | D:\mazu-background-test | Debug APK 已建置、已安裝，未戶外實測 |
 | iPhone PWA 測試站 | https://library1615-max.github.io/mazu-checkin-ios-field-test/ | Pages `codex/iphone-pwa-field-test-v2:/docs`，部署 commit `7942b81e5fc9187682b1c9dba0514b3ce147f831`；版本 `1.4.0-ios-field.2`；尚未實機驗證 |
 | 原 iPhone 測試分支 | codex/iphone-pwa-field-test；commit `91faa572f6f9a2ba37352c72a1b14b5ce4ff1a3f` | 基礎 commit 為 `a595fa696bd97c847fadae0e22c7db54fbab843c`；保留作歷史，不再作測試站來源 |
@@ -121,6 +121,14 @@ SHA-256：555E03C1D0BCDA4B91D78E86DA2836BEF8DC6C8315CCAA2597A8798574F11864
 - manifest 的 App ID、start_url、scope、名稱與圖示維持發布前結構；IndexedDB 仍為 `mazu-pilgrimage`、version 2。更新流程不得要求使用者移除 App 或清除資料。
 - 已通過 JS 語法、JSON、manifest 結構、資料庫識別、版本／cache key、診斷 UI、測試標示移除與 diff whitespace 檢查。這些不等於 iPhone 現地或鎖屏背景定位實測。
 
+### 部署與線上驗證結果
+
+- 已以非 force push 將發行分支 fast-forward 推送至正式 `main`；發布前 `a595fa6…`，正式 Pages build commit 為 `fe31dc2359b264836f0562a3011b6623f7c36c2c`，狀態 `built`。
+- 線上正式網址已驗證 `version.json` 為 `1.4.0`、cache key 為 `mazu-checkin-v17`、`sw.js` 使用同一 key；首頁不含任何測試站標示，且包含診斷面板按鈕。
+- 線上 `pilgrimage.js` 已驗證含 50m 規則、80m／30 秒重設、30 秒資料時效、前景恢復、音效啟用、Wake Lock 與本機 JSON 匯出邏輯。
+- 已正規化比對線上與發行工作樹的核心文字檔（首頁、定位程式、version、Service Worker、旅程／護照／更新、manifest、宮廟資料）；Service Worker 的 55 個資產 URL 可取得，39 個二進位資產 SHA-256 與發行工作樹一致。
+- 已安裝舊版 PWA 的更新路徑採既有 Service Worker waiting／使用者確認機制；未改 manifest identity、scope、start URL、IndexedDB 名稱或版本，未要求清除網站資料。實際使用者裝置更新流程仍待現地確認。
+
 ### 未驗證事項
 
 - iPhone Safari 與加入主畫面 PWA 的實機定位、50m 提醒、80m／30 秒重設、音效、Wake Lock、打卡與 JSON 匯出尚待老師現地測試。
@@ -146,7 +154,7 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 | 2026-12-12 | 建立 AGENTS.md 與更新 HANDOFF v1.1 | 根目錄文件已建立；未推送正式遠端 |
 | 2026-12-12 | iPhone 測試站版本來源稽核與重建 | 根因為原站未含本機未提交 PWA 1.4.0 工作內容；正式 Pages `a595fa6…`、新版測試 Pages `7942b81…`；線上資產已驗證，實機待測 |
 | 2026-12-12 | HANDOFF v1.1 與 AGENTS 長期規範補強 | 補記第二版測試分支、worktree、回復方式及測試分支前四方稽核規則；僅更新根目錄文件，未推送 |
-| 2026-12-12 | v1.4.0 正式發布授權與整合 | 已建立 `backup/pre-v1.4.0` tag，正式資產整合 `0e629d3…`；部署與線上驗證待完成 |
+| 2026-12-12 | v1.4.0 正式發布授權與整合 | 已建立 `backup/pre-v1.4.0`、`v1.4.0` tag；資產整合 `0e629d3…`，正式 Pages `fe31dc2…` 已建置及線上驗證；實機待測 |
 
 ## 10. 每次交接必填（後續追加，不刪除歷史）
 - 日期／執行者：
