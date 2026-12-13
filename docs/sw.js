@@ -1,9 +1,9 @@
-const CACHE = 'mazu-checkin-v17';
+const CACHE = 'mazu-checkin-v23-share-local';
 const CACHE_PREFIX = 'mazu-checkin-';
 const ASSETS = [
   './', './index.html', './journey-store.js', './journey-ui.js', './journey.css', './backup.css', './pilgrimage.js', './update-manager.js', './passport.js', './passport.css', './passport-cover.css', './passport-cover-image.css', './version.json',
-  './temple_data.json', './manifest.webmanifest', './icons/mazu-q-192.png',
-  './icons/mazu-q-512.png', './images/flag.jpg', './images/passport-cover.png', './images/stamps/placeholder.svg',
+  './temple_data.json', './temple_culture.json', './test_points.json', './gps-state-machine.js', './test-point-store.js', './culture-guide.js', './share.js', './manifest.webmanifest', './icons/mazu-q-192.png',
+  './icons/mazu-q-512.png', './images/flag.jpg', './images/passport-cover-mazu-q.webp', './images/stamps/placeholder.svg',
   './images/stamps/stamp-manifest.json',
   './images/stamps/temple_01.webp', './images/stamps/temple_02.webp', './images/stamps/temple_03.webp', './images/stamps/temple_04.webp', './images/stamps/temple_05.webp',
   './images/stamps/temple_06.webp', './images/stamps/temple_07.webp', './images/stamps/temple_08.webp', './images/stamps/temple_09.webp', './images/stamps/temple_10.webp',
@@ -35,5 +35,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   if (new URL(event.request.url).pathname.endsWith('/version.json')) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(caches.match('./index.html').then(cached => cached || caches.match('./')).then(cached => cached || fetch(event.request)));
+    return;
+  }
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
 });

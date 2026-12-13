@@ -1,22 +1,27 @@
 const $ = id => document.getElementById(id);
+// Preserve diagnostic routines for isolated development testing, but keep the public PWA interface free of diagnostic controls.
+document.getElementById('debugToggle')?.remove();
+document.getElementById('debugPanel')?.remove();
 const surveyButton = document.querySelector('[data-info="feedback"]');
 if (surveyButton) {
   surveyButton.dataset.info = 'survey';
   surveyButton.querySelector('span:last-child').textContent = '問卷調查';
 }
-const radius = 50;
-const rearmRadius = 80;
-const rearmDelayMs = 30000;
-const maxAccuracy = 30;
-const maxLocationAgeMs = 30000;
+const usageNotice = document.querySelector('.notice');
+if (usageNotice) usageNotice.textContent = '開啟「開始巡禮」並保留此頁在前景，即可收到已開放站點的 300 公尺接近提醒；進入 50 公尺內才可拍照打卡。鎖屏或切換到其他 App 時，定位提醒會暫停。';
+const gpsRules = window.mazuGpsStateMachine?.defaults || { reminderRadius: 300, reminderRearmRadius: 350, reminderRearmDelayMs: 60000, checkinRadius: 50, maxAccuracy: 30, maxLocationAgeMs: 30000 };
+const radius = gpsRules.checkinRadius;
+const maxAccuracy = gpsRules.maxAccuracy;
+const maxLocationAgeMs = gpsRules.maxLocationAgeMs;
 const locationOptions = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
 const photoInputs = ['photo1', 'photo2'];
 const records = new Map();
-const reminderStates = new Map();
 const nearby = new Map();
 const previewUrls = [];
 const recordUrls = [];
+const expandedReflections = new Set();
 let temples = [];
+let testPoints = [];
 let city = '全部';
 let selected;
 let watchId = null;
@@ -30,6 +35,7 @@ let audioContext;
 let audioEnabled = false;
 let wakeLockSentinel = null;
 let wakeLockRequested = false;
+let gpsState;
 const debugEvents = [];
 
 function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -115,6 +121,14 @@ async function initialize() {
   if (!response.ok) throw new Error('宮廟資料讀取失敗。');
   temples = await response.json();
   try {
+    const testResponse = await fetch('./test_points.json');
+    const testData = testResponse.ok ? await testResponse.json() : { points: [] };
+    testPoints = Array.isArray(testData.points) ? testData.points : [];
+  } catch {
+    testPoints = [];
+  }
+  gpsState = window.mazuGpsStateMachine?.create?.() || null;
+  try {
     database = await openDatabase();
     currentJourney = await window.mazuJourneys.initialize(temples);
     temples = currentJourney.templeSnapshot;
@@ -151,8 +165,9 @@ function card(temple, recordOnly = false) {
     <p class="muted">打卡時間：${escapeHtml(visit.legacy ? visit.time : dateText(visit.time))}</p>
     <div class="record-photos">${(visit.photos || []).map((blob, i) =>
       `<img loading="lazy" src="${photoUrl(blob, recordUrls)}" alt="打卡照片 ${i + 1}">`).join('')}</div>
-    ${visit.reflection ? `<p class="reflection">${escapeHtml(visit.reflection)}</p>` : ''}` : '';
-  const action = recordOnly ? `<button data-remove="${escapeHtml(temple.id)}">取消紀錄</button>`
+    ${visit.reflection ? reflectionPreview(temple.id, visit.reflection) : '<p class="muted">尚未填寫巡禮心得。</p>'}
+    ${window.mazuCultureGuide?.render(temple.id) || '<section class="culture-guide"><p class="culture-loading">宮廟文化資料載入中…</p></section>'}` : '';
+  const action = recordOnly ? `<button data-remove="${escapeHtml(temple.id)}">取消紀錄</button><button type="button" class="secondary-action" data-share="${escapeHtml(temple.id)}">分享我的巡禮足跡</button>`
     : `<button data-checkin="${escapeHtml(temple.id)}">${hasCoordinates(temple) ? '拍照打卡' : '記錄參拜'}</button>`;
   return `<article class="card" ${recordOnly ? `id="record-${escapeHtml(temple.id)}" tabindex="-1"` : ''}>
     <div class="card-top"><div class="temple-icon">⛩️</div><div>
@@ -219,7 +234,7 @@ function selectPanel(id) {
 const informationEntries = {
   guide: {
     title: '使用說明',
-    body: `<h3>開始巡禮</h3><p>可從「宮廟探索」搜尋站點、查看地圖導航；需要時請點選「取得定位」查看目前位置。</p><h3>拍照打卡</h3><p>選擇站點後可拍攝或選取一至兩張照片，並留下最多 100 字心得。具有 GPS 座標的站點，儲存時會以 50 公尺距離及定位精度進行驗證。</p><h3>資料保存</h3><p>打卡紀錄、照片與印章僅保存在目前裝置的瀏覽器中；清除網站資料或更換裝置後可能無法保留。</p>`
+    body: `<h3>開始巡禮</h3><p>可從「宮廟探索」搜尋站點、查看地圖導航；需要時請點選「取得定位」查看目前位置。開始巡禮後，僅在頁面保持前景時，進入宮廟 300 公尺內會顯示提醒。</p><h3>拍照打卡</h3><p>選擇站點後可拍攝或選取一至兩張照片，並留下最多 100 字心得。具有 GPS 座標的站點，儲存時會以 50 公尺距離、水平精度 ≤30 公尺及定位資料年齡 ≤30 秒驗證。</p><h3>資料保存</h3><p>打卡紀錄、照片與印章僅保存在目前裝置的瀏覽器中；清除網站資料或更換裝置後可能無法保留。</p>`
   },
   terms: {
     title: '使用條款',
@@ -274,6 +289,7 @@ function currentPosition() {
 }
 
 function distanceMetres(coords, temple) {
+  if (window.mazuGpsStateMachine?.distanceMetres) return window.mazuGpsStateMachine.distanceMetres(coords, temple);
   const rad = degrees => degrees * Math.PI / 180;
   const lat = rad(temple.latitude - coords.latitude);
   const lon = rad(temple.longitude - coords.longitude);
@@ -291,16 +307,22 @@ function showPosition(coords) {
 function renderArrival() {
   $('arrival').hidden = nearby.size === 0;
   $('arrival').replaceChildren();
-  for (const temple of nearby.values()) {
+  for (const arrival of nearby.values()) {
+    const { temple, distance, checkinAllowed } = arrival;
     const row = document.createElement('p');
     const message = document.createElement('span');
     message.setAttribute('role', 'status');
-    message.textContent = `您已接近 ${temple.name}，可以拍照打卡。`;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.checkin = temple.id;
-    button.textContent = '拍照打卡';
-    row.append(message, button);
+    message.textContent = checkinAllowed
+      ? `您已接近 ${temple.name}（約 ${Math.round(distance)}m），可在 50 公尺內拍照打卡。`
+      : `您已接近 ${temple.name}（約 ${Math.round(distance)}m）；進入 50 公尺內即可拍照打卡。`;
+    row.append(message);
+    if (checkinAllowed) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.checkin = temple.id;
+      button.textContent = '拍照打卡';
+      row.append(button);
+    }
     $('arrival').append(row);
   }
 }
@@ -311,46 +333,33 @@ function handleWatch(position) {
   lastPosition = position;
   showPosition(coords);
   const age = Date.now() - position.timestamp;
-  if (age > maxLocationAgeMs) {
+  if (age < 0 || age > maxLocationAgeMs) {
     $('locationStatus').textContent = '定位資料已超過 30 秒，正在等待新的位置。';
     addDebugEvent('定位略過', `資料過期 ${Math.round(age / 1000)} 秒`);
     renderDebug();
     return;
   }
-  if (!Number.isFinite(coords.accuracy) || coords.accuracy > maxAccuracy) {
+  if (!Number.isFinite(coords.accuracy) || coords.accuracy < 0 || coords.accuracy > maxAccuracy) {
     $('locationStatus').textContent = '定位精度不足，正在等待更準確的位置。';
     addDebugEvent('定位略過', `精度 ${Math.round(coords.accuracy)}m（需 ≤ ${maxAccuracy}m）`);
     renderDebug();
     return;
   }
-  $('locationStatus').textContent = '巡禮進行中，接近已開放站點時會提醒。';
-  let changed = false;
-  for (const temple of temples.filter(hasCoordinates)) {
-    const distance = distanceMetres(coords, temple);
-    const state = reminderStates.get(temple.id) || { armed: true, outsideSince: null };
-    if (distance <= radius) {
-      state.outsideSince = null;
-      if (state.armed && !records.get(temple.id)?.verified) {
-        state.armed = false;
-        nearby.set(temple.id, temple);
-        changed = true;
-        addDebugEvent('50m 提醒', `${temple.name}，距離 ${Math.round(distance)}m，精度 ${Math.round(coords.accuracy)}m`);
-        playArrivalSound();
-      }
-    } else if (distance >= rearmRadius) {
-      if (state.outsideSince === null) state.outsideSince = Date.now();
-      if (!state.armed && Date.now() - state.outsideSince >= rearmDelayMs) {
-        state.armed = true;
-        addDebugEvent('提醒重設', `${temple.name} 已離開 ${rearmRadius}m 超過 30 秒`);
-      }
-      if (nearby.delete(temple.id)) changed = true;
-    } else {
-      state.outsideSince = null;
-      if (nearby.delete(temple.id)) changed = true;
-    }
-    reminderStates.set(temple.id, state);
+  $('locationStatus').textContent = '巡禮進行中；300 公尺內會提醒，50 公尺內可拍照打卡。';
+  const eligibleTemples = temples.filter(temple => hasCoordinates(temple) && !records.get(temple.id)?.verified);
+  const result = gpsState?.process(position, eligibleTemples) || { reminders: [], closest: null };
+  const nearest = result.closest;
+  const currentArrival = nearest && nearest.distance <= gpsRules.reminderRadius
+    ? { temple: nearest.point, distance: nearest.distance, checkinAllowed: nearest.distance <= radius }
+    : null;
+  const previous = nearby.values().next().value;
+  nearby.clear();
+  if (currentArrival) nearby.set(currentArrival.temple.id, currentArrival);
+  if (currentArrival?.temple.id !== previous?.temple.id || currentArrival?.checkinAllowed !== previous?.checkinAllowed) renderArrival();
+  for (const reminder of result.reminders || []) {
+    addDebugEvent('300m 接近提醒', `${reminder.point.name}，距離 ${Math.round(reminder.distance)}m，精度 ${Math.round(coords.accuracy)}m`);
+    try { playArrivalSound(); } catch { /* 音效失敗時仍保留文字提醒 */ }
   }
-  if (changed) renderArrival();
   renderDebug();
 }
 
@@ -365,6 +374,13 @@ function watchInForeground() {
   stopWatch();
   if (!touring || document.hidden) return;
   $('locationStatus').textContent = '正在取得巡禮位置…';
+  currentPosition().then(handleWatch).catch(error => {
+    if (touring && !document.hidden) {
+      $('locationStatus').textContent = positionError(error);
+      addDebugEvent('定位錯誤', positionError(error));
+      renderDebug();
+    }
+  });
   watchId = navigator.geolocation.watchPosition(handleWatch, error => {
     if (!touring || document.hidden) return;
     addDebugEvent('定位錯誤', positionError(error));
@@ -382,7 +398,7 @@ function watchInForeground() {
 function endTour() {
   touring = false;
   stopWatch();
-  reminderStates.clear();
+  gpsState?.reset();
   nearby.clear();
   renderArrival();
   $('watchLocation').textContent = '開始巡禮';
@@ -408,7 +424,7 @@ $('locate').onclick = async () => {
   }
 };
 
-$('watchLocation').onclick = () => {
+$('watchLocation').onclick = async () => {
   if (touring) {
     endTour();
     return;
@@ -417,8 +433,9 @@ $('watchLocation').onclick = () => {
     $('locationStatus').textContent = '目前無法開始定位巡禮。請確認網站及宮廟資料已載入。';
     return;
   }
+  try { await enableAudio(); } catch { /* A user gesture was offered; unsupported audio must not block pilgrimage. */ }
   touring = true;
-  reminderStates.clear();
+  gpsState?.reset();
   $('watchLocation').textContent = '停止巡禮';
   addDebugEvent('巡禮', '使用者啟動定位監看（僅前景）');
   watchInForeground();
@@ -441,24 +458,32 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', stopWatch);
 window.addEventListener('pageshow', event => {
-  if (event.persisted && touring) watchInForeground();
+  if (event.persisted && touring && !document.hidden) watchInForeground();
 });
 
 async function verifyArrival(temple) {
   const position = await currentPosition();
   const { coords } = position;
-  if (Date.now() - position.timestamp > maxLocationAgeMs) throw new Error('定位資料已超過 30 秒，請重新取得位置後再打卡。');
-  if (coords.accuracy > maxAccuracy) throw new Error('定位精度不足，請到空曠處再試。');
+  const age = Date.now() - position.timestamp;
+  if (age < 0 || age > maxLocationAgeMs) throw new Error('定位資料已超過 30 秒，請重新取得位置後再打卡。');
+  if (!Number.isFinite(coords.accuracy) || coords.accuracy < 0 || coords.accuracy > maxAccuracy) throw new Error('定位精度不足，請到空曠處再試。');
   const distance = distanceMetres(coords, temple);
   if (distance > radius) throw new Error(`距離約 ${Math.ceil(distance)} 公尺，請在 50 公尺內打卡。`);
 }
 
 const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh-Hant', { granularity: 'grapheme' }) : null;
+function reflectionCharacters(value) { return segmenter ? Array.from(segmenter.segment(value), part => part.segment) : Array.from(value); }
+function reflectionPreview(id, value) {
+  const chars = reflectionCharacters(value), expanded = expandedReflections.has(id);
+  const displayed = expanded || chars.length <= 16 ? value : chars.slice(0, 16).join('') + '…';
+  const toggle = chars.length > 16 ? `<button type="button" class="reflection-toggle" data-reflection-toggle="${escapeHtml(id)}" aria-expanded="${expanded}">${expanded ? '收合心得' : '展開心得'}</button>` : '';
+  return `<p class="reflection">${escapeHtml(displayed)}</p>${toggle}`;
+}
 function updateReflection() {
   const input = $('reflection');
   const text = segmenter ? Array.from(segmenter.segment(input.value), part => part.segment) : Array.from(input.value);
-  if (text.length > 100) input.value = text.slice(0, 100).join('');
-  $('reflectionCount').textContent = `${Math.min(text.length, 100)}／100 字`;
+  $('reflectionCount').textContent = text.length + '／1000 字';
+  $('checkinStatus').textContent = text.length > 1000 ? '心得超過 1,000 字，請調整後再儲存；內容未被自動刪除。' : '';
 }
 
 function openCheckin(temple) {
@@ -542,6 +567,10 @@ $('checkinForm').onsubmit = async event => {
   }
   updateReflection();
   const reflection = $('reflection').value.trim();
+  if (reflectionCharacters(reflection).length > 1000) {
+    $('checkinStatus').textContent = '心得超過 1,000 字，請調整後再儲存；內容未被自動刪除。';
+    return;
+  }
   const verified = hasCoordinates(selected);
   const fields = [...photoInputs.map($), $('reflection'), $('confirm'), $('cancel')];
   fields.forEach(element => { element.disabled = true; });
@@ -587,20 +616,20 @@ async function removeVisit(id) {
   }
 }
 
-$('debugToggle').onclick = () => { $('debugPanel').hidden = false; renderDebug(); };
-$('debugClose').onclick = () => { $('debugPanel').hidden = true; };
-$('enableAudio').onclick = async () => {
+if ($('debugToggle')) $('debugToggle').onclick = () => { $('debugPanel').hidden = false; renderDebug(); };
+if ($('debugClose')) $('debugClose').onclick = () => { $('debugPanel').hidden = true; };
+if ($('enableAudio')) $('enableAudio').onclick = async () => {
   try { await enableAudio(); $('appStatus').textContent = '提醒音效已啟用；僅於頁面保持前景時播放。'; }
   catch (error) { $('appStatus').textContent = `無法啟用音效：${error.message}`; addDebugEvent('音效錯誤', error.message); }
   renderDebug();
 };
-$('testAudio').onclick = async () => {
+if ($('testAudio')) $('testAudio').onclick = async () => {
   try { if (!audioEnabled) await enableAudio(); playArrivalSound(); addDebugEvent('音效測試', '已要求播放前景測試音'); }
   catch (error) { addDebugEvent('音效錯誤', error.message); }
   renderDebug();
 };
-$('wakeLock').onclick = () => setWakeLock(!wakeLockSentinel);
-$('exportDebug').onclick = () => {
+if ($('wakeLock')) $('wakeLock').onclick = () => setWakeLock(!wakeLockSentinel);
+if ($('exportDebug')) $('exportDebug').onclick = () => {
   const payload = { format: 'mazu-ios-field-debug', version: 1, exportedAt: new Date().toISOString(), userAgent: navigator.userAgent, standalone: isStandalone(), location: lastPosition ? { latitude: lastPosition.coords.latitude, longitude: lastPosition.coords.longitude, accuracy: lastPosition.coords.accuracy, timestamp: lastPosition.timestamp } : null, events: debugEvents };
   const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); link.download = `mazu-ios-field-debug-${new Date().toISOString().replace(/[:.]/g, '-')}.json`; link.click(); window.setTimeout(() => URL.revokeObjectURL(link.href), 1000); addDebugEvent('匯出', '已建立本機 JSON 測試紀錄');
 };
@@ -610,7 +639,7 @@ renderDebug();
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  const { panel, checkin, remove, stamp, info } = button.dataset;
+  const { panel, checkin, remove, stamp, info, share } = button.dataset;
   if (panel) selectPanel(panel);
   if (button.dataset.city) {
     city = button.dataset.city;
@@ -618,6 +647,20 @@ document.addEventListener('click', event => {
   }
   if (checkin) openCheckin(templeById(checkin));
   if (remove) removeVisit(remove);
+  if (share) {
+    const temple = temples.find(item => item.id === share);
+    const visit = records.get(share);
+    if (temple && visit?.verified) {
+      const completed = temples.filter(item => records.get(item.id)?.verified).length;
+      window.mazuShare?.open({ temple, visit, completed, total: temples.length });
+    }
+    return;
+  }
+  if (button.dataset.reflectionToggle) {
+    const id = button.dataset.reflectionToggle;
+    expandedReflections.has(id) ? expandedReflections.delete(id) : expandedReflections.add(id);
+    render();
+  }
   if (stamp) {
     selectPanel('records');
     $('record-' + stamp)?.focus();
@@ -630,6 +673,7 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('mazu-passport-ready', render);
+document.addEventListener('mazu-culture-ready', render);
 document.addEventListener('mazu-passport-record', event => {
   selectPanel('records');
   $('record-' + event.detail)?.focus();

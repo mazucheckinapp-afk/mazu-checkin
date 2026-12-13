@@ -276,8 +276,9 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": 23.7935104,
-    "longitude": 120.4595032
+    "address": "雲林縣西螺鎮建興路336號",
+    "latitude": 23.8031121,
+    "longitude": 120.4593883
   },
   {
     "id": "temple_30",
@@ -294,8 +295,9 @@
     "city": "雲林縣",
     "district": "西螺鎮",
     "notes": "",
-    "latitude": 23.7828407,
-    "longitude": 120.4851227
+    "address": "雲林縣西螺鎮漢光里西興農路211號",
+    "latitude": 23.7937448,
+    "longitude": 120.4571910
   },
   {
     "id": "temple_31",

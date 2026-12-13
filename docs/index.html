@@ -4,7 +4,7 @@
 
 .location-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.location{flex-wrap:wrap}.location-content{min-width:180px}.arrival{margin:0 0 16px}.arrival button{margin:5px 8px 0 0}
 .sheet{max-height:calc(100vh - 24px);overflow:auto}.photo-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.photo-fields input{width:100%}.photo-fields img,.record-photos img{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:10px;background:#fff5ed}.photo-fields img[hidden]{display:none}
-.sheet textarea{font:inherit;width:100%;min-height:90px;padding:10px;border:1px solid #d8b9ab;border-radius:8px}.record-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reflection{white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet textarea{font:inherit;width:100%;min-height:90px;padding:10px;border:1px solid #d8b9ab;border-radius:8px}.record-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.reflection{white-space:pre-wrap;overflow-wrap:anywhere}.secondary-action{background:#fff4ec!important;color:#923b37!important;border-color:#d9a08d!important}.share-sheet{max-width:560px}.share-preview{display:block;width:100%;border-radius:16px;border:1px solid #ead4c8;background:#fff7f0}.share-options{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.share-options label{font-size:14px;color:#654b42}.share-text-preview{min-height:110px;margin:0 0 12px;font-size:12px;line-height:1.5;background:#fffdf9}.share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.share-actions button,.share-actions a{display:block;text-align:center;text-decoration:none}.share-actions .secondary{margin-top:0}.share-note{font-size:12px;color:#806a60;line-height:1.6}.share-status{min-height:1.5em;color:#8b443b;font-size:13px}
 .stamp{border:2px dashed #bf897f;background:#fff6ed;color:#803933;border-radius:12px;padding:14px;font:inherit;text-align:center;overflow-wrap:anywhere}.stamp.locked{border-color:#dbcac0;color:#725d56;background:#fffaf6}.stamp strong,.stamp small{display:block}.stamp-mark{font-size:24px}.bottom button{min-width:0;flex:1}.sheet{border:1px solid #e6c6ba;border-radius:20px}.sheet::backdrop{background:#28161392}.stamp-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
 .service-section{margin-top:24px}.service-section h3{margin:0 0 5px;color:#803933;font-size:18px}.service-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:13px}.service-link{min-width:0;display:flex;align-items:center;gap:8px;padding:11px 9px;border:1px solid #ecd5c9;border-radius:14px;background:#fffdf9;color:#7b4940;font:inherit;font-weight:750;line-height:1.35;text-align:left;box-shadow:0 4px 12px #673c2409}.service-link:hover,.service-link:focus-visible{background:#fff1e7;border-color:#c77a67;outline:none}.service-icon{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#fff0e5;font-size:16px}.service-link span:last-child{overflow-wrap:anywhere}.info-sheet{max-width:620px;border-radius:20px;margin:auto}.info-sheet .info-body{color:#6f584e;line-height:1.75}.info-sheet .info-body h3{color:#853c36;margin:17px 0 6px;font-size:17px}.info-sheet .info-body p{margin:7px 0}.info-sheet .info-body ul{padding-left:1.35em;margin:7px 0}.info-sheet .info-body li{margin:5px 0}.info-sheet .info-close{margin-top:18px}@media(max-width:749px){.service-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.service-link{padding:10px 7px;gap:6px;font-size:12px}.service-icon{width:24px;height:24px;flex-basis:24px;font-size:15px}}@media(max-width:360px){.service-link{font-size:11px;padding:9px 5px}.service-icon{display:none}}
 .debug-panel{margin:0 0 16px}.debug-panel h3{font-size:15px;margin:18px 0 7px}.debug-close{width:auto!important;padding:7px 10px!important;background:#f1e2d8!important;color:#74463e!important}.debug-status{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:7px 10px;margin:12px 0;font-size:13px}.debug-status dt{font-weight:700;color:#79553b}.debug-status dd{margin:0;overflow-wrap:anywhere}.debug-events{max-height:150px;overflow:auto;margin:0;padding-left:22px;font-size:12px;color:#6f584e}.debug-events li{margin:5px 0}.debug-panel .location-tools button{width:auto;padding:9px 10px}
@@ -35,7 +35,7 @@
     </div>
     <label for="reflection">參拜心得（選填）</label>
     <textarea id="reflection" rows="3" aria-describedby="reflectionCount"></textarea>
-    <p id="reflectionCount" class="muted">0／100 字</p>
+    <p id="reflectionCount" class="muted">0／1000 字</p>
     <p id="checkinStatus" role="status"></p>
     <button type="submit" id="confirm">儲存打卡</button>
     <button type="button" id="cancel" class="secondary">取消</button>
@@ -43,7 +43,11 @@
 </dialog>
 <dialog class="sheet info-sheet" id="infoModal" aria-labelledby="infoTitle"><h2 id="infoTitle"></h2><div class="info-body" id="infoBody"></div><button type="button" class="secondary info-close" id="infoClose">關閉並返回安裝說明</button></dialog>
 <script src="./journey-store.js" defer></script>
+<script src="./gps-state-machine.js" defer></script>
+<script src="./test-point-store.js" defer></script>
+<script src="./culture-guide.js" defer></script>
 <script src="./pilgrimage.js" defer></script>
+<script src="./share.js" defer></script>
 <script src="./update-manager.js" defer></script>
 <script src="./passport.js" defer></script>
 <script src="./journey-ui.js" defer></script>
