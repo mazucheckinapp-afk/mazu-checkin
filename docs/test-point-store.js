@@ -33,8 +33,9 @@
     const db = await open();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put({ ...record, id: record.id || `${record.pointId}:${Date.now()}`, savedAt: new Date().toISOString() });
-      tx.oncomplete = () => resolve();
+      const item = { ...record, id: record.id || `${record.pointId}:${Date.now()}`, savedAt: new Date().toISOString() };
+      tx.objectStore(STORE).put(item);
+      tx.oncomplete = () => resolve(item.id);
       tx.onabort = () => reject(tx.error);
       tx.onerror = () => reject(tx.error);
     });
@@ -53,5 +54,16 @@
     });
   }
 
-  window.mazuTestPoints = { open, list, save, clear };
+  async function remove(id) {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  window.mazuTestPoints = { open, list, save, clear, remove };
 })();

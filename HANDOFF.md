@@ -167,3 +167,69 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 下一個唯一優先任務：
 
 每次開始新對話先讀本文件，並以實際 Git／部署狀態核對。若文件與現況不一致，先記錄差異，不自行猜測或覆蓋正式版本。每次任務結束更新文件，未驗證事項明確標記。正式發布需另行取得使用者同意。
+
+## 11. 2026-12-14 V1.5.0 巡禮助手第一階段（本機候選）
+
+- 授權範圍：隔離 worktree 的程式實作與本機驗收；未 commit、未 push、未部署。
+- 正式交接基準：`origin/main` `6f57f4224b7a9a085d4012607ce95245aadb2a23`；正式功能資產：`eb9999fd841a95bfef28dcc5c64201bd0913f3ac`。
+- 候選分支／worktree：`codex/v1-5-0-pilgrimage-assistant`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v150\mazu-checkin`。候選版本 `1.5.0-assistant.1`、cache `mazu-checkin-v25-assistant-local`。
+- 新增第五導覽「巡禮助手」、正式前景定位事件適配、目的地／距離／趨勢／GPS品質／台灣時間／計時／當日正式成果摘要與步行導航。第36測試點不納入正式助手。
+- PASS：390px Chromium UI、GPS 狀態機、v1.4.2 升級、Service Worker 離線 reload、照片／心得／印章保留、文化／分享、JS/JSON/diff。真實 iPhone／Android 維持 NOT RUN。
+- 詳細修改與命令：`V1.5.0_PHASE1_REPORT.md`。原 `D:\mazu-checkin` 的舊版 WIP 未觸碰。
+
+### 第二次技術審查補正
+
+- 依使用者確認的「實心圓點＋方向箭頭」設計，新增五種 SVG 趨勢圖示與非道路導航說明。
+- 趨勢改為有效定位五樣本／30秒／約5秒取樣、中位數平滑、精度動態門檻與兩次確認；切換目的地或定位無效時清除。
+- 詳細 PASS／NOT RUN／BLOCKED、測試點操作及最小隔離方案記錄於 `V1.5.0_PHASE1_SECOND_REVIEW.md`；仍未 commit、push 或部署。
+
+### 第三次針對性驗證
+
+- 已以 Chromium 執行正式趨勢函式的時間序列測試；接近、遠離、靜止、單筆異常漂移、小幅漂移與五種 SVG 圖示通過。
+- 必要項目 FAIL：短窗口的「接近後停止」仍回報接近；「接近後反向」未在預期時間內轉為遠離。故後續定位恢復、目的地切換、重啟與第36助手共用 UI 均未列通過。
+- `V1.5.0_PHASE1_THIRD_REVIEW.md` 與 `V1.5.0_PHASE1_REVIEW_PACKAGE.zip` 已保存失敗證據、HTTPS 測試站方案及審查材料；不得發布。
+
+### 第四次技術修正
+
+- 趨勢確認改為只由新有效 GPS timestamp 驅動；render 每秒僅更新時計與計時文字，不重建助手表單或改變確認次數。
+- 重新驗證接近、遠離、靜止、異常／小幅漂移、接近後停止、接近後反向與五種 SVG 均 PASS；其餘完整生命週期、統計與第36測試助手仍依 `V1.5.0_PHASE1_FOURTH_REVIEW.md` 保持 NOT RUN／BLOCKED。
+
+### 第五次驗證
+
+- 第36測試助手維持 BLOCKED：正式與測試模式目前各自管理 watcher，直接接入會違反單一 watcher／狀態隔離要求。未以複製演算法或混入正式35站的方式規避。
+- 完整理由、HTTPS 不同 origin 測試站規劃與安全後續工作記錄於 `V1.5.0_PHASE1_FIFTH_REVIEW.md`；未修改產品程式。
+
+### Phase 1A 唯讀 GPS 架構盤點
+
+- 未修改任何產品程式、資料庫、快取或定位規則；完成 watcher、位置取得、提醒、打卡、visibility 與助手事件的行號盤點。
+- 現況發現正式與測試模式各自有 watcher，可能同時啟用；推薦先以 Coordinator 加趨勢工廠的方案 B 重構，設計與分階段回滾計畫見 `V1.5.0_PHASE1A_GPS_ARCHITECTURE_AUDIT.md`、`V1.5.0_PHASE1A_GPS_COORDINATOR_DESIGN.md`、`V1.5.0_PHASE1A_REGRESSION_TEST_PLAN.md`。
+
+### Phase 1B-1 共用趨勢引擎候選
+
+- 新增 `docs/pilgrimage-trend-engine.js`，正式助手使用一個獨立 `createTrendEngine()` 實例；產品頁不再暴露會修改正式助手狀態的測試介面。
+- 手動鎖定保留目前自動目的地；過期位置透過引擎 expire 顯示等待有效定位；每秒 UI 僅局部更新時計／計時，不重新計算趨勢或重建選單。
+- 候選版本 `1.5.0-assistant.2`、cache `mazu-checkin-v26-trend-engine-local`；新資產已納入預快取。單元／UI／既有GPS／升級離線回歸均 PASS；Coordinator與第36助手維持未實作。
+- 詳細逐筆證據與 SHA 記錄：`V1.5.0_PHASE1B1_TREND_ENGINE_REVIEW.md`。未 commit、push 或部署。
+
+### Phase 1B 核心整合候選
+
+- 授權範圍：本機核心整合及必要驗收；未 commit、未 push、未部署。原 `D:\mazu-checkin` 與 ARCHIVE WIP 未觸碰。
+- 候選版本／cache：`1.5.0-assistant.3`／`mazu-checkin-v27-coordinator-local`。基線仍為 `6f57f4224b7a9a085d4012607ce95245aadb2a23`；所有候選變更均未提交，可直接以基線檢視回復差異。
+- 新增 `docs/gps-coordinator.js`，以單一 owner、generation token 與唯一 retry timer 管理前景 watcher；正式模式與第36測試模式切換時停用前一 owner，過時 callback 不會污染新工作階段。
+- 正式與測試助手持有分離的趨勢引擎實例、目的地與樣本歷史。第36測試資料仍只存於 `mazu-test-points`；不會進入正式35站、印章、證書、旅程、備份或統計。
+- PASS：單 watcher／模式切換／舊 callback 隔離、測試 UI 打卡與1000字心得、測試清除及正式資料隔離、趨勢與GPS規則回歸、舊版升級、離線 reload 與 Service Worker 新資產。真實 iPhone／Android／現地定位仍為 NOT RUN。
+- 簡短證據、完整命令與限制：`V1.5.0_CORE_INTEGRATION_REPORT.md`。下一步僅限獨立審查；不得自行發布。
+
+### V1.5.0 最後必要修正
+
+- 候選版本／cache 更新為 `1.5.0-assistant.4`／`mazu-checkin-v28-coordinator-token-local`；未 commit、push 或部署。
+- Coordinator 的 visibility 暫停／恢復、retry 與 BFCache `pagehide/pageshow` 均換發 token，確保退役 watcher callback、定位 Promise 與 error callback 不會污染新 watcher。
+- 第36測試助手逾30秒自動顯示等待有效定位且不重算趨勢；停止、重啟或被接手時清除 lastPosition 與 session。非同步測試打卡在寫入前後驗證 session，撤回時只移除自己的 record ID。
+- PASS：候選版 GPS 狀態機邊界、單 watcher／暫停恢復／pagehide-pageshow／retry 舊 callback 隔離、測試模式過期顯示與正式資料隔離、`git diff --check`。真實裝置仍 NOT RUN。
+
+### V1.5.0 正式發布
+
+- 發布授權：主持人已授權僅發布本候選 PWA；不含 ARCHIVE、歷次 ZIP／報告、原生 App、測試資料或其他未追蹤 WIP。
+- 發布前遠端／回滾基準：`origin/main` `6f57f4224b7a9a085d4012607ce95245aadb2a23`；GitHub Pages 設定為 `main:/docs`，正式網址為 `https://mazucheckinapp-afk.github.io/mazu-checkin/`。
+- 發行內容：正式版本 `1.5.0`、Service Worker cache `mazu-checkin-v28`；包含巡禮助手、單一前景定位協調器、第36隔離測試助手與既有正式資產。
+- 本機發行前 PASS：75 個 Service Worker 預快取資產存在、JS/JSON/manifest 檢查、核心 Coordinator／第36隔離／趨勢／GPS 規則、升級與離線 reload、`git diff --check`。真實 iPhone／Android／現地 GPS 與社群接收仍為 NOT RUN。

@@ -36,6 +36,8 @@ let audioEnabled = false;
 let wakeLockSentinel = null;
 let wakeLockRequested = false;
 let gpsState;
+let tourStartedAt = null;
+let stoppedTourElapsedMs = 0;
 const debugEvents = [];
 
 function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -139,6 +141,23 @@ async function initialize() {
     $('appStatus').textContent = '無法開啟本機資料庫。請允許網站儲存資料後重新載入。';
   }
   render();
+  window.mazuPilgrimage = {
+    startTour,
+    endTour,
+    selectPanel,
+    distanceMetres,
+    getState: () => ({
+      touring,
+      lastPosition,
+      temples: [...temples],
+      records: new Map(records),
+      journey: currentJourney,
+      startedAt: tourStartedAt,
+      elapsedMs: touring && tourStartedAt ? Date.now() - tourStartedAt : stoppedTourElapsedMs,
+      rules: gpsRules
+    })
+  };
+  window.dispatchEvent(new CustomEvent('mazu-pilgrimage-ready'));
 }
 
 const hasCoordinates = temple => Number.isFinite(temple.latitude) && Number.isFinite(temple.longitude);
@@ -230,6 +249,7 @@ function selectPanel(id) {
   });
   document.querySelectorAll('.panel').forEach(panel => panel.classList.toggle('active', panel.id === id));
   window.scrollTo(0, 0);
+  window.dispatchEvent(new CustomEvent('mazu-panel-change', { detail: { id } }));
 }
 
 const informationEntries = {
@@ -336,17 +356,20 @@ function handleWatch(position) {
   const age = Date.now() - position.timestamp;
   if (age < 0 || age > maxLocationAgeMs) {
     $('locationStatus').textContent = '定位資料已超過 30 秒，正在等待新的位置。';
+    window.dispatchEvent(new CustomEvent('mazu-location-invalid', { detail: { reason: 'stale', position } }));
     addDebugEvent('定位略過', `資料過期 ${Math.round(age / 1000)} 秒`);
     renderDebug();
     return;
   }
   if (!Number.isFinite(coords.accuracy) || coords.accuracy < 0 || coords.accuracy > maxAccuracy) {
     $('locationStatus').textContent = '定位精度不足，正在等待更準確的位置。';
+    window.dispatchEvent(new CustomEvent('mazu-location-invalid', { detail: { reason: 'accuracy', position } }));
     addDebugEvent('定位略過', `精度 ${Math.round(coords.accuracy)}m（需 ≤ ${maxAccuracy}m）`);
     renderDebug();
     return;
   }
   $('locationStatus').textContent = '巡禮進行中；300 公尺內會提醒，50 公尺內可拍照打卡。';
+  window.dispatchEvent(new CustomEvent('mazu-location-update', { detail: { position, valid: true } }));
   const eligibleTemples = temples.filter(temple => hasCoordinates(temple) && !records.get(temple.id)?.verified);
   const result = gpsState?.process(position, eligibleTemples) || { reminders: [], closest: null };
   const nearest = result.closest;
@@ -365,7 +388,7 @@ function handleWatch(position) {
 }
 
 function stopWatch() {
-  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  window.mazuGpsCoordinator?.stop('formal');
   watchId = null;
   if (restartTimer) window.clearTimeout(restartTimer);
   restartTimer = null;
@@ -375,30 +398,28 @@ function watchInForeground() {
   stopWatch();
   if (!touring || document.hidden) return;
   $('locationStatus').textContent = '正在取得巡禮位置…';
-  currentPosition().then(handleWatch).catch(error => {
-    if (touring && !document.hidden) {
-      $('locationStatus').textContent = positionError(error);
-      addDebugEvent('定位錯誤', positionError(error));
-      renderDebug();
-    }
-  });
-  watchId = navigator.geolocation.watchPosition(handleWatch, error => {
+  const handleError = error => {
     if (!touring || document.hidden) return;
     addDebugEvent('定位錯誤', positionError(error));
+    window.dispatchEvent(new CustomEvent('mazu-location-error', { detail: { message: positionError(error), error } }));
     if (error.code === 1) { endTour(); return; }
     $('locationStatus').textContent = positionError(error);
-    stopWatch();
-    restartTimer = window.setTimeout(() => {
-      restartTimer = null;
-      if (touring && !document.hidden) watchInForeground();
-    }, 5000);
     renderDebug();
+  };
+  const started = window.mazuGpsCoordinator?.start('formal', {
+    onPosition: handleWatch, onError: handleError,
+    onPreempted: () => { if (touring) endTour(); },
+    onPause: () => { nearby.clear(); renderArrival(); },
+    onResume: () => { addDebugEvent('回到前景', '已透過定位協調器恢復定位監看'); }
   }, locationOptions);
+  if (!started) $('locationStatus').textContent = '目前無法開始定位巡禮。';
 }
 
 function endTour() {
   window.mazuAudio?.stop();
   touring = false;
+  if (tourStartedAt) stoppedTourElapsedMs = Date.now() - tourStartedAt;
+  tourStartedAt = null;
   stopWatch();
   gpsState?.reset();
   nearby.clear();
@@ -407,6 +428,7 @@ function endTour() {
   $('locationStatus').textContent = '已停止巡禮定位。';
   addDebugEvent('巡禮', '定位監看已停止');
   renderDebug();
+  window.dispatchEvent(new CustomEvent('mazu-tour-state', { detail: { touring: false, elapsedMs: stoppedTourElapsedMs } }));
 }
 
 $('locate').onclick = async () => {
@@ -426,42 +448,37 @@ $('locate').onclick = async () => {
   }
 };
 
-$('watchLocation').onclick = async () => {
+async function startTour() {
   if (touring) {
     endTour();
-    return;
+    return false;
   }
   if (!navigator.geolocation || !temples.some(hasCoordinates)) {
     $('locationStatus').textContent = '目前無法開始定位巡禮。請確認網站及宮廟資料已載入。';
-    return;
+    return false;
   }
   try { await enableAudio(); } catch { /* A user gesture was offered; unsupported audio must not block pilgrimage. */ }
   touring = true;
+  tourStartedAt = Date.now();
+  stoppedTourElapsedMs = 0;
   gpsState?.reset();
   $('watchLocation').textContent = '停止巡禮';
   addDebugEvent('巡禮', '使用者啟動定位監看（僅前景）');
   watchInForeground();
   renderDebug();
+  window.dispatchEvent(new CustomEvent('mazu-tour-state', { detail: { touring: true, startedAt: tourStartedAt, elapsedMs: 0 } }));
+  return true;
+}
+
+$('watchLocation').onclick = async () => {
+  const started = await startTour();
+  if (started) {
+    if (document.getElementById('assistant')) selectPanel('assistant');
+    else window.addEventListener('mazu-assistant-ready', () => selectPanel('assistant'), { once: true });
+  }
 };
 
-document.addEventListener('visibilitychange', () => {
-  if (!touring) return;
-  if (document.hidden) {
-    stopWatch();
-    nearby.clear();
-    renderArrival();
-    addDebugEvent('頁面背景', '已停止網頁定位；iOS Safari/PWA 鎖屏不保證背景 GPS');
-  } else {
-    watchInForeground();
-    if (wakeLockRequested && !wakeLockSentinel) setWakeLock(true);
-    addDebugEvent('回到前景', '已嘗試恢復定位監看');
-  }
-  renderDebug();
-});
-window.addEventListener('pagehide', stopWatch);
-window.addEventListener('pageshow', event => {
-  if (event.persisted && touring && !document.hidden) watchInForeground();
-});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && touring && wakeLockRequested && !wakeLockSentinel) setWakeLock(true); renderDebug(); });
 
 async function verifyArrival(temple) {
   const position = await currentPosition();
@@ -597,7 +614,7 @@ $('checkinForm').onsubmit = async event => {
     $('modal').close();
     $('appStatus').textContent = verified ? '打卡完成，已收集這一站的印章。' : '已儲存這一站的參拜紀錄。';
     render();
-    selectPanel(verified ? 'stamps' : 'records');
+    selectPanel(touring ? 'assistant' : (verified ? 'stamps' : 'records'));
     if (isNewStamp) window.mazuPassport?.showCeremony(selected);
   } catch (error) {
     $('checkinStatus').textContent = positionError(error);
@@ -695,4 +712,17 @@ $('install').onclick = async () => {
   $('install').hidden = true;
 };
 
+const coordinatorScript = document.createElement('script');
+coordinatorScript.src = './gps-coordinator.js';
+coordinatorScript.onload = () => {
+  const trendEngineScript = document.createElement('script');
+  trendEngineScript.src = './pilgrimage-trend-engine.js';
+  trendEngineScript.onload = () => {
+  const assistantScript = document.createElement('script');
+  assistantScript.src = './pilgrimage-assistant.js';
+  document.head.append(assistantScript);
+  };
+  document.head.append(trendEngineScript);
+};
+document.head.append(coordinatorScript);
 initialize().catch(error => { $('appStatus').textContent = error.message; });
