@@ -3,16 +3,17 @@
   "points": [
     {
       "id": "test_point_36_jiadong_tianhou",
-      "name": "佳冬天后宮（功能測試專用）",
+      "name": "賴家村天后宮（測試點）",
+      "alias": "順濟堂",
       "address": "屏東縣佳冬鄉佳和路48號",
       "latitude": 22.410070,
       "longitude": 120.563599,
-      "enabled": false,
+      "enabled": true,
       "isTestPoint": true,
       "countsTowardPilgrimage": false,
       "countsTowardCertificate": false,
       "stamp": { "type": "test-only", "label": "功能測試印章" },
-      "activationNote": "現場位置待主持人確認；確認前不得在正式 35 站、護照、印章、證書、備份或一般介面啟用。"
+      "activationNote": "主持人確認之專題實地測試點；資料僅寫入 mazu-test-points，不得納入正式35站、護照、印章、證書、備份或歷史旅程。"
     }
   ]
 }

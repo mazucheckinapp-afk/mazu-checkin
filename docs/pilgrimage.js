@@ -84,6 +84,7 @@ async function enableAudio() {
   return audioEnabled;
 }
 function playArrivalSound() {
+  if (window.mazuAudio) { window.mazuAudio.playArrival().catch(() => {}); return; }
   if (!audioEnabled || !audioContext || document.hidden) return;
   const oscillator = audioContext.createOscillator(); const gain = audioContext.createGain();
   oscillator.frequency.setValueAtTime(880, audioContext.currentTime); gain.gain.setValueAtTime(0.0001, audioContext.currentTime); gain.gain.exponentialRampToValueAtTime(0.16, audioContext.currentTime + 0.02); gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.45);
@@ -234,7 +235,7 @@ function selectPanel(id) {
 const informationEntries = {
   guide: {
     title: '使用說明',
-    body: `<h3>開始巡禮</h3><p>可從「宮廟探索」搜尋站點、查看地圖導航；需要時請點選「取得定位」查看目前位置。開始巡禮後，僅在頁面保持前景時，進入宮廟 300 公尺內會顯示提醒。</p><h3>拍照打卡</h3><p>選擇站點後可拍攝或選取一至兩張照片，並留下最多 100 字心得。具有 GPS 座標的站點，儲存時會以 50 公尺距離、水平精度 ≤30 公尺及定位資料年齡 ≤30 秒驗證。</p><h3>資料保存</h3><p>打卡紀錄、照片與印章僅保存在目前裝置的瀏覽器中；清除網站資料或更換裝置後可能無法保留。</p>`
+    body: `<h3>開始巡禮</h3><p>可從「宮廟探索」搜尋站點、查看地圖導航；需要時請點選「取得定位」查看目前位置。開始巡禮後，僅在頁面保持前景時，進入宮廟 300 公尺內會顯示提醒。</p><h3>拍照打卡</h3><p>選擇站點後可拍攝或選取一至兩張照片，並留下最多 1,000 字旅遊心得。具有 GPS 座標的站點，儲存時會以 50 公尺距離、水平精度 ≤30 公尺及定位資料年齡 ≤30 秒驗證。</p><h3>資料保存</h3><p>打卡紀錄、照片與印章僅保存在目前裝置的瀏覽器中；清除網站資料或更換裝置後可能無法保留。</p>`
   },
   terms: {
     title: '使用條款',
@@ -396,6 +397,7 @@ function watchInForeground() {
 }
 
 function endTour() {
+  window.mazuAudio?.stop();
   touring = false;
   stopWatch();
   gpsState?.reset();

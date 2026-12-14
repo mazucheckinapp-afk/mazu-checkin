@@ -1,0 +1,44 @@
+[
+  {
+    "id": "01-peace-bell",
+    "name": "平安鐘聲",
+    "file": "01-peace-bell.mp3",
+    "durationSeconds": 2.821,
+    "sha256": "16a45d8e85e4f60b99b10dbe707ee49b159d0634234c647ed99f971949d1b92f"
+  },
+  {
+    "id": "02-mazu-blessing",
+    "name": "媽祖祝福",
+    "file": "02-mazu-blessing.mp3",
+    "durationSeconds": 2.299,
+    "sha256": "6d033add0d8af3f35f51219c41630e83fa9286f09a3ec78f447c8ae34295aab7"
+  },
+  {
+    "id": "03-culture-walk",
+    "name": "文化巡禮",
+    "file": "03-culture-walk.mp3",
+    "durationSeconds": 2.691,
+    "sha256": "6955c14e8004a25b030550950407279c6d4265d834c02b5a3c534d03f0cfd9cd"
+  },
+  {
+    "id": "04-happy-trip",
+    "name": "歡樂旅程",
+    "file": "04-happy-trip.mp3",
+    "durationSeconds": 1.933,
+    "sha256": "76ca40532dde310b4dfe35d71299cc9144cf637442be642ee64b20f405bbb244"
+  },
+  {
+    "id": "05-wind-chimes",
+    "name": "悠揚風鈴",
+    "file": "05-wind-chimes.mp3",
+    "durationSeconds": 2.429,
+    "sha256": "a93c1012bf091241086b4b65e6722798fd7b38a291729f6e3fc241faf9e671c3"
+  },
+  {
+    "id": "06-clear-alert",
+    "name": "清脆提醒",
+    "file": "06-clear-alert.mp3",
+    "durationSeconds": 1.228,
+    "sha256": "0d78834086e7a63e2818493858ebea0f71da8da1671b5cbbd112b67ff3b6454e"
+  }
+]

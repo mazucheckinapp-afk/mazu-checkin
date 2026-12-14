@@ -108,7 +108,7 @@
     const copy = reflection || '跟著媽祖的足跡，一起探索臺灣地方文化！';
     const lines = copy.match(/.{1,24}/g) || [copy];
     lines.slice(0, 3).forEach((line, index) => context.fillText(line, 332, 985 + index * 43));
-    drawQr(context, 820, 1050, 150);
+    (window.mazuQr?.draw || drawQr)(context, 820, 1050, 150);
     context.font = '500 20px "Microsoft JhengHei", "Noto Sans TC", sans-serif';
     context.fillText('掃描體驗 PWA', 820, 1230);
     context.font = '700 42px "Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -184,6 +184,7 @@
       dialog.showModal();
       try { await renderCard(); } catch (error) { status.textContent = `${error.message} 您可取消後重新開啟。`; }
     },
-    siteUrl: SITE_URL
+    siteUrl: SITE_URL,
+    drawQr: (...args) => (window.mazuQr?.draw || drawQr)(...args)
   };
 })();
