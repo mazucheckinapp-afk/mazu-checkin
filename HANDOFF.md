@@ -274,3 +274,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 發布前 PASS：候選 UI／單次音效試聽、Wake Lock 解除、定位過期、靜音、播放拒絕、正式／測試模式單一 watcher、GPS 邊界與第36隔離、V1.5.1 同 origin 升級／離線重載與照片／心得／印章雜湊保留、JS／JSON／預快取資產／diff 檢查。
 - 真實 iPhone Safari／Android Chrome 的螢幕常亮、音效限制與現地 GPS 仍為 NOT RUN；不得將 Chromium 模擬結果視為實機驗收。
 - 部署：GitHub Pages run `49403031380` 已成功。線上 `version.json` 為 `1.5.2`／`mazu-checkin-v31`；`sw.js` 已預快取 `readiness-status.js`，該模組 HTTP 200。隔離 Chromium 於正式子路徑確認 Service Worker controller、正式就緒卡與第36測試入口皆可載入，且無 page error。
+- 發布後本機補正（未 commit、未 push、未部署）：正式與第36測試就緒卡底部新增柔和淡黃色「巡禮小提醒」，提醒使用者保持 App 開啟以免錯過前景接近提醒。僅修改 `docs/readiness-status.js` 與 `docs/pilgrimage-assistant.css`；既有就緒卡／GPS／音效／Wake Lock 模擬回歸 PASS。
+
+### V1.5.2 巡禮小提醒正式補正
+
+- 回滾基準：V1.5.1／`mazu-checkin-v30` 的 `302c491d619da5026d27424570f9497f0a6b9ce9`。補正產品 commit：`5e7aa3444e6f171ce5f9c12676b73d84e3118506`（`Update V1.5.2 pilgrimage reminder`）。
+- 維持正式版本 `1.5.2`（依需求不另立版本），Service Worker cache 安全遞增為唯一 `mazu-checkin-v32`。發布內容僅為正式與第36測試就緒卡的淡黃色前景定位提醒及既有資產更新。
+- 發布前 PASS：就緒卡兩模式文字與試聽／Wake Lock／GPS 狀態回歸、JS／JSON／預快取資產／diff 檢查，以及 V1.5.1 同 origin 升級與離線重載下照片、心得、印章、文化與分享資料保留。真實手機與現地 GPS 維持 NOT RUN。
