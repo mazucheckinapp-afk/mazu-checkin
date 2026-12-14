@@ -40,7 +40,7 @@
     };
     const refresh = () => {
       if (!root) return;
-      root.innerHTML = `<section class="notice readiness-card" aria-live="polite"><h3>✅ 智慧巡禮就緒狀態</h3><p>螢幕常亮：${escape(wakeText())}</p><p>GPS：${escape(locationText())}</p><p>提醒音效：${escape(audioText())}</p><p><strong>整體狀態：${escape(overallText())}</strong></p><button type="button" class="secondary-action" data-readiness-preview="${escape(id)}">🔔 測試提醒音效</button></section>`;
+      root.innerHTML = `<section class="notice readiness-card" aria-live="polite"><h3>✅ 智慧巡禮就緒狀態</h3><p>螢幕常亮：${escape(wakeText())}</p><p>GPS：${escape(locationText())}</p><p>提醒音效：${escape(audioText())}</p><p><strong>整體狀態：${escape(overallText())}</strong></p><button type="button" class="secondary-action" data-readiness-preview="${escape(id)}">🔔 測試提醒音效</button><p class="readiness-tip">💡 巡禮小提醒：巡禮期間請保持本 App 開啟，避免因鎖屏或切換其他 App 而錯過宮廟接近提醒。</p></section>`;
       root.querySelector('[data-readiness-preview]')?.addEventListener('click', async () => {
         try { await window.mazuAudio?.playPreview?.(); } catch { /* Status card shows a rejected playback request. */ }
       });
