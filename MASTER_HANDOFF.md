@@ -26,6 +26,6 @@ IndexedDB schema 未更動；更新與回復不得清除使用者的旅程、照
 
 ## RELEASE-01C 候選
 
-- 版本／快取：`1.4.2-release.1`／`mazu-checkin-v24-release01c-local`。
+- 正式 PWA 功能 commit：`eb9999fd841a95bfef28dcc5c64201bd0913f3ac`；版本／快取：`1.4.2-release.1`／`mazu-checkin-v24-release01c-local`。
 - 第36點「賴家村天后宮（測試點）」以 `mazu-test-points` 隔離；不計入正式35站、旅程、印章、證書、備份或歷年資料。
 - 六種原創音效已經 manifest SHA 驗證；提供前景十次順序播放、音量、靜音、停止、設定保存與離線快取。背景／鎖屏與實機手機仍未驗證。
