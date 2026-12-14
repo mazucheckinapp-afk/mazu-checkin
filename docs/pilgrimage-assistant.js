@@ -7,6 +7,7 @@
   let autoTargetId = '';
   let mode = 'auto';
   let lastError = '';
+  let readiness;
   const trendEngine = window.mazuTrendEngine?.createTrendEngine();
 
   const formatDistance = value => window.mazuGpsStateMachine?.formatDistance?.(value) || '等待有效定位';
@@ -70,7 +71,12 @@
       ? 'waiting' : trendEngine?.expire(Date.now(), s.rules).trend || 'waiting';
     const wake = window.mazuWakeLock?.status();
     const wakeControl = s.touring ? `<p class="assistant-wake"><strong>巡禮螢幕常亮</strong><br><small>保持畫面開啟，可能增加耗電。停止巡禮後自動解除。</small><br><button type="button" class="secondary-action" data-assistant-wake aria-pressed="${wake?.userEnabled ? 'true' : 'false'}">${wake?.userEnabled ? '關閉巡禮螢幕常亮' : '開啟巡禮螢幕常亮'}</button><br><small>${escape(wake?.message || '正在準備螢幕常亮功能。')}</small></p>` : '';
-    root.innerHTML = `<article class="card assistant-card"><p id="assistantClock" class="assistant-clock">${escape(taiwanClock())}</p><h3>${s.touring ? '巡禮進行中' : '尚未開始巡禮'}</h3><p id="assistantElapsed">${s.touring ? `本次巡禮時間：${duration(s.elapsedMs)}` : '開始巡禮後才會啟用前景定位；鎖屏或切換 App 時提醒會暫停。'}</p><button type="button" class="assistant-primary" data-assistant-start>${s.touring ? '停止巡禮' : '開始巡禮'}</button>${wakeControl}${lastError ? `<p class="assistant-error">${escape(lastError)} <button type="button" data-assistant-retry>重新嘗試定位</button></p>` : ''}</article><article class="card assistant-card"><h3>目的地與距離</h3><p><strong>${target ? escape(target.name) : '尚未取得最近宮廟'}</strong>｜直線距離 ${formatDistance(distance)}</p><p class="assistant-trend">${trendPresentation(currentTrend)}</p><p class="muted">實心圓點代表宮廟，箭頭代表距離變化趨勢，並非道路導航方向。</p><p>GPS：${Number.isFinite(accuracy) ? `水平精度 ${Math.round(accuracy)}m` : '尚未取得'}｜${age === null ? '尚未更新' : `${age} 秒前更新`}</p><label>目的地模式 <select id="assistantDestination"><option value="auto">自動選擇最近宮廟</option><option value="locked">手動鎖定目的地</option></select></label><label>選擇宮廟 <select id="assistantTemple">${options}</select></label><div class="actions"><a ${target ? `href="${map}" target="_blank" rel="noopener noreferrer"` : ''}>🗺️ 步行導航</a></div></article><article class="card assistant-card"><h3>今日與累積成果</h3><p>今日有效正式打卡：${todayCount} 站｜今日新增印章：${newStamps} 枚</p><p>今日打卡時間：${escape(todayTimes)}</p><p>累積正式巡禮進度：${officialProgress}／${s.temples.length} 站</p><p class="muted">第36測試點不會納入上述正式成果。</p></article><article class="card assistant-card"><h3>最近三間宮廟</h3><ol>${nearby}</ol></article>`;
+    root.innerHTML = `<article class="card assistant-card"><p id="assistantClock" class="assistant-clock">${escape(taiwanClock())}</p><h3>${s.touring ? '巡禮進行中' : '尚未開始巡禮'}</h3><p id="assistantElapsed">${s.touring ? `本次巡禮時間：${duration(s.elapsedMs)}` : '開始巡禮後才會啟用前景定位；鎖屏或切換 App 時提醒會暫停。'}</p><button type="button" class="assistant-primary" data-assistant-start>${s.touring ? '停止巡禮' : '開始巡禮'}</button>${wakeControl}<div id="formalReadiness"></div>${lastError ? `<p class="assistant-error">${escape(lastError)} <button type="button" data-assistant-retry>重新嘗試定位</button></p>` : ''}</article><article class="card assistant-card"><h3>目的地與距離</h3><p><strong>${target ? escape(target.name) : '尚未取得最近宮廟'}</strong>｜直線距離 ${formatDistance(distance)}</p><p class="assistant-trend">${trendPresentation(currentTrend)}</p><p class="muted">實心圓點代表宮廟，箭頭代表距離變化趨勢，並非道路導航方向。</p><p>GPS：${Number.isFinite(accuracy) ? `水平精度 ${Math.round(accuracy)}m` : '尚未取得'}｜${age === null ? '尚未更新' : `${age} 秒前更新`}</p><label>目的地模式 <select id="assistantDestination"><option value="auto">自動選擇最近宮廟</option><option value="locked">手動鎖定目的地</option></select></label><label>選擇宮廟 <select id="assistantTemple">${options}</select></label><div class="actions"><a ${target ? `href="${map}" target="_blank" rel="noopener noreferrer"` : ''}>🗺️ 步行導航</a></div></article><article class="card assistant-card"><h3>今日與累積成果</h3><p>今日有效正式打卡：${todayCount} 站｜今日新增印章：${newStamps} 枚</p><p>今日打卡時間：${escape(todayTimes)}</p><p>累積正式巡禮進度：${officialProgress}／${s.temples.length} 站</p><p class="muted">第36測試點不會納入上述正式成果。</p></article><article class="card assistant-card"><h3>最近三間宮廟</h3><ol>${nearby}</ol></article>`;
+    const readinessHost = document.getElementById('formalReadiness');
+    if (readinessHost && window.mazuReadiness) {
+      readiness = window.mazuReadiness.create({ id:'formalReadinessCard', owner:'formal', getPosition:() => state()?.lastPosition, getRules:() => state()?.rules, isActive:() => Boolean(state()?.touring) });
+      readinessHost.append(readiness.element);
+    } else readiness = null;
     const destination = document.getElementById('assistantDestination'); destination.value = mode;
     document.getElementById('assistantTemple').disabled = mode !== 'locked';
   }
@@ -83,7 +89,13 @@
   window.addEventListener('mazu-location-error', event => { resetTrend('waiting'); lastError = event.detail?.message || '定位失敗，請再試。'; render(); });
   window.addEventListener('mazu-location-invalid', () => { resetTrend(); render(); });
   window.addEventListener('mazu-tour-state', () => { if (!state()?.touring) resetTrend(); render(); });
-  window.addEventListener('mazu-wake-lock-state', () => { if (state()?.touring) render(); });
+  window.addEventListener('mazu-wake-lock-state', () => {
+    readiness?.refresh();
+    const button = document.querySelector('[data-assistant-wake]'); const wake = window.mazuWakeLock?.status();
+    if (button && wake) { button.textContent = wake.userEnabled ? '關閉巡禮螢幕常亮' : '開啟巡禮螢幕常亮'; button.setAttribute('aria-pressed', String(Boolean(wake.userEnabled))); }
+  });
+  document.addEventListener('mazu-audio-status', () => readiness?.refresh());
+  document.addEventListener('mazu-audio-settings', () => readiness?.refresh());
   window.addEventListener('mazu-panel-change', event => { if (event.detail?.id === 'assistant') render(); });
   document.addEventListener('click', async event => {
     if (event.target.closest('[data-assistant-start]')) {

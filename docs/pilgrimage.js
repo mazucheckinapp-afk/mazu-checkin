@@ -469,7 +469,7 @@ async function startTour() {
     $('locationStatus').textContent = '目前無法開始定位巡禮。請確認網站及宮廟資料已載入。';
     return false;
   }
-  try { await enableAudio(); } catch { /* A user gesture was offered; unsupported audio must not block pilgrimage. */ }
+  try { await enableAudio(); window.mazuAudio?.initialize(); } catch { /* A user gesture was offered; unsupported audio must not block pilgrimage. */ }
   touring = true;
   tourStartedAt = Date.now();
   stoppedTourElapsedMs = 0;
@@ -734,9 +734,14 @@ coordinatorScript.onload = () => {
   const trendEngineScript = document.createElement('script');
   trendEngineScript.src = './pilgrimage-trend-engine.js';
   trendEngineScript.onload = () => {
+  const readinessScript = document.createElement('script');
+  readinessScript.src = './readiness-status.js';
+  readinessScript.onload = () => {
   const assistantScript = document.createElement('script');
   assistantScript.src = './pilgrimage-assistant.js';
   document.head.append(assistantScript);
+  };
+  document.head.append(readinessScript);
   };
   document.head.append(trendEngineScript);
 };
