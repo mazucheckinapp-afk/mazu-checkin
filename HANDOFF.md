@@ -233,3 +233,5 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 發布前遠端／回滾基準：`origin/main` `6f57f4224b7a9a085d4012607ce95245aadb2a23`；GitHub Pages 設定為 `main:/docs`，正式網址為 `https://mazucheckinapp-afk.github.io/mazu-checkin/`。
 - 發行內容：正式版本 `1.5.0`、Service Worker cache `mazu-checkin-v28`；包含巡禮助手、單一前景定位協調器、第36隔離測試助手與既有正式資產。
 - 本機發行前 PASS：75 個 Service Worker 預快取資產存在、JS/JSON/manifest 檢查、核心 Coordinator／第36隔離／趨勢／GPS 規則、升級與離線 reload、`git diff --check`。真實 iPhone／Android／現地 GPS 與社群接收仍為 NOT RUN。
+- 發行產品 commit：`b710dc60586e45eb19afb1995aa6302595b09dd2`（`Release v1.5.0 - pilgrimage assistant`）；以非 force push 發布至 `origin/main`，GitHub Pages build 已完成且線上驗證 `version.json` 為 `1.5.0`、cache 為 `mazu-checkin-v28`。
+- 回滾：若發現重大故障，建立一般新 commit 將 `docs/` 回復至發布前 `6f57f4224b7a9a085d4012607ce95245aadb2a23` 的內容，再以非 force push 發布；不得清除使用者 IndexedDB／網站資料。
