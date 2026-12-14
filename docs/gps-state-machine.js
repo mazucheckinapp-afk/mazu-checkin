@@ -17,6 +17,10 @@
       Math.cos(radians(point.latitude)) * Math.sin(longitude / 2) ** 2;
     return 12742000 * Math.asin(Math.sqrt(Math.min(1, a)));
   };
+  const formatDistance = value => {
+    if (!Number.isFinite(value) || value < 0) return '等待有效定位';
+    return value < 1000 ? `${Math.round(value)} 公尺` : `${(value / 1000).toFixed(1)} 公里`;
+  };
 
   function validPosition(position, now = Date.now(), config = defaults) {
     const accuracy = position?.coords?.accuracy;
@@ -70,5 +74,5 @@
     };
   }
 
-  window.mazuGpsStateMachine = { defaults, create, distanceMetres, validPosition };
+  window.mazuGpsStateMachine = { defaults, create, distanceMetres, formatDistance, validPosition };
 })();

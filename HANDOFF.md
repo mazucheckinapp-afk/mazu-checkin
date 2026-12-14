@@ -250,3 +250,9 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 發行產品 commit：`13c653cc0a1b39ebbdda1f20623d38a9e0b0fd6e`（`Release v1.5.1 - pilgrimage screen wake lock`），由回滾基準 `88732d2e8027fb9f434d543ff4f4b42bc3facca1` 以非 force push 發布至 `origin/main`。
 - 正式網址：`https://mazucheckinapp-afk.github.io/mazu-checkin/`。GitHub Pages 線上驗證已讀到 `version.json`：`1.5.1`、cache：`mazu-checkin-v29`；`sw.js` 與 `wake-lock-manager.js` 均為 HTTP 200，隔離 Chromium 已確認 Service Worker controller、巡禮助手、測試點入口及無公開診斷面板。
 - 實機 iPhone Safari／Android Chrome 的螢幕常亮效果、系統省電限制與鎖屏行為仍為 NOT RUN，須由老師現地驗證；不得將 PWA 前景瀏覽器驗證宣稱為鎖屏背景定位或保證常亮。
+
+### V1.5.1 距離顯示補正（發布中）
+
+- 以 V1.5.1 已發布基準 `b457e1c0ea6f89fd2526a2567f9f0b79ca095a41` 進行最小顯示修正：於 `gps-state-machine.js` 增加共用 `formatDistance()`，未滿 1,000m 顯示整數公尺、達 1,000m 顯示一位小數公里、無有效定位顯示「等待有效定位」。
+- 已套用於宮廟探索、正式巡禮助手目的地、最近三間宮廟與第36測試助手；最近三間宮廟移除與 `<ol>` 重複的手動序號。僅更新顯示；距離計算、排序、300m 提醒、50m 打卡、精度／時效與資料庫皆未改變。
+- 本機 PASS：999m／1000m／無效定位邊界、正式與測試 UI、無重複編號、螢幕常亮回歸、GPS 邊界、Service Worker 資產及 `git diff --check`。cache 由 `mazu-checkin-v29` 遞增為 `mazu-checkin-v30`，供已安裝 PWA 安全更新。

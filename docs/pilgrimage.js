@@ -178,6 +178,9 @@ function card(temple, recordOnly = false) {
     : temple.address || [temple.city, temple.district, temple.name].join(' ');
   const mark = visit?.verified ? '已取得印章' : visit?.legacy ? '舊版展示打卡' :
     visit ? '已儲存參拜紀錄' : hasCoordinates(temple) ? 'GPS 打卡' : 'GPS 座標待確認';
+  const distance = hasCoordinates(temple) && window.mazuGpsStateMachine?.validPosition(lastPosition, Date.now(), gpsRules)
+    ? distanceMetres(lastPosition.coords, temple) : null;
+  const distanceInfo = hasCoordinates(temple) ? `<div class="muted" data-temple-distance="${escapeHtml(temple.id)}">直線距離：${window.mazuGpsStateMachine?.formatDistance(distance) || '等待有效定位'}</div>` : '';
   const detail = recordOnly ? `
     <p class="muted">打卡時間：${escapeHtml(visit.legacy ? visit.time : dateText(visit.time))}</p>
     <div class="record-photos">${(visit.photos || []).map((blob, i) =>
@@ -191,6 +194,7 @@ function card(temple, recordOnly = false) {
       <h3>${escapeHtml(temple.name)}</h3><div class="muted">📍 ${escapeHtml(temple.city)}・${escapeHtml(temple.district)}</div>
     </div></div>
     ${temple.address ? `<div class="muted">${escapeHtml(temple.address)}</div>` : ''}
+    ${distanceInfo}
     ${temple.notes ? `<span class="chip">${escapeHtml(temple.notes)}</span>` : ''}
     <div><span class="chip ${visit ? 'done' : ''}">${mark}</span></div>${detail}
     <div class="actions"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer">🗺️ 地圖導航</a>${action}</div>
@@ -316,6 +320,15 @@ function distanceMetres(coords, temple) {
   return 12742000 * Math.asin(Math.sqrt(Math.min(1, a)));
 }
 
+function updateDistanceDisplays() {
+  const validLocation = window.mazuGpsStateMachine?.validPosition(lastPosition, Date.now(), gpsRules);
+  document.querySelectorAll('[data-temple-distance]').forEach(node => {
+    const temple = templeById(node.dataset.templeDistance);
+    const distance = validLocation && temple ? distanceMetres(lastPosition.coords, temple) : null;
+    node.textContent = `直線距離：${window.mazuGpsStateMachine?.formatDistance(distance) || '等待有效定位'}`;
+  });
+}
+
 function showPosition(coords) {
   $('locationMap').href = 'https://www.google.com/maps/search/?api=1&query=' +
     encodeURIComponent([coords.latitude, coords.longitude].join(','));
@@ -350,6 +363,7 @@ function handleWatch(position) {
   const { coords } = position;
   lastPosition = position;
   showPosition(coords);
+  updateDistanceDisplays();
   const age = Date.now() - position.timestamp;
   if (age < 0 || age > maxLocationAgeMs) {
     $('locationStatus').textContent = '定位資料已超過 30 秒，正在等待新的位置。';

@@ -21,5 +21,5 @@
     "V1.5.0 最後必要修正：定位暫停、恢復與重試均淘汰舊 callback token；第36測試模式安全取消過時打卡。",
     "V1.5.1 候選：正式與第36測試巡禮共用螢幕常亮管理，可手動控制並於停止巡禮時自動解除。"
   ],
-  "cacheVersion": "mazu-checkin-v29"
+  "cacheVersion": "mazu-checkin-v30"
 }
