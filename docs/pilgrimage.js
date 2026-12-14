@@ -93,11 +93,8 @@ function playArrivalSound() {
   oscillator.connect(gain).connect(audioContext.destination); oscillator.start(); oscillator.stop(audioContext.currentTime + 0.46);
 }
 async function setWakeLock(enabled) {
-  wakeLockRequested = enabled;
-  if (!enabled) { await wakeLockSentinel?.release(); wakeLockSentinel = null; addDebugEvent('Wake Lock', '使用者已關閉'); renderDebug(); return; }
-  if (!navigator.wakeLock?.request) { addDebugEvent('Wake Lock', '此瀏覽器不支援 Screen Wake Lock API'); renderDebug(); return; }
-  try { wakeLockSentinel = await navigator.wakeLock.request('screen'); wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; renderDebug(); }); addDebugEvent('Wake Lock', '保持螢幕開啟已啟用'); } catch (error) { addDebugEvent('Wake Lock', `無法啟用：${error.message}`); }
-  renderDebug();
+  if (!window.mazuWakeLock || !touring) return false;
+  return window.mazuWakeLock.setEnabled(enabled, 'formal');
 }
 
 function escapeHtml(value) {
@@ -417,6 +414,7 @@ function watchInForeground() {
 
 function endTour() {
   window.mazuAudio?.stop();
+  window.mazuWakeLock?.stop('formal');
   touring = false;
   if (tourStartedAt) stoppedTourElapsedMs = Date.now() - tourStartedAt;
   tourStartedAt = null;
@@ -462,6 +460,7 @@ async function startTour() {
   tourStartedAt = Date.now();
   stoppedTourElapsedMs = 0;
   gpsState?.reset();
+  window.mazuWakeLock?.start('formal');
   $('watchLocation').textContent = '停止巡禮';
   addDebugEvent('巡禮', '使用者啟動定位監看（僅前景）');
   watchInForeground();
@@ -478,7 +477,7 @@ $('watchLocation').onclick = async () => {
   }
 };
 
-document.addEventListener('visibilitychange', () => { if (!document.hidden && touring && wakeLockRequested && !wakeLockSentinel) setWakeLock(true); renderDebug(); });
+document.addEventListener('visibilitychange', renderDebug);
 
 async function verifyArrival(temple) {
   const position = await currentPosition();
@@ -712,6 +711,9 @@ $('install').onclick = async () => {
   $('install').hidden = true;
 };
 
+const wakeLockScript = document.createElement('script');
+wakeLockScript.src = './wake-lock-manager.js';
+wakeLockScript.onload = () => {
 const coordinatorScript = document.createElement('script');
 coordinatorScript.src = './gps-coordinator.js';
 coordinatorScript.onload = () => {
@@ -725,4 +727,6 @@ coordinatorScript.onload = () => {
   document.head.append(trendEngineScript);
 };
 document.head.append(coordinatorScript);
+};
+document.head.append(wakeLockScript);
 initialize().catch(error => { $('appStatus').textContent = error.message; });

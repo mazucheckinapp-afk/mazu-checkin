@@ -15,7 +15,11 @@
     trendEngine?.reset();
     $('testPointDialog')?.close();
   }
-  const stop = () => { mode = false; clearSession({ stopWatcher: true }); };
+  const stop = () => { mode = false; window.mazuWakeLock?.stop('test'); clearSession({ stopWatcher: true }); };
+  function startWakeLock() {
+    if (window.mazuWakeLock) { window.mazuWakeLock.start('test'); return; }
+    window.addEventListener('mazu-wake-lock-ready', () => { if (mode) window.mazuWakeLock?.start('test'); }, { once:true });
+  }
   function checkFreshness() {
     if (!mode || !lastPosition || window.mazuGpsStateMachine?.validPosition(lastPosition)) return;
     lastPosition = null;
@@ -36,12 +40,15 @@
     const distance = valid ? window.mazuGpsStateMachine.distanceMetres(lastPosition.coords, point) : null;
     const trend = valid ? trendEngine?.getState().trend || 'analysing' : 'waiting';
     const visual = window.mazuTrendEngine?.presentation(trend);
+    const wake = window.mazuWakeLock?.status();
+    const wakeControl = mode ? `<div class="notice"><strong>巡禮螢幕常亮</strong><br><small>保持畫面開啟，可能增加耗電。停止巡禮後自動解除。</small><br><button type="button" id="testWakeToggle">${wake?.userEnabled ? '關閉巡禮螢幕常亮' : '開啟巡禮螢幕常亮'}</button><br><small>${esc(wake?.message || '正在準備螢幕常亮功能。')}</small></div>` : '';
     const assistant = mode ? `<div class="notice test-assistant"><strong>🧪 測試巡禮助手</strong><br>目前距離：${distance === null ? '尚未取得有效定位' : Math.round(distance) + ' 公尺'}<br>定位精度：${lastPosition ? Math.round(lastPosition.coords.accuracy) + 'm' : '尚未取得'}<br>${visual ? `<span class="trend-icon" style="color:${visual.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${visual.svg}</svg></span>${visual.label}` : '正在分析移動趨勢'}<br><small>實心圓點代表測試宮廟，箭頭代表距離變化，不是道路方向。</small></div>` : '';
-    host.innerHTML = `<p class="chip">${mode ? '🧪 測試模式已啟用' : '測試模式未啟用'}</p><p class="muted">${status}</p><p class="muted">${esc(point.address)}</p>${assistant}<div class="actions"><button type="button" id="testModeToggle">${mode ? '停止測試巡禮' : '開始測試巡禮'}</button>${mode ? '<button type="button" id="testCheckin">測試拍照打卡</button>' : ''}</div>${record ? `<div class="notice"><strong>測試印章：已取得</strong><br>測試紀錄：${new Date(record.time).toLocaleString('zh-TW')}<br>${record.reflection ? esc(chars(record.reflection).slice(0,16).join('')) + (chars(record.reflection).length>16?'…':'') : '未填心得'}<div class="actions"><button type="button" id="testShare">產生測試分享圖卡</button><button type="button" id="testClear">清除測試紀錄</button></div></div>` : ''}`;
+    host.innerHTML = `<p class="chip">${mode ? '🧪 測試模式已啟用' : '測試模式未啟用'}</p><p class="muted">${status}</p><p class="muted">${esc(point.address)}</p>${assistant}${wakeControl}<div class="actions"><button type="button" id="testModeToggle">${mode ? '停止測試巡禮' : '開始測試巡禮'}</button>${mode ? '<button type="button" id="testCheckin">測試拍照打卡</button>' : ''}</div>${record ? `<div class="notice"><strong>測試印章：已取得</strong><br>測試紀錄：${new Date(record.time).toLocaleString('zh-TW')}<br>${record.reflection ? esc(chars(record.reflection).slice(0,16).join('')) + (chars(record.reflection).length>16?'…':'') : '未填心得'}<div class="actions"><button type="button" id="testShare">產生測試分享圖卡</button><button type="button" id="testClear">清除測試紀錄</button></div></div>` : ''}`;
     $('testModeToggle').onclick = toggle;
     $('testCheckin')?.addEventListener('click', openCheckin);
     $('testClear')?.addEventListener('click', clear);
     $('testShare')?.addEventListener('click', share);
+    $('testWakeToggle')?.addEventListener('click', () => window.mazuWakeLock?.setEnabled(!window.mazuWakeLock.status().userEnabled, 'test'));
   }
   async function toggle() {
     window.mazuAudio?.stop();
@@ -50,6 +57,7 @@
     clearSession();
     state = window.mazuGpsStateMachine.create();
     trendEngine = window.mazuTrendEngine?.createTrendEngine();
+    startWakeLock();
     staleTimer = window.setInterval(checkFreshness, 1000);
     startWatch();
     render();
@@ -63,7 +71,7 @@
     window.mazuGpsCoordinator.start('test', {
       onPosition: position => { lastPosition = position; const result = state.process(position, [point]); trendEngine?.ingest(position, point, { rules: state.settings }); if (result.reminders.length) { $('appStatus').textContent = '🧪 測試提醒：已進入賴家村天后宮300公尺範圍；50公尺內可測試打卡。'; window.mazuAudio?.playArrival().catch(() => {}); } render(); },
       onError: () => { $('appStatus').textContent = '測試模式無法取得定位。'; trendEngine?.reset('waiting'); render(); },
-      onPreempted: () => { mode = false; clearSession(); render(); }
+      onPreempted: () => { mode = false; window.mazuWakeLock?.stop('test'); clearSession(); render(); }
     }, { enableHighAccuracy:true, maximumAge:0, timeout:15000 });
   }
   function dialog() {
@@ -92,5 +100,6 @@
   async function clear() { if (!window.confirm('僅刪除賴家村天后宮測試紀錄；正式35站資料不會變更。是否繼續？')) return; await window.mazuTestPoints.clear(pointId); record=null; render(); }
   async function share() { const c=document.createElement('canvas'); c.width=1080;c.height=1350;const x=c.getContext('2d'); x.fillStyle='#9b3c39';x.fillRect(0,0,1080,1350);x.fillStyle='#fff8f1';x.font='bold 60px sans-serif';x.fillText('大甲媽祖智慧打卡',90,140);x.font='bold 66px sans-serif';x.fillText('賴家村天后宮',90,250);x.font='bold 46px sans-serif';x.fillText('專題實地測試紀錄',90,330);window.mazuShare?.drawQr?.(x,820,1050,150);x.font='32px sans-serif';x.fillText(window.mazuShare?.siteUrl || 'https://mazucheckinapp-afk.github.io/mazu-checkin/',90,1190); const blob=await new Promise(r=>c.toBlob(r,'image/png')); const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mazu-test-point-share.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
   window.addEventListener('beforeunload', stop);
+  window.addEventListener('mazu-wake-lock-state', () => { if (mode) render(); });
   window.addEventListener('load', async () => { const r=await fetch('./test_points.json'); const data=await r.json(); point=(data.points||[]).find(p=>p.id===pointId && p.enabled); if (!point) return; record=await testRecord(); panel(); });
 })();

@@ -235,3 +235,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 本機發行前 PASS：75 個 Service Worker 預快取資產存在、JS/JSON/manifest 檢查、核心 Coordinator／第36隔離／趨勢／GPS 規則、升級與離線 reload、`git diff --check`。真實 iPhone／Android／現地 GPS 與社群接收仍為 NOT RUN。
 - 發行產品 commit：`b710dc60586e45eb19afb1995aa6302595b09dd2`（`Release v1.5.0 - pilgrimage assistant`）；以非 force push 發布至 `origin/main`，GitHub Pages build 已完成且線上驗證 `version.json` 為 `1.5.0`、cache 為 `mazu-checkin-v28`。
 - 回滾：若發現重大故障，建立一般新 commit 將 `docs/` 回復至發布前 `6f57f4224b7a9a085d4012607ce95245aadb2a23` 的內容，再以非 force push 發布；不得清除使用者 IndexedDB／網站資料。
+
+### V1.5.1 巡禮螢幕常亮候選（本機，未發布）
+
+- 授權範圍：僅隔離 worktree 的 PWA 實作與驗收；不得 commit、push 或部署。正式發布與回滾基準保持 `origin/main` `88732d2e8027fb9f434d543ff4f4b42bc3facca1`，正式功能資產為 `b710dc60586e45eb19afb1995aa6302595b09dd2`（V1.5.0／`mazu-checkin-v28`）。
+- 候選 worktree／branch：`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v151\mazu-checkin`／`codex/v1-5-1-wake-lock`；基線為 `88732d2e8027fb9f434d543ff4f4b42bc3facca1`。發布版本為 `1.5.1`，cache 為 `mazu-checkin-v29`。
+- 新增 `docs/wake-lock-manager.js`：以單一 owner、generation token 及 Screen Wake Lock API 管理正式與第36測試巡禮。正式／測試巡禮開始時預設請求螢幕常亮；停止、模式交接、背景／pagehide 時解除，回到前景／BFCache pageshow 時只在使用者仍啟用且巡禮尚在進行時嘗試恢復。失敗或不支援時只顯示提示，不重試迴圈、不影響定位流程。
+- `docs/pilgrimage-assistant.js` 與 `docs/test-mode.js` 各提供「巡禮螢幕常亮」手動開關與耗電提示；不改動 GPS Coordinator、趨勢引擎、資料庫 schema、35站規則或第36資料隔離。`docs/sw.js` 預快取新模組。
+- 本機 PASS：Node 語法、Playwright 模擬 Screen Wake Lock（正式／測試開始停止、手動開關、App 內分頁、模式交接、visibility、pagehide/pageshow、拒絕／不支援降級與無重疊持有）、候選 GPS 邊界回歸、v1.4.2 同 origin 子路徑升級與離線重載（照片／心得／印章／文化／分享資料保留）、新 cache 資產、`git diff --check`。真實 iPhone Safari／Android Chrome 螢幕常亮效果及系統省電限制維持 NOT RUN。
+- 修改檔案：`docs/wake-lock-manager.js`、`docs/pilgrimage.js`、`docs/pilgrimage-assistant.js`、`docs/test-mode.js`、`docs/sw.js`、`docs/version.json`、本交接文件。未觸碰 `D:\mazu-checkin`、ARCHIVE 或遠端。
