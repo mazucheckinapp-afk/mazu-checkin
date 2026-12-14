@@ -273,3 +273,4 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 正式版本／cache：`1.5.2`／`mazu-checkin-v31`。發布範圍僅為正式與第36測試巡禮的就緒狀態、實際音效／Wake Lock 狀態回報與必要離線預快取；未改 GPS 規則、IndexedDB schema 或既有資料。
 - 發布前 PASS：候選 UI／單次音效試聽、Wake Lock 解除、定位過期、靜音、播放拒絕、正式／測試模式單一 watcher、GPS 邊界與第36隔離、V1.5.1 同 origin 升級／離線重載與照片／心得／印章雜湊保留、JS／JSON／預快取資產／diff 檢查。
 - 真實 iPhone Safari／Android Chrome 的螢幕常亮、音效限制與現地 GPS 仍為 NOT RUN；不得將 Chromium 模擬結果視為實機驗收。
+- 部署：GitHub Pages run `49403031380` 已成功。線上 `version.json` 為 `1.5.2`／`mazu-checkin-v31`；`sw.js` 已預快取 `readiness-status.js`，該模組 HTTP 200。隔離 Chromium 於正式子路徑確認 Service Worker controller、正式就緒卡與第36測試入口皆可載入，且無 page error。
