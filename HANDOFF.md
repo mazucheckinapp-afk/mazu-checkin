@@ -257,3 +257,19 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 已套用於宮廟探索、正式巡禮助手目的地、最近三間宮廟與第36測試助手；最近三間宮廟移除與 `<ol>` 重複的手動序號。僅更新顯示；距離計算、排序、300m 提醒、50m 打卡、精度／時效與資料庫皆未改變。
 - 本機 PASS：999m／1000m／無效定位邊界、正式與測試 UI、無重複編號、螢幕常亮回歸、GPS 邊界、Service Worker 資產及 `git diff --check`。cache 由 `mazu-checkin-v29` 遞增為 `mazu-checkin-v30`，供已安裝 PWA 安全更新。
 - 發行 commit：`84108ea514d72147259c986109703b828ca51f36`（`Fix V1.5.1 smart distance display`），已以非 force push 發布至 `origin/main`。線上 `version.json` 維持 `1.5.1` 並已確認 cache `mazu-checkin-v30`；隔離 Chromium 驗證格式邊界、最近三站單一序號與無 JavaScript 錯誤。回滾基準仍為發布前 V1.5.1 記錄 `b457e1c0ea6f89fd2526a2567f9f0b79ca095a41`，更早的 V1.5.0 基準為 `88732d2e8027fb9f434d543ff4f4b42bc3facca1`。
+
+### V1.5.2 智慧巡禮就緒狀態候選（本機，未發布）
+
+- 授權範圍：僅隔離 worktree 的 PWA 程式實作與必要驗收；未 commit、未 push、未部署。正式根目錄 `D:\mazu-checkin` 仍是舊且含大量 WIP，未觸碰。
+- 正式／回滾基準：`origin/main` `302c491d619da5026d27424570f9497f0a6b9ce9`（V1.5.1／`mazu-checkin-v30`）。候選 worktree／branch：`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v152\mazu-checkin`／`codex/v1-5-2-readiness`。
+- 候選版本／cache：`1.5.2-readiness.1`／`mazu-checkin-v31-readiness-local`。新增 `docs/readiness-status.js`，正式與第36測試助手共用就緒卡，以既有 Wake Lock、單一 GPS Coordinator、GPS state machine 與 audio player 的實際狀態呈現；未建立 watcher 或播放器。
+- 就緒卡顯示實際持有的螢幕常亮、GPS 精度／過期、音效初始化／成功播放／靜音／播放拒絕，以及整體狀態；測試音效僅呼叫既有單次試聽，不影響接近提醒、重設或打卡。巡禮開始僅預先初始化 Audio，成功播放必須由實際 `play()` 成功後才顯示。
+- 本機 PASS：候選快取含新模組、正式與測試卡片、Wake Lock 解除、過期定位、靜音、播放拒絕、單次試聽、模式切換單一 watcher、既有 GPS 300m／50m／30m／30秒／重設與第36隔離、JS／JSON 語法與 `git diff --check`。真實 iPhone Safari／Android Chrome 的 Wake Lock／音效策略與系統限制仍為 NOT RUN。
+- 修改檔案：`docs/readiness-status.js`、`docs/audio-player.js`、`docs/pilgrimage.js`、`docs/pilgrimage-assistant.js`、`docs/test-mode.js`、`docs/sw.js`、`docs/version.json`、本交接文件。未修改 IndexedDB schema、GPS 規則、35站座標、文化／照片／心得／印章資料或第36隔離規則。
+
+### V1.5.2 正式發布
+
+- 正式發布前回滾基準：`origin/main` `302c491d619da5026d27424570f9497f0a6b9ce9`（V1.5.1／`mazu-checkin-v30`）。發行產品 commit：`5f0167bd03d86461639a180478bbfb7b71734401`（`Release v1.5.2 - pilgrimage readiness status`）。
+- 正式版本／cache：`1.5.2`／`mazu-checkin-v31`。發布範圍僅為正式與第36測試巡禮的就緒狀態、實際音效／Wake Lock 狀態回報與必要離線預快取；未改 GPS 規則、IndexedDB schema 或既有資料。
+- 發布前 PASS：候選 UI／單次音效試聽、Wake Lock 解除、定位過期、靜音、播放拒絕、正式／測試模式單一 watcher、GPS 邊界與第36隔離、V1.5.1 同 origin 升級／離線重載與照片／心得／印章雜湊保留、JS／JSON／預快取資產／diff 檢查。
+- 真實 iPhone Safari／Android Chrome 的螢幕常亮、音效限制與現地 GPS 仍為 NOT RUN；不得將 Chromium 模擬結果視為實機驗收。
