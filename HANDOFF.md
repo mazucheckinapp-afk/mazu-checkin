@@ -244,3 +244,9 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - `docs/pilgrimage-assistant.js` 與 `docs/test-mode.js` 各提供「巡禮螢幕常亮」手動開關與耗電提示；不改動 GPS Coordinator、趨勢引擎、資料庫 schema、35站規則或第36資料隔離。`docs/sw.js` 預快取新模組。
 - 本機 PASS：Node 語法、Playwright 模擬 Screen Wake Lock（正式／測試開始停止、手動開關、App 內分頁、模式交接、visibility、pagehide/pageshow、拒絕／不支援降級與無重疊持有）、候選 GPS 邊界回歸、v1.4.2 同 origin 子路徑升級與離線重載（照片／心得／印章／文化／分享資料保留）、新 cache 資產、`git diff --check`。真實 iPhone Safari／Android Chrome 螢幕常亮效果及系統省電限制維持 NOT RUN。
 - 修改檔案：`docs/wake-lock-manager.js`、`docs/pilgrimage.js`、`docs/pilgrimage-assistant.js`、`docs/test-mode.js`、`docs/sw.js`、`docs/version.json`、本交接文件。未觸碰 `D:\mazu-checkin`、ARCHIVE 或遠端。
+
+### V1.5.1 正式發布
+
+- 發行產品 commit：`13c653cc0a1b39ebbdda1f20623d38a9e0b0fd6e`（`Release v1.5.1 - pilgrimage screen wake lock`），由回滾基準 `88732d2e8027fb9f434d543ff4f4b42bc3facca1` 以非 force push 發布至 `origin/main`。
+- 正式網址：`https://mazucheckinapp-afk.github.io/mazu-checkin/`。GitHub Pages 線上驗證已讀到 `version.json`：`1.5.1`、cache：`mazu-checkin-v29`；`sw.js` 與 `wake-lock-manager.js` 均為 HTTP 200，隔離 Chromium 已確認 Service Worker controller、巡禮助手、測試點入口及無公開診斷面板。
+- 實機 iPhone Safari／Android Chrome 的螢幕常亮效果、系統省電限制與鎖屏行為仍為 NOT RUN，須由老師現地驗證；不得將 PWA 前景瀏覽器驗證宣稱為鎖屏背景定位或保證常亮。
