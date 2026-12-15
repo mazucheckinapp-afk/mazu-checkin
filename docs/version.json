@@ -1,5 +1,5 @@
 {
-  "version": "1.5.5-smart-install.2",
+  "version": "1.5.5-smart-install.3",
   "updatedAt": "2026-12-15",
   "changes": [
     "整合 35 枚正式宮廟數位印章，依固定 temple ID 對應。",
@@ -26,7 +26,8 @@
     "V1.5.4：正式與第36測試打卡改為雙照片卡片、獨立預覽與安全刪除操作。",
     "V1.5.4：提醒音效設定改為行動裝置友善卡片介面，保留既有播放與設定邏輯。",
     "V1.5.5 候選：移植 Smart Install 2.0，依瀏覽器能力、裝置與社群內建瀏覽器提供可關閉的安裝引導。",
-    "V1.5.5 候選：更新 iPhone 安裝教學圖片，移除 LINE 分享者可識別資訊。"
+    "V1.5.5 候選：更新 iPhone 安裝教學圖片，移除 LINE 分享者可識別資訊。",
+    "V1.5.5 候選：修正正式與第36測試拍照打卡視窗的窄螢幕水平溢出與背景捲動。"
   ],
-  "cacheVersion": "mazu-checkin-v36-smart-install-image-local"
+  "cacheVersion": "mazu-checkin-v37-checkin-layout-local"
 }

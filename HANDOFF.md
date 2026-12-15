@@ -332,3 +332,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 新圖：`docs/images/install-guide-iphone.png`，SHA-256 `A93A65B62958BCE88D127BE88B5DE490ADE94C06532FF818CB5E5253CE265A42`。視覺檢查確認 LINE 分享者的姓名已移除、頭像已模糊化而不可識別；圖只由 `smart-install.js` 的 iOS 指引引用，保留原替代文字。`.smart-install-visual` 使用 `width:100%; height:auto`，等比例呈現並不封鎖瀏覽器手勢放大。
 - 版本／快取：`1.5.5-smart-install.2`／`mazu-checkin-v36-smart-install-image-local`。`sw.js` 保留 PNG 預快取項，使用新 cache 名稱避免候選版沿用舊 PNG；沒有 WebP 或舊路徑引用。
 - 驗收：新版圖存在、PNG 檔頭與 SHA-256 已確認；靜態引用搜尋、Service Worker 資產存在、JavaScript／JSON／契約檢查與 `git diff --check` 待本次修改後重跑。實際 iPhone Safari 顯示、手勢縮放與離線重載仍為 NOT RUN，不能以靜態檢查取代。
+
+### V1.5.5 拍照打卡水平定位修正（本機候選，未發布）
+
+- 授權範圍：直接併入現有 Smart Install 2.0 候選；僅修正正式宮廟及第36測試點拍照打卡 dialog 的窄螢幕水平溢出與背景捲動，未修改 GPS、拍照處理、音效、分享、資料庫或其他頁面的水平操作。未 push、未部署。
+- 基礎／回復：本次前一候選 commit `5a5f284`; 正式回滾基準持續為 `54aeeee2b540d25d09e19b051e057a0e11b28bcb`（V1.5.4／`mazu-checkin-v34`）。
+- 根因及修正：共用 `.sheet` 以 `overflow:auto` 允許 dialog 的雙向捲動；正式／測試表單及其 grid、卡片、輸入與預覽未有完整共同的 `min-width:0`／`max-width:100%` 約束，dialog 開啟時背景頁面亦未鎖定。`docs/index.html` 現將 `#modal` 和 `#testPointDialog` 限為視窗內寬度與 520px 上限、使用 `100dvh` 垂直可捲動區與 `overflow-x:clip`，並約束所有相關子項；保留 focus outline、不以移除 outline 避免溢出。`docs/pilgrimage.js` 與 `docs/test-mode.js` 在開啟／關閉時同步加入／移除 `checkin-dialog-open`，只鎖背景，dialog 內仍可垂直捲動與輸入。
+- 候選版本／快取：`1.5.5-smart-install.3`／`mazu-checkin-v37-checkin-layout-local`；Service Worker 仍預快取 iPhone 教學 PNG 與所有既有 80 項資產。
+- 本機驗收：`node test/v155-smart-install-check.mjs docs`、新增 `node test/v155-checkin-layout-check.mjs docs`、三個 JS 語法、JSON、Service Worker 資產存在、iOS 教學圖快取、GPS／音效／分享無差異與 `git diff --check` 均 PASS。320／360／375／390／430px 實際畫面、第一／二照片相機或相簿往返、刪除、鍵盤、實機 iOS Safari／standalone PWA、真實 Android 及離線重載均為 NOT RUN；不可將靜態契約檢查宣稱為實機通過。
+- 下一個唯一優先任務：以隔離瀏覽器與實際 iPhone 依上述矩陣檢查水平位移與垂直捲動，再取得另行測試部署或正式發布授權。

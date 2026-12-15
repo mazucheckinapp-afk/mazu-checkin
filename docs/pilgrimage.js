@@ -545,6 +545,8 @@ function openCheckin(temple) {
     : '此站座標待確認，可儲存照片和心得。';
   $('checkinStatus').textContent = '';
   updatePreviews();
+  document.documentElement.classList.add('checkin-dialog-open');
+  document.body.classList.add('checkin-dialog-open');
   $('modal').showModal();
 }
 
@@ -620,7 +622,11 @@ $('cancel').onclick = () => $('modal').close();
 $('modal').addEventListener('cancel', event => {
   if ($('confirm').disabled) event.preventDefault();
 });
-$('modal').addEventListener('close', () => clearUrls(previewUrls));
+$('modal').addEventListener('close', () => {
+  clearUrls(previewUrls);
+  document.documentElement.classList.remove('checkin-dialog-open');
+  document.body.classList.remove('checkin-dialog-open');
+});
 
 $('checkinForm').onsubmit = async event => {
   event.preventDefault();
