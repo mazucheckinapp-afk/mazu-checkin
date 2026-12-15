@@ -350,3 +350,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 安裝引導 PASS：iPhone UA 的手動引導載入 `images/install-guide-iphone.png`，圖片可呈現且維持等比例；已由 Service Worker 快取，離線 reload 後仍可開啟並呈現。來源仍僅限 iOS 指引，未引入農業 Firebase、網址、品牌或 Service Worker。
 - 驗證命令：`node test/v155-final-browser-check.mjs docs`、`node test/v155-smart-install-check.mjs docs`、`node test/v155-checkin-layout-check.mjs docs`、JS/JSON/Service Worker 資產／diff 檢查。真實 iPhone Safari／standalone PWA、Android、LINE 內建瀏覽器、實體相機／相簿、鍵盤與現地 GPS 仍為 NOT RUN；Chromium 不替代實機驗收。
 - 待完成：建立發行 commit、以非 force push 發布、等待並驗證 GitHub Pages 線上版本／v37／PNG／Smart Install／拍照介面，然後補入實際部署 SHA。
+
+### V1.5.5 正式發布與線上驗證
+
+- 發行產品 commit：`e0746b1316571e66d0a47ffddd451a12adffa7aa`（`Release v1.5.5 Smart Install and check-in layout`），已由 `54aeeee2b540d25d09e19b051e057a0e11b28bcb` 以非 force push fast-forward 發布至 `origin/main`／GitHub Pages `main:/docs`。回滾仍應以一般新 commit 回復至該 V1.5.4 基準內容，禁止 force push 或清除使用者網站資料。
+- 線上 PASS：`https://mazucheckinapp-afk.github.io/mazu-checkin/version.json` 回傳 `1.5.5`／`mazu-checkin-v37`；線上 `sw.js` 使用 v37 並列出 `./images/install-guide-iphone.png`。首頁、Smart Install 模組、PNG 教學圖、正式打卡模組與第36測試模組均為 HTTP 200；Smart Install 模組仍引用同一 PNG 路徑。
+- 發布前隔離 Chromium UI 驗收詳見上一節：五個窄螢幕寬度、正式／第36 dialog、照片／心得、背景捲動回復、離線資料保留、資料隔離與 iOS UA 引導圖片皆 PASS。線上資產驗證不宣稱替代真實裝置測試。
+- NOT RUN：真實 iPhone Safari／standalone PWA、Android、LINE 內建瀏覽器、實體相機／相簿、軟體鍵盤與現地 GPS。GPS、音效、分享與資料庫核心未修改。
