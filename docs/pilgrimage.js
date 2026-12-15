@@ -30,7 +30,6 @@ const photoSelectionVersion = new Map(photoSlots.map(slot => [slot, 0]));
 let watchId = null;
 let touring = false;
 let database;
-let installPrompt;
 let currentJourney;
 let lastPosition;
 let restartTimer = null;
@@ -749,18 +748,6 @@ document.addEventListener('mazu-passport-record', event => {
 document.addEventListener('mazu-switch-journey', event => { loadJourney(event.detail).catch(error => { $('appStatus').textContent = error.message; }); });
 
 $('search').addEventListener('input', render);
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  installPrompt = event;
-  $('install').hidden = false;
-});
-$('install').onclick = async () => {
-  if (!installPrompt) return;
-  await installPrompt.prompt();
-  installPrompt = null;
-  $('install').hidden = true;
-};
-
 const wakeLockScript = document.createElement('script');
 wakeLockScript.src = './wake-lock-manager.js';
 wakeLockScript.onload = () => {

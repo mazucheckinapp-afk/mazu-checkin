@@ -1,9 +1,9 @@
-const CACHE = 'mazu-checkin-v34';
+const CACHE = 'mazu-checkin-v35-smart-install-local';
 const CACHE_PREFIX = 'mazu-checkin-';
 const ASSETS = [
   './', './index.html', './journey-store.js', './journey-ui.js', './journey.css', './backup.css', './pilgrimage.js', './update-manager.js', './passport.js', './passport.css', './passport-cover.css', './passport-cover-image.css', './version.json',
-  './temple_data.json', './temple_culture.json', './test_points.json', './gps-state-machine.js', './gps-coordinator.js', './pilgrimage-trend-engine.js', './wake-lock-manager.js', './readiness-status.js', './test-point-store.js', './qr-code.js', './test-mode.js', './audio-player.js', './audio/manifest.json', './audio/01-peace-bell.mp3', './audio/02-mazu-blessing.mp3', './audio/03-culture-walk.mp3', './audio/04-happy-trip.mp3', './audio/05-wind-chimes.mp3', './audio/06-clear-alert.mp3', './culture-guide.js', './share.js', './pilgrimage-assistant.js', './pilgrimage-assistant.css', './manifest.webmanifest', './icons/mazu-q-192.png',
-  './icons/mazu-q-512.png', './images/flag.jpg', './images/passport-cover-mazu-q.webp', './images/stamps/placeholder.svg',
+  './temple_data.json', './temple_culture.json', './test_points.json', './gps-state-machine.js', './gps-coordinator.js', './pilgrimage-trend-engine.js', './wake-lock-manager.js', './readiness-status.js', './test-point-store.js', './qr-code.js', './test-mode.js', './audio-player.js', './audio/manifest.json', './audio/01-peace-bell.mp3', './audio/02-mazu-blessing.mp3', './audio/03-culture-walk.mp3', './audio/04-happy-trip.mp3', './audio/05-wind-chimes.mp3', './audio/06-clear-alert.mp3', './culture-guide.js', './share.js', './pilgrimage-assistant.js', './pilgrimage-assistant.css', './smart-install.js', './manifest.webmanifest', './icons/mazu-q-192.png',
+  './icons/mazu-q-512.png', './images/flag.jpg', './images/install-guide-iphone.png', './images/passport-cover-mazu-q.webp', './images/stamps/placeholder.svg',
   './images/stamps/stamp-manifest.json',
   './images/stamps/temple_01.webp', './images/stamps/temple_02.webp', './images/stamps/temple_03.webp', './images/stamps/temple_04.webp', './images/stamps/temple_05.webp',
   './images/stamps/temple_06.webp', './images/stamps/temple_07.webp', './images/stamps/temple_08.webp', './images/stamps/temple_09.webp', './images/stamps/temple_10.webp',

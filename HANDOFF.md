@@ -313,3 +313,14 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 正式版本／cache：`1.5.4`／`mazu-checkin-v34`。Pages build `1466822944` 已 built；正式網址：`https://mazucheckinapp-afk.github.io/mazu-checkin/`。
 - 線上 PASS：`version.json`、`sw.js`、首頁、`audio-player.js`、`pilgrimage.js`、`test-mode.js` 與六個原創 MP3 皆 HTTP 200；隔離 Chromium 確認 `/mazu-checkin/` scope 的 Service Worker controller、雙照片卡片／個別刪除入口、六種音效卡與第36測試入口均正常，未出現 page error 或公開診斷面板。
 - 真實 iPhone／Android 相機、相簿、實體音效與現地 GPS 維持 NOT RUN；不代表背景／鎖屏定位或實機音效已通過。
+
+### V1.5.5 Smart Install 2.0 候選（本機，未發布）
+
+- 授權範圍：以 V1.5.4 正式版為基礎建立隔離候選、移植既有成熟安裝引導並完成必要本機驗收；未 push、未部署、未修改正式 `main` 或 GitHub Pages 設定。
+- 正式部署／回滾基準：產品 commit `1461472a8f8ba111a600dd2012d55466608f044b`（V1.5.4／`mazu-checkin-v34`）；最新正式發布驗證紀錄 `54aeeee2b540d25d09e19b051e057a0e11b28bcb`。實際線上 `version.json` 已讀到 `1.5.4`／`mazu-checkin-v34`；來源為 `origin/main:/docs`，正式網址 `https://mazucheckinapp-afk.github.io/mazu-checkin/`。
+- 本機差異稽核：原 `D:\mazu-checkin` 停在舊 `a595fa6…` 且有既有大量未提交／未追蹤 WIP，未觸碰。候選分支／worktree：`codex/v1-5-5-smart-install`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v155-smart-install\mazu-checkin`，從 `origin/main` 的 `54aeeee…` 建立；尚無候選 commit 或測試部署 commit，因本次未獲授權部署。
+- 移植來源：`D:\AIAKOS-Workspace\agri-firebase\public\index.html` 的 Smart Install 2.0 成熟實作與其 `Agri_Skills_Quiz_PWA_V1_Master_Development_Plan.md`。採用的可驗證機制為 `beforeinstallprompt`／`appinstalled`、standalone 偵測、iOS/iPadOS、Android、LINE／Threads／Facebook／Instagram／微信內建瀏覽器分流、手動指引、安裝網址複製、取消狀態與深連結；該來源明確將真實 iPhone／Android 安裝驗收列為必要，不能以模擬替代。
+- 候選修改：新增 `docs/smart-install.js`，移除 `docs/pilgrimage.js` 舊的單一 Android 安裝事件處理，並在 `docs/index.html` 載入新模組。保留 manifest identity、scope、start URL、IndexedDB、照片／心得／印章及既有更新流程。安裝說明中加入可及的引導區與 dialog；原生 prompt 僅在使用者點擊中觸發，iOS 與社群內建瀏覽器僅顯示步驟，絕不聲稱可強制安裝或跳出內建瀏覽器。使用者於本次任務提供的 iPhone 安裝圖已複製為 `docs/images/install-guide-iphone.png`（SHA-256 `DE03533FDDC467E1732C8E30E52548940C7933744715C5AD69E208DCDA8E702E`），只在 iOS 步驟中顯示，並有完整替代文字。
+- 候選版本／快取：`1.5.5-smart-install.1`／`mazu-checkin-v35-smart-install-local`；`docs/sw.js` 已預快取新模組，與正式 v34 分離。若撤回候選，只需捨棄本分支或將候選 `docs/` 恢復至 `54aeeee…`；不得清除瀏覽器資料。正式回復若未來需要，仍採一般新 commit 回復至 V1.5.4 內容，禁止 force push。
+- 本機驗收：`node --check docs/smart-install.js`、`node --check docs/pilgrimage.js`、`version.json` JSON 解析、Service Worker 80 項資產存在與 cache/version 一致、`node test/v155-smart-install-check.mjs docs`、農業 Firebase／URL／品牌隔離、既有 `share.js` 未變更與 `git diff --check` 均 PASS。以 localhost 開啟候選，已讀到 V1.5.5 更新內容與 35 站既有資料；瀏覽器自動化後續因本聊天本機瀏覽器存取不可用而未完成，故候選 UI 實際互動、320/390px 窄螢幕、Android 原生 prompt、iPhone Safari 加入主畫面、iPad、社群內建瀏覽器、已安裝 standalone 與離線更新均為 NOT RUN。
+- 下一個唯一優先任務：在可用的隔離瀏覽器／實機完成上述安裝矩陣後，檢視候選差異並取得另行的測試部署或正式發布授權；本次不得自行部署。
