@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const pointId = 'test_point_36_jiadong_tianhou';
-  let point, mode = false, state, lastPosition, record, trendEngine, readiness, session = 0, staleTimer = null;
+  let point, mode = false, state, lastPosition, record, trendEngine, readiness, session = 0, staleTimer = null, previewUrl = '';
   const $ = id => document.getElementById(id);
   const chars = text => Array.from(String(text || ''));
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
@@ -87,19 +87,32 @@
     let d = $('testPointDialog'); if (d) return d;
     d = document.createElement('dialog'); d.id = 'testPointDialog'; d.className = 'sheet'; document.body.append(d); return d;
   }
+  function selectedPhoto() { return $('testCamera')?.files[0] || $('testPhoto')?.files[0]; }
+  function clearPreview() { if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; }
+  function updatePreview(source) {
+    if ($(source).files[0]) $(source === 'testCamera' ? 'testPhoto' : 'testCamera').value = '';
+    clearPreview();
+    const preview = $('testPreview'); const file = selectedPhoto();
+    preview.hidden = !file;
+    if (file) { previewUrl = URL.createObjectURL(file); preview.src = previewUrl; }
+    else preview.removeAttribute('src');
+  }
   function openCheckin() {
-    const d = dialog(); d.innerHTML = '<form method="dialog" id="testPointForm"><h2>🧪 賴家村天后宮測試打卡</h2><p class="muted">需在50公尺內、精度≤30公尺、定位資料≤30秒。此為專題測試紀錄。</p><label>測試照片<input required type="file" accept="image/*" id="testPhoto"></label><label>旅遊心得（選填，最多1,000字）<textarea id="testReflection" maxlength="1000"></textarea></label><p id="testCount" class="muted">0／1000 字</p><p id="testStatus" role="status"></p><button type="submit">儲存測試打卡</button><button type="button" class="secondary" id="testCancel">取消</button></form>'; d.showModal();
+    const d = dialog(); d.innerHTML = '<form method="dialog" id="testPointForm"><h2>🧪 賴家村天后宮測試打卡</h2><p class="muted">需在50公尺內、精度≤30公尺、定位資料≤30秒。此為專題測試紀錄。</p><div class="photo-source"><strong>測試照片（擇一）</strong><div class="actions"><label>立即拍照<input type="file" accept="image/*" capture="environment" id="testCamera"></label><label>從相簿選擇<input type="file" accept="image/*" id="testPhoto"></label></div><img id="testPreview" alt="測試照片預覽" hidden></div><label>旅遊心得（選填，最多1,000字）<textarea id="testReflection" maxlength="1000"></textarea></label><p id="testCount" class="muted">0／1000 字</p><p id="testStatus" role="status"></p><button type="submit">儲存測試打卡</button><button type="button" class="secondary" id="testCancel">取消</button></form>'; d.showModal();
     $('testReflection').oninput = e => $('testCount').textContent = chars(e.target.value).length + '／1000 字';
     const dialogSession = session;
+    $('testCamera').onchange = () => updatePreview('testCamera'); $('testPhoto').onchange = () => updatePreview('testPhoto');
     $('testCancel').onclick = () => d.close(); $('testPointForm').onsubmit = event => save(event, dialogSession);
+    d.onclose = clearPreview;
   }
   async function save(event, dialogSession) {
-    event.preventDefault(); const file = $('testPhoto').files[0]; if (!file) return;
+    event.preventDefault(); const file = selectedPhoto(); if (!file) { $('testStatus').textContent = '請先立即拍照或從相簿選擇一張有效照片。'; return; }
     try {
       if (!mode || dialogSession !== session) throw new Error('測試巡禮已結束，請重新開始後再打卡。');
-      const position = lastPosition || await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,maximumAge:0,timeout:15000}));
+      const position = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,maximumAge:0,timeout:15000}));
       const result = state.process(position,[point]); if (!result.valid || !result.inCheckinRange || result.inCheckinRange.point.id !== point.id) throw new Error('請在50公尺內，且定位精度與資料時效皆符合規則後再試。');
-      const image = await new Promise((resolve,reject) => { const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=()=>reject(new Error('照片讀取失敗')); r.readAsDataURL(file); });
+      const photo = await window.mazuPilgrimage?.preparePhoto?.(file); if (!photo) throw new Error('照片處理服務尚未準備完成，請稍候再試。');
+      const image = await new Promise((resolve,reject) => { const r=new FileReader(); r.onload=()=>resolve(r.result); r.onerror=()=>reject(new Error('照片讀取失敗')); r.readAsDataURL(photo); });
       if (!mode || dialogSession !== session) throw new Error('測試巡禮已結束，未寫入測試紀錄。');
       const recordId = await window.mazuTestPoints.save({ pointId, isTestRecord:true, testLabel:'專題實地測試紀錄', name:point.name, alias:point.alias, time:new Date().toISOString(), reflection:$('testReflection').value, photo:image, verified:true, stamp:{ type:'test-only', label:'賴家村天后宮測試印章' } });
       if (!mode || dialogSession !== session) { await window.mazuTestPoints.remove(recordId); throw new Error('測試巡禮已結束，已撤回過時測試紀錄。'); }

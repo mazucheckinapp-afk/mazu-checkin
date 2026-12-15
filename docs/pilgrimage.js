@@ -15,6 +15,7 @@ const maxAccuracy = gpsRules.maxAccuracy;
 const maxLocationAgeMs = gpsRules.maxLocationAgeMs;
 const locationOptions = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
 const photoInputs = ['photo1', 'photo2'];
+const cameraInput = 'photoCamera';
 const records = new Map();
 const nearby = new Map();
 const previewUrls = [];
@@ -24,6 +25,7 @@ let temples = [];
 let testPoints = [];
 let city = '全部';
 let selected;
+let checkinJourneyId;
 let watchId = null;
 let touring = false;
 let database;
@@ -143,6 +145,7 @@ async function initialize() {
     endTour,
     selectPanel,
     distanceMetres,
+    preparePhoto: resizePhoto,
     getState: () => ({
       touring,
       lastPosition,
@@ -529,13 +532,14 @@ function openCheckin(temple) {
     return;
   }
   selected = temple;
+  checkinJourneyId = currentJourney.id;
   const existing = records.get(temple.id);
   $('checkinForm').reset();
   $('reflection').value = existing?.reflection || '';
   updateReflection();
   $('modalTitle').textContent = temple.name + '・拍照打卡';
   $('checkinMode').textContent = hasCoordinates(temple)
-    ? '儲存時將驗證是否在 50 公尺內。驗證成功後可獲得印章。'
+    ? '可立即拍照或從相簿選擇；儲存時將重新驗證是否在 50 公尺內。驗證成功後可獲得印章。'
     : '此站座標待確認，可儲存照片和心得。';
   $('checkinStatus').textContent = '';
   updatePreviews();
@@ -545,8 +549,8 @@ function openCheckin(temple) {
 function updatePreviews() {
   clearUrls(previewUrls);
   const existing = records.get(selected?.id);
-  photoInputs.forEach((id, index) => {
-    const blob = $(id).files[0] || existing?.photos?.[index];
+  [primaryPhoto(), $('photo2').files[0]].forEach((file, index) => {
+    const blob = file || existing?.photos?.[index];
     const preview = $('preview' + (index + 1));
     preview.hidden = !blob;
     if (blob) preview.src = photoUrl(blob, previewUrls);
@@ -555,6 +559,7 @@ function updatePreviews() {
 }
 
 async function resizePhoto(file) {
+  if (!file || !String(file.type || '').startsWith('image/')) throw new Error('請選擇有效的圖片檔案。');
   const url = URL.createObjectURL(file);
   const img = new Image();
   try {
@@ -581,7 +586,14 @@ $('reflection').addEventListener('input', event => {
   if (!event.isComposing) updateReflection();
 });
 $('reflection').addEventListener('compositionend', updateReflection);
-photoInputs.forEach(id => $(id).addEventListener('change', updatePreviews));
+function primaryPhoto() { return $(cameraInput).files[0] || $('photo1').files[0]; }
+function choosePrimaryPhoto(source) {
+  if ($(source).files[0]) $(source === cameraInput ? 'photo1' : cameraInput).value = '';
+  updatePreviews();
+}
+$(cameraInput).addEventListener('change', () => choosePrimaryPhoto(cameraInput));
+$('photo1').addEventListener('change', () => choosePrimaryPhoto('photo1'));
+$('photo2').addEventListener('change', updatePreviews);
 $('cancel').onclick = () => $('modal').close();
 $('modal').addEventListener('cancel', event => {
   if ($('confirm').disabled) event.preventDefault();
@@ -592,7 +604,7 @@ $('checkinForm').onsubmit = async event => {
   event.preventDefault();
   if ($('confirm').disabled || !selected) return;
   const existing = records.get(selected.id);
-  const files = photoInputs.map(id => $(id).files[0]);
+  const files = [primaryPhoto(), $('photo2').files[0]];
   if (!files[0] && !existing?.photos?.[0]) {
     $('checkinStatus').textContent = '請先拍攝或選擇第一張照片。';
     return;
@@ -604,9 +616,10 @@ $('checkinForm').onsubmit = async event => {
     return;
   }
   const verified = hasCoordinates(selected);
-  const fields = [...photoInputs.map($), $('reflection'), $('confirm'), $('cancel')];
+  const fields = [$(cameraInput), ...photoInputs.map($), $('reflection'), $('confirm'), $('cancel')];
   fields.forEach(element => { element.disabled = true; });
   try {
+    if (!currentJourney || currentJourney.status !== 'active' || currentJourney.id !== checkinJourneyId) throw new Error('巡禮工作階段已變更，請重新開啟打卡。');
     $('checkinStatus').textContent = '正在處理照片…';
     const photos = (await Promise.all(files.map((file, i) =>
       file ? resizePhoto(file) : existing?.photos?.[i]))).filter(Boolean);
