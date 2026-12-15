@@ -282,3 +282,17 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 維持正式版本 `1.5.2`（依需求不另立版本），Service Worker cache 安全遞增為唯一 `mazu-checkin-v32`。發布內容僅為正式與第36測試就緒卡的淡黃色前景定位提醒及既有資產更新。
 - 發布前 PASS：就緒卡兩模式文字與試聽／Wake Lock／GPS 狀態回歸、JS／JSON／預快取資產／diff 檢查，以及 V1.5.1 同 origin 升級與離線重載下照片、心得、印章、文化與分享資料保留。真實手機與現地 GPS 維持 NOT RUN。
 - 部署：GitHub Pages run `49405776468` 已成功。線上 `version.json` 為 `1.5.2`／`mazu-checkin-v32`；`sw.js` 已使用 v32 並預快取就緒模組。隔離 Chromium 在正式子路徑確認正式就緒卡的提醒文字、淡黃色樣式、第36測試入口與 Service Worker controller 均可載入，無 page error。
+
+### V1.5.3 智慧拍照打卡候選（本機，未發布）
+
+- 授權範圍：僅隔離 worktree 的照片來源選擇、必要驗收與交接更新；未 commit、未 push、未部署。基準／回滾版本為 V1.5.2／`mazu-checkin-v32` 的 `98b68bd2f06551a2eb11dabddaf3b4df7b066c6d`。
+- 候選 worktree／branch：`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v153\mazu-checkin`／`codex/v1-5-3-photo-source`。候選版本／cache：`1.5.3-photo.1`／`mazu-checkin-v33-photo-local`。
+- 正式與第36測試打卡均提供「立即拍照」（`capture="environment"` 提示）及「從相簿選擇」；來源互斥、預覽後才可提交。正式照片沿用 JPEG 壓縮與 IndexedDB Blob；測試紀錄重用同一 JPEG 處理後再存入既有隔離測試資料庫。
+- 正式及測試提交均在寫入前重新取得並驗證新鮮 GPS；超出50m、精度／時效不符、取消或無效圖片時不會新增紀錄或印章，已選照片保留供重試。未修改 GPS Coordinator、定位門檻、資料庫 schema、35站資料或正式／測試資料隔離。
+- 本機 PASS：兩種來源與預覽、取消、無效圖片、50m外拒絕、30秒過期後恢復、正式 JPEG 儲存、第36 JPEG 測試紀錄及清除、正式資料隔離、離線新增與離線重載、V1.5.2 同 origin 升級／照片心得印章雜湊保留、GPS 核心／JS／JSON／預快取／diff 檢查。真實 iPhone／Android 相機與相簿開啟行為、現地 GPS 維持 NOT RUN。
+
+### V1.5.3 正式發布
+
+- 回滾基準：V1.5.2／`mazu-checkin-v32` `98b68bd2f06551a2eb11dabddaf3b4df7b066c6d`。發行產品 commit：`3fbe887541b3b57a9ee282b75886acbde7e74cdb`（`Release v1.5.3 - photo source selection`）。
+- 正式版本／cache：`1.5.3`／`mazu-checkin-v33`。發行範圍僅限正式與第36測試打卡的相機／相簿選擇、預覽、既有 JPEG 處理與打卡前重新驗證；未變更 GPS 門檻、Coordinator、schema、35站或資料隔離。
+- 發布前 PASS：正式及測試 UI 來源選擇、取消、無效圖片、50m／30秒拒絕與恢復、離線新增與重載、V1.5.2 升級資料雜湊保留、JS／JSON／預快取／diff。真實 iPhone／Android 相機、相簿及現地 GPS 維持 NOT RUN。
