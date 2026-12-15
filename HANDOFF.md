@@ -297,3 +297,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 正式版本／cache：`1.5.3`／`mazu-checkin-v33`。發行範圍僅限正式與第36測試打卡的相機／相簿選擇、預覽、既有 JPEG 處理與打卡前重新驗證；未變更 GPS 門檻、Coordinator、schema、35站或資料隔離。
 - 發布前 PASS：正式及測試 UI 來源選擇、取消、無效圖片、50m／30秒拒絕與恢復、離線新增與重載、V1.5.2 升級資料雜湊保留、JS／JSON／預快取／diff。真實 iPhone／Android 相機、相簿及現地 GPS 維持 NOT RUN。
 - 部署：GitHub Pages run `49462909275` 已成功。線上 `version.json` 為 `1.5.3`／`mazu-checkin-v33`；`sw.js` 使用 v33，`index.html`、`pilgrimage.js`、`test-mode.js` 與 Coordinator 均 HTTP 200。隔離 Chromium 在正式子路徑確認 Service Worker controller、正式與第36測試的 `capture="environment"` 相機入口、相簿入口及無 page error。
+
+### V1.5.4 智慧照片管理與音效設定介面候選（本機，未發布）
+
+- 授權範圍：隔離 worktree 的最小 UI 實作與驗收；不得 commit、push 或部署。正式／回滾基準為 V1.5.3／`mazu-checkin-v33`，交接 commit `f41aa786b958fab61f83da96b05ca45c13965dee`。候選 worktree／branch：`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v154\mazu-checkin`／`codex/v1-5-4-photo-ui`。
+- 發布版本／cache：`1.5.4`／`mazu-checkin-v34`。修改 `docs/index.html`、`docs/pilgrimage.js`、`docs/test-mode.js`、`docs/audio-player.js`、`docs/sw.js`、`docs/version.json` 與本交接文件；未改 GPS Coordinator、定位門檻、宮廟座標、IndexedDB schema、正式／測試資料庫或既有打卡資料。
+- 正式與第36測試打卡皆改為第一張必填、第二張選填的獨立照片卡：相機／相簿雙入口、隱藏原生檔案控制項、`object-fit: contain` 預覽、個別刪除與重新選取。處理期間以照片版本號避免已刪除或已換檔的非同步結果寫回；第36紀錄維持 `photo` 相容欄位並新增既有彈性資料中的 `photos` 陣列，仍只寫入 `mazu-test-points`。
+- 提醒音效設定改為六個可選卡、音量圖示／滑桿／百分比、手機式靜音 toggle、設定摘要與一致的試聽／停止按鈕；只改顯示與既有事件綁定，未修改播放、初始化、靜音或停止核心邏輯。
+- 本機 PASS：`node v154-photo-ui.mjs`（正式／第36雙照片選取、獨立刪除與重新選取、必填保護、無效圖片、JPEG 處理、測試資料清除與正式資料隔離、320px／390px、離線重載）；`node v154-audio-ui.mjs`（六卡切換、音量、靜音、試聽／停止、設定重載保留、360px、無 page error）；`node v154-upgrade.mjs`（V1.5.3 同 origin／`/mazu-checkin/` 升級至候選、新快取、照片／心得／印章資料保存與離線重載）；JS／JSON／78項預快取資產／`git diff --check`。截圖位於 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v154-photo-ui-320.png`、`v154-photo-ui-offline-390.png`、`v154-audio-ui-360.png`。
+- 真實 iPhone／Android 相機與相簿選擇、現地 GPS、實體音效輸出仍為 NOT RUN；Chromium 模擬不可替代實機驗收。原 `D:\mazu-checkin` 與 ARCHIVE WIP 未觸碰；發布後補記 Pages 線上驗證結果。

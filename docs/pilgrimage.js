@@ -14,8 +14,7 @@ const radius = gpsRules.checkinRadius;
 const maxAccuracy = gpsRules.maxAccuracy;
 const maxLocationAgeMs = gpsRules.maxLocationAgeMs;
 const locationOptions = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
-const photoInputs = ['photo1', 'photo2'];
-const cameraInput = 'photoCamera';
+const photoSlots = [1, 2];
 const records = new Map();
 const nearby = new Map();
 const previewUrls = [];
@@ -26,6 +25,8 @@ let testPoints = [];
 let city = '全部';
 let selected;
 let checkinJourneyId;
+let removedPhotoSlots = new Set();
+const photoSelectionVersion = new Map(photoSlots.map(slot => [slot, 0]));
 let watchId = null;
 let touring = false;
 let database;
@@ -533,6 +534,8 @@ function openCheckin(temple) {
   }
   selected = temple;
   checkinJourneyId = currentJourney.id;
+  removedPhotoSlots = new Set();
+  photoSlots.forEach(slot => photoSelectionVersion.set(slot, (photoSelectionVersion.get(slot) || 0) + 1));
   const existing = records.get(temple.id);
   $('checkinForm').reset();
   $('reflection').value = existing?.reflection || '';
@@ -549,12 +552,14 @@ function openCheckin(temple) {
 function updatePreviews() {
   clearUrls(previewUrls);
   const existing = records.get(selected?.id);
-  [primaryPhoto(), $('photo2').files[0]].forEach((file, index) => {
-    const blob = file || existing?.photos?.[index];
-    const preview = $('preview' + (index + 1));
+  photoSlots.forEach(slot => {
+    const file = selectedPhoto(slot); const existingPhoto = !removedPhotoSlots.has(slot) ? existing?.photos?.[slot - 1] : null;
+    const blob = file || existingPhoto; const preview = $('preview' + slot); const state = $('photoState' + slot); const remove = document.querySelector(`[data-photo-remove="${slot}"]`);
     preview.hidden = !blob;
     if (blob) preview.src = photoUrl(blob, previewUrls);
     else preview.removeAttribute('src');
+    state.textContent = blob ? (file ? '已選擇新照片' : '保留既有照片') : '尚未選擇照片';
+    remove.hidden = !blob;
   });
 }
 
@@ -586,14 +591,32 @@ $('reflection').addEventListener('input', event => {
   if (!event.isComposing) updateReflection();
 });
 $('reflection').addEventListener('compositionend', updateReflection);
-function primaryPhoto() { return $(cameraInput).files[0] || $('photo1').files[0]; }
-function choosePrimaryPhoto(source) {
-  if ($(source).files[0]) $(source === cameraInput ? 'photo1' : cameraInput).value = '';
+function selectedPhoto(slot) { return $(`photo${slot}Camera`).files[0] || $(`photo${slot}Album`).files[0]; }
+function choosePhoto(slot, source) {
+  if (!$(source).files[0]) return;
+  const other = source.endsWith('Camera') ? `photo${slot}Album` : `photo${slot}Camera`;
+  $(other).value = '';
+  removedPhotoSlots.delete(slot);
+  photoSelectionVersion.set(slot, (photoSelectionVersion.get(slot) || 0) + 1);
   updatePreviews();
 }
-$(cameraInput).addEventListener('change', () => choosePrimaryPhoto(cameraInput));
-$('photo1').addEventListener('change', () => choosePrimaryPhoto('photo1'));
-$('photo2').addEventListener('change', updatePreviews);
+function removePhoto(slot) {
+  $(`photo${slot}Camera`).value = ''; $(`photo${slot}Album`).value = '';
+  removedPhotoSlots.add(slot);
+  photoSelectionVersion.set(slot, (photoSelectionVersion.get(slot) || 0) + 1);
+  updatePreviews();
+}
+document.addEventListener('click', event => {
+  if (!event.target.closest('#checkinForm')) return;
+  const trigger = event.target.closest('[data-photo-trigger]');
+  if (trigger) $(trigger.dataset.photoTrigger)?.click();
+  const remove = event.target.closest('[data-photo-remove]');
+  if (remove) removePhoto(Number(remove.dataset.photoRemove));
+});
+photoSlots.forEach(slot => {
+  $(`photo${slot}Camera`).addEventListener('change', () => choosePhoto(slot, `photo${slot}Camera`));
+  $(`photo${slot}Album`).addEventListener('change', () => choosePhoto(slot, `photo${slot}Album`));
+});
 $('cancel').onclick = () => $('modal').close();
 $('modal').addEventListener('cancel', event => {
   if ($('confirm').disabled) event.preventDefault();
@@ -604,8 +627,8 @@ $('checkinForm').onsubmit = async event => {
   event.preventDefault();
   if ($('confirm').disabled || !selected) return;
   const existing = records.get(selected.id);
-  const files = [primaryPhoto(), $('photo2').files[0]];
-  if (!files[0] && !existing?.photos?.[0]) {
+  const photoSnapshots = photoSlots.map(slot => ({ slot, file: selectedPhoto(slot), existing: !removedPhotoSlots.has(slot) ? existing?.photos?.[slot - 1] : null, version: photoSelectionVersion.get(slot) }));
+  if (!photoSnapshots[0].file && !photoSnapshots[0].existing) {
     $('checkinStatus').textContent = '請先拍攝或選擇第一張照片。';
     return;
   }
@@ -616,13 +639,13 @@ $('checkinForm').onsubmit = async event => {
     return;
   }
   const verified = hasCoordinates(selected);
-  const fields = [$(cameraInput), ...photoInputs.map($), $('reflection'), $('confirm'), $('cancel')];
+  const fields = [...document.querySelectorAll('.photo-action,.photo-remove,.photo-file-input'), $('reflection'), $('confirm'), $('cancel')];
   fields.forEach(element => { element.disabled = true; });
   try {
     if (!currentJourney || currentJourney.status !== 'active' || currentJourney.id !== checkinJourneyId) throw new Error('巡禮工作階段已變更，請重新開啟打卡。');
     $('checkinStatus').textContent = '正在處理照片…';
-    const photos = (await Promise.all(files.map((file, i) =>
-      file ? resizePhoto(file) : existing?.photos?.[i]))).filter(Boolean);
+    const photos = (await Promise.all(photoSnapshots.map(item => item.file ? resizePhoto(item.file) : item.existing))).filter(Boolean);
+    if (photoSnapshots.some(item => photoSelectionVersion.get(item.slot) !== item.version)) throw new Error('照片已變更，請確認預覽後再儲存。');
     if (verified) {
       $('checkinStatus').textContent = '正在驗證打卡位置…';
       await verifyArrival(selected);
