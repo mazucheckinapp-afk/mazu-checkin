@@ -341,3 +341,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 候選版本／快取：`1.5.5-smart-install.3`／`mazu-checkin-v37-checkin-layout-local`；Service Worker 仍預快取 iPhone 教學 PNG 與所有既有 80 項資產。
 - 本機驗收：`node test/v155-smart-install-check.mjs docs`、新增 `node test/v155-checkin-layout-check.mjs docs`、三個 JS 語法、JSON、Service Worker 資產存在、iOS 教學圖快取、GPS／音效／分享無差異與 `git diff --check` 均 PASS。320／360／375／390／430px 實際畫面、第一／二照片相機或相簿往返、刪除、鍵盤、實機 iOS Safari／standalone PWA、真實 Android 及離線重載均為 NOT RUN；不可將靜態契約檢查宣稱為實機通過。
 - 下一個唯一優先任務：以隔離瀏覽器與實際 iPhone 依上述矩陣檢查水平位移與垂直捲動，再取得另行測試部署或正式發布授權。
+
+### V1.5.5 最終本機驗收與發布準備
+
+- 本次授權：使用者已授權在必要驗收通過後發布至正式 `main:/docs`；發布前回滾基準為 `54aeeee2b540d25d09e19b051e057a0e11b28bcb`（V1.5.4／`mazu-checkin-v34`）。候選基礎為相同 SHA，候選提交依序為 `1fe4c9d`、`5a5f284`、`3b3a632`；未使用或修改原 `D:\mazu-checkin` 的 WIP。
+- 發行識別已升為 `1.5.5`／`mazu-checkin-v37`；v37 與既有 v34 及候選 local cache key 不重複。Service Worker 預快取仍包含 `images/install-guide-iphone.png`、Smart Install 模組與 80 項資產，未清除 IndexedDB 或既有本機資料。
+- Chromium 本機實測 PASS：以隔離 localhost 和 Chrome，於 320、360、375、390、430px 分別開啟正式及第36測試拍照 dialog；皆無 document 水平溢出，dialog 僅垂直捲動，照片選取／第二張刪除／心得輸入與關閉後的背景捲動 class 均正常。正式與第36測試紀錄各自寫入且互不影響；正式資料於 Service Worker 離線 reload 後保留。
+- 安裝引導 PASS：iPhone UA 的手動引導載入 `images/install-guide-iphone.png`，圖片可呈現且維持等比例；已由 Service Worker 快取，離線 reload 後仍可開啟並呈現。來源仍僅限 iOS 指引，未引入農業 Firebase、網址、品牌或 Service Worker。
+- 驗證命令：`node test/v155-final-browser-check.mjs docs`、`node test/v155-smart-install-check.mjs docs`、`node test/v155-checkin-layout-check.mjs docs`、JS/JSON/Service Worker 資產／diff 檢查。真實 iPhone Safari／standalone PWA、Android、LINE 內建瀏覽器、實體相機／相簿、鍵盤與現地 GPS 仍為 NOT RUN；Chromium 不替代實機驗收。
+- 待完成：建立發行 commit、以非 force push 發布、等待並驗證 GitHub Pages 線上版本／v37／PNG／Smart Install／拍照介面，然後補入實際部署 SHA。

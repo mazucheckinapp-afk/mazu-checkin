@@ -23,7 +23,7 @@ for (const source of [pilgrimage, testMode]) {
   expect(source.includes("classList.add('checkin-dialog-open')"), 'Dialog open does not lock background scroll');
   expect(source.includes("classList.remove('checkin-dialog-open')"), 'Dialog close does not restore background scroll');
 }
-expect(version.version === '1.5.5-smart-install.3', 'Unexpected candidate version');
-expect(version.cacheVersion === 'mazu-checkin-v37-checkin-layout-local', 'Unexpected candidate cache key');
+expect(version.version === '1.5.5', 'Unexpected release version');
+expect(version.cacheVersion === 'mazu-checkin-v37', 'Unexpected release cache key');
 expect(sw.includes(`const CACHE = '${version.cacheVersion}'`), 'Service Worker cache key differs from version.json');
 console.log('PASS V1.5.5 check-in layout contracts');
