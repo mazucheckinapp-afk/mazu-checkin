@@ -21,12 +21,13 @@ for (const token of ['beforeinstallprompt', 'appinstalled', 'display-mode: stand
 expect(smart.includes("url.search = '?install=1'"), 'Install deep link is missing');
 expect(smart.includes("localStorage.setItem(STORAGE_KEY, '1')"), 'Dismissal state is missing');
 expect(!/prompt\(\);\s*await/.test(smart), 'Install prompt must not await before prompt()');
-expect(version.version === '1.5.5-smart-install.1', 'Unexpected candidate version');
-expect(version.cacheVersion === 'mazu-checkin-v35-smart-install-local', 'Unexpected candidate cache key');
+expect(version.version === '1.5.5-smart-install.2', 'Unexpected candidate version');
+expect(version.cacheVersion === 'mazu-checkin-v36-smart-install-image-local', 'Unexpected candidate cache key');
 expect(sw.includes(`const CACHE = '${version.cacheVersion}'`), 'Service Worker cache key differs from version.json');
 expect(sw.includes("'./smart-install.js'"), 'Service Worker does not precache Smart Install');
 expect(smart.includes('./images/install-guide-iphone.png'), 'iPhone visual guide is not referenced');
 expect(sw.includes("'./images/install-guide-iphone.png'"), 'Service Worker does not precache iPhone visual guide');
+expect(!/install-guide-iphone\.webp/.test([smart, sw, html].join('\n')), 'Cancelled WebP reference remains');
 const assets = [...sw.matchAll(/'\.\/([^']+)'/g)].map(match => match[1]);
 const missing = assets.filter(asset => !fs.existsSync(path.join(docs, asset)));
 expect(missing.length === 0, `Service Worker has missing assets: ${missing.join(', ')}`);

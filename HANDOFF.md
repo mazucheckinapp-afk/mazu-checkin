@@ -324,3 +324,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 候選版本／快取：`1.5.5-smart-install.1`／`mazu-checkin-v35-smart-install-local`；`docs/sw.js` 已預快取新模組，與正式 v34 分離。若撤回候選，只需捨棄本分支或將候選 `docs/` 恢復至 `54aeeee…`；不得清除瀏覽器資料。正式回復若未來需要，仍採一般新 commit 回復至 V1.5.4 內容，禁止 force push。
 - 本機驗收：`node --check docs/smart-install.js`、`node --check docs/pilgrimage.js`、`version.json` JSON 解析、Service Worker 80 項資產存在與 cache/version 一致、`node test/v155-smart-install-check.mjs docs`、農業 Firebase／URL／品牌隔離、既有 `share.js` 未變更與 `git diff --check` 均 PASS。以 localhost 開啟候選，已讀到 V1.5.5 更新內容與 35 站既有資料；瀏覽器自動化後續因本聊天本機瀏覽器存取不可用而未完成，故候選 UI 實際互動、320/390px 窄螢幕、Android 原生 prompt、iPhone Safari 加入主畫面、iPad、社群內建瀏覽器、已安裝 standalone 與離線更新均為 NOT RUN。
 - 下一個唯一優先任務：在可用的隔離瀏覽器／實機完成上述安裝矩陣後，檢視候選差異並取得另行的測試部署或正式發布授權；本次不得自行部署。
+
+### V1.5.5 iPhone 安裝圖更新（本機候選，未發布）
+
+- 授權範圍：僅替換既有 `docs/images/install-guide-iphone.png` 的使用者提供內容、遞增候選版與 Service Worker cache，並完成必要驗收；不轉 WebP、不修改引用路徑、不重新生成圖、不改其他功能，未 push 或部署。
+- 基礎／回復：候選前一 commit `1fe4c9d5a14677033f09b1350014d179cdb461b9`；正式回滾基準仍為 `54aeeee2b540d25d09e19b051e057a0e11b28bcb`（V1.5.4／`mazu-checkin-v34`）。
+- 新圖：`docs/images/install-guide-iphone.png`，SHA-256 `A93A65B62958BCE88D127BE88B5DE490ADE94C06532FF818CB5E5253CE265A42`。視覺檢查確認 LINE 分享者的姓名已移除、頭像已模糊化而不可識別；圖只由 `smart-install.js` 的 iOS 指引引用，保留原替代文字。`.smart-install-visual` 使用 `width:100%; height:auto`，等比例呈現並不封鎖瀏覽器手勢放大。
+- 版本／快取：`1.5.5-smart-install.2`／`mazu-checkin-v36-smart-install-image-local`。`sw.js` 保留 PNG 預快取項，使用新 cache 名稱避免候選版沿用舊 PNG；沒有 WebP 或舊路徑引用。
+- 驗收：新版圖存在、PNG 檔頭與 SHA-256 已確認；靜態引用搜尋、Service Worker 資產存在、JavaScript／JSON／契約檢查與 `git diff --check` 待本次修改後重跑。實際 iPhone Safari 顯示、手勢縮放與離線重載仍為 NOT RUN，不能以靜態檢查取代。
