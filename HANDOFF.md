@@ -296,3 +296,4 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 回滾基準：V1.5.2／`mazu-checkin-v32` `98b68bd2f06551a2eb11dabddaf3b4df7b066c6d`。發行產品 commit：`3fbe887541b3b57a9ee282b75886acbde7e74cdb`（`Release v1.5.3 - photo source selection`）。
 - 正式版本／cache：`1.5.3`／`mazu-checkin-v33`。發行範圍僅限正式與第36測試打卡的相機／相簿選擇、預覽、既有 JPEG 處理與打卡前重新驗證；未變更 GPS 門檻、Coordinator、schema、35站或資料隔離。
 - 發布前 PASS：正式及測試 UI 來源選擇、取消、無效圖片、50m／30秒拒絕與恢復、離線新增與重載、V1.5.2 升級資料雜湊保留、JS／JSON／預快取／diff。真實 iPhone／Android 相機、相簿及現地 GPS 維持 NOT RUN。
+- 部署：GitHub Pages run `49462909275` 已成功。線上 `version.json` 為 `1.5.3`／`mazu-checkin-v33`；`sw.js` 使用 v33，`index.html`、`pilgrimage.js`、`test-mode.js` 與 Coordinator 均 HTTP 200。隔離 Chromium 在正式子路徑確認 Service Worker controller、正式與第36測試的 `capture="environment"` 相機入口、相簿入口及無 page error。
