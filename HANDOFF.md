@@ -418,3 +418,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - HTML head：`lang` 更新為 `zh-Hant-TW`；title、Open Graph title 更新為「媽祖智慧打卡｜宮廟文化巡禮」。description、Open Graph description 均為教師指定文字；canonical 與 `og:url` 均為 `https://mazucheckinapp-afk.github.io/mazu-checkin/`；`og:image` 指向已核准 `passport-cover-mazu-q.webp`。未發現 `document.title` 動態覆寫、重複 title／description／canonical／OG metadata 或既有 Google 驗證碼。
 - 索引：新增 `docs/sitemap.xml`，只含唯一正式首頁 URL；未列第36測試、個人資料、照片、心得、安裝參數或測試網址。沒有既有 robots 設定；本次未建立位於 `/mazu-checkin/` 且無法代表網域根 robots 控制的 `robots.txt`。
 - 驗收 PASS：靜態 metadata／XML、Chrome 分頁 title 與 favicon、五個導覽面板切換後 title、Service Worker 離線 reload、五頁共用聲明／關於本系統、既有資料、35 印章 SHA、第36隔離與已核准圖片 blob 保護。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v156-seo-title-favicon.png`。真實搜尋引擎抓取、iPhone／Android／LINE／已安裝 PWA 維持 NOT RUN；Search Console 驗證與索引提交待正式發布授權。
+
+### V1.5.6 正式發布與線上驗證
+
+- 發布授權：教師已授權 V1.5.6 正式發布；發布時間 `2026-12-17 00:24:28 +08:00`。發布前正式／回滾基準為 V1.5.5／`mazu-checkin-v37` 的 `5a286118d1eb3ba61a10359c0055a2a73da95b1a`。
+- 發行產品 commit：`c1459e95735b93d1bd12e77a8d746ce0e03f434a`（`Release v1.5.6 brand and SEO updates`）。由候選 `ef7a760fc8c8ecc72a330558ffdc08fe6a6b0728` 正式化版本／快取，並以 non-force fast-forward 推送至 `origin/main`／GitHub Pages `main:/docs`；禁止 force push。
+- 正式識別：`1.5.6`／`mazu-checkin-v46`。Manifest identity（`id`、`scope`、`start_url`、名稱、短名稱）與 IndexedDB／既有資料結構均未改。
+- 線上 PASS：正式網址 `https://mazucheckinapp-afk.github.io/mazu-checkin/` 已讀到 `version.json` 的 `1.5.6`／`mazu-checkin-v46`，`sw.js` 為 v46；標題、canonical、OG、sitemap、五頁共用聲明與關於本系統聲明正確。已確認新版 Q 版圖示、iOS 安裝 WebP（1024×1536）、護照封面、sitemap 與線上 Service Worker controller；隔離 Chromium 的正式站 offline reload 通過。
+- 線上資產：42 項已核准 Logo／安裝／護照／35 枚印章資產逐一 SHA-256 與發行工作樹相符。分享圖卡、分享文字、證書與 QR 的本機隔離稽核使用正確中文品牌及正式完整 URL；第36分享仍只生成本機下載 PNG。
+- NOT RUN／PENDING：真實 iPhone Safari／standalone、Android、LINE／Threads 實際分享、實體相機／相簿、軟體鍵盤、現地 GPS、搜尋引擎抓取／Search Console 及智慧財產權／商標查核仍為 NOT RUN 或 PENDING；不得以 Chromium 或 HTTP 驗證取代。
+- 回滾：若有阻斷性問題，建立一般新 commit 將 `docs/` 回復至 `5a286118d1eb3ba61a10359c0055a2a73da95b1a` 的 V1.5.5／v37 內容，再以 non-force push 發布；不得清除使用者 IndexedDB 或網站資料。
