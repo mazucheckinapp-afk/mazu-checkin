@@ -428,3 +428,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 線上資產：42 項已核准 Logo／安裝／護照／35 枚印章資產逐一 SHA-256 與發行工作樹相符。分享圖卡、分享文字、證書與 QR 的本機隔離稽核使用正確中文品牌及正式完整 URL；第36分享仍只生成本機下載 PNG。
 - NOT RUN／PENDING：真實 iPhone Safari／standalone、Android、LINE／Threads 實際分享、實體相機／相簿、軟體鍵盤、現地 GPS、搜尋引擎抓取／Search Console 及智慧財產權／商標查核仍為 NOT RUN 或 PENDING；不得以 Chromium 或 HTTP 驗證取代。
 - 回滾：若有阻斷性問題，建立一般新 commit 將 `docs/` 回復至 `5a286118d1eb3ba61a10359c0055a2a73da95b1a` 的 V1.5.5／v37 內容，再以 non-force push 發布；不得清除使用者 IndexedDB 或網站資料。
+
+### V1.5.7 使用說明定位文案與交接整合（發布前）
+
+- 授權範圍：教師於 2026-12-17 授權原始 V1.5.6 主交接文件整合，以及「安裝說明 → 系統資訊與服務 → 使用說明」的「拍照打卡」段落文字修正；不得修改 GPS 演算法、品牌／圖像資產、35 枚紀念章、資料結構或第36測試資料隔離。
+- 直接正式／回滾基準：V1.5.6／`mazu-checkin-v46`／產品 `c1459e95735b93d1bd12e77a8d746ce0e03f434a`、發布紀錄 `ce4c85d1c0789a31e8f780f16ca37f43f3a1f1e9`；歷史回滾基準維持 V1.5.5／`mazu-checkin-v37`／`5a286118d1eb3ba61a10359c0055a2a73da95b1a`。
+- 文件整合：教師原始檔原樣保存為 `MAZU_CHECKIN_V1.5.6_MASTER_HANDOFF_2026-12-17.md`，SHA-256 `BD9307EE72098CC7F99A2D9B8B1FB62BF86556B8C0FFC8D68F3AEE9DB671DF48`；逐段核對表為 `V1.5.6_MASTER_HANDOFF_CROSSCHECK.md`。`MASTER_HANDOFF.md` 的 RELEASE-01B／01C 歷史原文保留，另加 V1.5.6 現行索引。
+- 文案與行為核對：新文案的 50 公尺、30 秒有效定位、水平精度 30 公尺、第一張照片必填、第二張與心得選填（最多 1,000 字）與 `gps-state-machine.js`／`pilgrimage.js` 實作一致。首頁簡短摘要和第36測試對話框不是同一段使用說明，為避免未授權文案重寫而保留。
+- 候選正式識別：`1.5.7`／`mazu-checkin-v47`；新版 cache 名稱使既有 PWA 在更新後取得新的 `index.html`／`pilgrimage.js`，不清除 IndexedDB。
+- 未驗證狀態不變：真實 iPhone／Android／LINE、實體相機、現地 GPS 與背景／鎖屏定位為 **NOT RUN**；Google Search Console、商標與逐案智慧財產權查核為 **PENDING**。

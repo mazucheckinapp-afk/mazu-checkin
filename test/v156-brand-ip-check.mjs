@@ -15,8 +15,8 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.6');
-assert.equal(version.cacheVersion, 'mazu-checkin-v46');
+assert.equal(version.version, '1.5.7');
+assert.equal(version.cacheVersion, 'mazu-checkin-v47');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
@@ -30,7 +30,7 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v46';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v47';/);
 assert.match(sw, /'\.\/images\/stamps\/temple_01\.webp'/);
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const expected of ['<html lang="zh-Hant-TW">', '<title>媽祖智慧打卡｜宮廟文化巡禮</title>', 'name="description" content="國立佳冬高農學生專題，探索大甲媽祖遶境沿線及周邊35間宮廟，透過智慧定位、拍照打卡、電子印章與數位巡禮護照，紀錄平日文化巡禮足跡。非廟方官方服務。"', 'rel="canonical" href="https://mazucheckinapp-afk.github.io/mazu-checkin/"', 'og:title" content="媽祖智慧打卡｜宮廟文化巡禮"', 'og:url" content="https://mazucheckinapp-afk.github.io/mazu-checkin/"', 'og:image" content="https://mazucheckinapp-afk.github.io/mazu-checkin/images/passport-cover-mazu-q.webp"', 'apple-mobile-web-app-title" content="媽祖打卡"']) assert.ok(index.includes(expected), `Missing ${expected}`);
@@ -51,6 +51,18 @@ try {
   await page.addInitScript(() => { const point={coords:{latitude:24.345222,longitude:120.623583,accuracy:8},timestamp:Date.now()}; navigator.geolocation.getCurrentPosition=ok=>queueMicrotask(()=>ok(point)); navigator.geolocation.watchPosition=ok=>{queueMicrotask(()=>ok(point));return 1;}; navigator.geolocation.clearWatch=()=>{}; });
   await page.goto(`http://localhost:${server.address().port}/`, {waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => Boolean(window.mazuPilgrimage?.getState?.().journey));
+  await page.locator('[data-panel="guide"]').click();
+  await page.locator('[data-info="guide"]').click();
+  const guide = page.locator('#infoBody');
+  const expectedGuide = '當您距離宮廟 50 公尺以內，且 GPS 定位精度符合要求時，即可進行拍照打卡。您可以現場拍攝或從相簿選取一至兩張照片，並自由填寫最多 1,000 字的巡禮心得，確認後即可完成打卡並獲得專屬電子紀念章。';
+  const expectedAccuracy = '為確保打卡位置的準確性，系統將使用 30 秒內的有效定位資料，且 GPS 水平定位精度須在 30 公尺以內。';
+  assert.equal(await guide.textContent(), `開始巡禮可從「宮廟探索」搜尋站點、查看地圖導航；需要時請點選「取得定位」查看目前位置。開始巡禮後，僅在頁面保持前景時，進入宮廟 300 公尺內會顯示提醒。拍照打卡${expectedGuide}${expectedAccuracy}資料保存打卡紀錄、照片與印章僅保存在目前裝置的瀏覽器中；清除網站資料或更換裝置後可能無法保留。`);
+  for (const width of [320, 360, 375, 390, 430]) {
+    await page.setViewportSize({ width, height:844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `Guide overflows at ${width}px`);
+    await page.screenshot({ path:`C:/Users/MiracleMind_Admin/.codex/test36-runner/v157-guide-${width}px.png`, fullPage:true });
+  }
+  await page.locator('#infoClose').click();
   await page.locator('[data-panel="stamps"]').click();
   const image = page.locator('img[src="./images/stamps/temple_01.webp"]').first();
   await image.waitFor();
@@ -58,5 +70,5 @@ try {
   await image.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v156-brand-stamp-final.png' });
   assert.deepEqual(errors, []);
   await context.close();
-  console.log('PASS V1.5.6 brand/IP candidate: manifest, 34 protected hashes, cache and temple_01 render');
+  console.log('PASS V1.5.7: guide copy, manifest, 34 protected hashes, cache and temple_01 render');
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }
