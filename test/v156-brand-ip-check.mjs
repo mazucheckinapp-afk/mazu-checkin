@@ -15,8 +15,8 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.6-brand.3');
-assert.equal(version.cacheVersion, 'mazu-checkin-v40-brand-stamp-final-local');
+assert.equal(version.version, '1.5.6-brand.4');
+assert.equal(version.cacheVersion, 'mazu-checkin-v41-brand-audit-local');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
@@ -30,10 +30,14 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v40-brand-stamp-final-local';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v41-brand-audit-local';/);
 assert.match(sw, /'\.\/images\/stamps\/temple_01\.webp'/);
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const expected of ['媽祖智慧打卡｜MAZU SMART CHECK-IN', 'apple-mobile-web-app-title" content="媽祖打卡"', 'og:title" content="媽祖智慧打卡｜MAZU SMART CHECK-IN"']) assert.ok(index.includes(expected), `Missing ${expected}`);
+for (const forbidden of ['大甲媽祖智慧打卡', '大甲媽祖・遶境智慧打卡']) assert.equal(index.includes(forbidden), false, `Legacy product name remains in index: ${forbidden}`);
+const passport = fs.readFileSync(path.join(root, 'passport.js'), 'utf8');
+assert.ok(passport.includes('媽祖智慧打卡巡禮完成紀念證書'));
+assert.equal(passport.includes('大甲媽祖遶境 GPS 智慧打卡'), false, 'Legacy product name remains in certificate output');
 const mime = { '.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json' };
 const server = http.createServer((req,res) => { const pathname=decodeURIComponent(req.url.split('?')[0]); const file=pathname==='/'?path.join(root,'index.html'):path.resolve(root,`.${pathname}`); if(!file.startsWith(`${root}${path.sep}`)||!fs.existsSync(file)) return res.writeHead(404).end(); res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'}); fs.createReadStream(file).pipe(res); });
 await new Promise(resolve => server.listen(0, 'localhost', resolve));

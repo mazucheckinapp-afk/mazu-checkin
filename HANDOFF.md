@@ -367,3 +367,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 印章：先前誤用的已撤銷候選圖（SHA-256 `EB8B67C163450EC9AF457F97180A006BC60E393B0B524B61B54798CDF07C8846`）已另存 `D:\mazu-checkin-artwork-backup\stamps-webp-v156-revoked\temple_01.webp`。老師最終核准的 `temple_01.webp` 為 VP8L WebP、1024×1024、透明、1,041,798 bytes、SHA-256 `36A1F12F696C927B46B5404CE772B902C4AECA1DC74C9AB5B5DEEEA58BA2A0F0`，實際圖面為「大甲祈福／巡禮紀念」，已替換候選同一路徑。原部署 WebP（SHA-256 `A7620687BA79EB9E70C9BF512D2776DEE38DCE8DB11444DF00136D730F88C9ED`）與原 PNG 備份均保留；其餘34枚與 V1.5.5 基準逐一雜湊一致。
 - 驗收 PASS：品牌／manifest／cache／35 ID mapping、34枚 SHA 保護、`temple_01` 1024×1024 頁面呈現、Service Worker 80資產、V1.5.5 五尺寸正式／第36打卡、照片／心得／離線資料保留與隔離回歸、JS／JSON／diff。真實 Android Chrome、iPhone Safari／standalone、LINE、實體相機／相簿、鍵盤與現地 GPS 仍為 NOT RUN。
 - 智慧財產權：已新增非官方與自行設計數位巡禮紀念章聲明；其他34枚僅為未改動的初步視覺盤點，官方商標逐案／圖形近似與權利判讀仍為 PENDING 人工確認，不宣稱已排除風險。完整盤點在 `V1.5.6_BRAND_IP_AUDIT.md`。
+
+### V1.5.6 全 App 品牌與智慧財產權最終稽核（本機，未發布）
+
+- 基準：`9a25095a8633d2492f69aac88a39881b5bb54ff7`。候選更新為 `1.5.6-brand.4`／`mazu-checkin-v41-brand-audit-local`，以新 cache 隔離文字資產更新；未 push、未部署。
+- 完成全專案「大甲媽祖」「大甲鎮瀾宮」「鎮瀾宮」盤點：地點 ID、宮廟名、文化史料、來源名稱、旗幟替代文字與歷史交接記錄均保留；所有仍屬產品身分或產品輸出的舊名稱已改為「媽祖智慧打卡／MAZU SMART CHECK-IN」。
+- 本次修改限文字／metadata／快取：護照封面替代文字、證書與分享標題、文化欄位標籤、Flutter 暫停程式 title／description、README 與專題證據標題。已驗收的 temple_01 及其餘34枚印章未再修改。
+- PASS：品牌文字靜態檢查、manifest identity、Service Worker 80資產、35 ID／34枚 SHA 保護、正式與第36既有 Chromium 回歸及資料保留。BLOCKED：Flutter 暫停程式 `dart analyze` 因既有 Flutter／套件相依未解析而報 163 項錯誤；本次未安裝、升級或修改依賴。NOT RUN：實體 iPhone／Android／LINE／相機相簿／鍵盤／現地 GPS。
+- PENDING：首頁旗幟、App icons 與其餘34枚的權利證據；以智慧財產局官方系統做品牌文字／圖形逐案及類別檢索。完整 A–D 結果：`V1.5.6_BRAND_IP_FINAL_AUDIT.md`。

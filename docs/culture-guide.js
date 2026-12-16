@@ -12,7 +12,7 @@
     return '<ul class="culture-sources">' + urls.map((url, index) => '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(names[index] || url) + '</a></li>').join('') + '</ul>';
   }
   function fields(entry) {
-    return [['主祀神明',entry.mainDeity],['創建年代及相關沿革',entry.foundingEra],['歷史沿革',entry.history],['建築與文化特色',entry.architectureAndCulture],['地方信仰傳承',entry.localBelief],['與大甲媽祖巡禮的關聯',entry.dajiaMazuRelationship]].map(pair => '<section class="culture-field"><h4>' + pair[0] + '</h4><p>' + esc(text(pair[1])) + '</p></section>').join('');
+    return [['主祀神明',entry.mainDeity],['創建年代及相關沿革',entry.foundingEra],['歷史沿革',entry.history],['建築與文化特色',entry.architectureAndCulture],['地方信仰傳承',entry.localBelief],['與大甲媽祖遶境的關聯',entry.dajiaMazuRelationship]].map(pair => '<section class="culture-field"><h4>' + pair[0] + '</h4><p>' + esc(text(pair[1])) + '</p></section>').join('');
   }
   function render(templeId) {
     if (loadState === 'loading') return '<section class="culture-guide"><p class="culture-loading">宮廟文化資料載入中…</p></section>';

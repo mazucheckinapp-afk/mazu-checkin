@@ -1,4 +1,4 @@
-# 🏮 大甲媽祖遶境 GPS 智慧打卡
+# 🏮 媽祖智慧打卡
 
 本專案包含 Flutter 原始碼，以及可部署為 GitHub Pages 的 `docs/` PWA 網站。
 

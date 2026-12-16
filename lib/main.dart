@@ -18,7 +18,7 @@ class MazuApp extends StatelessWidget {
   final NotificationService notification;
   @override Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: '大甲媽祖・遶境打卡',
+    title: '媽祖智慧打卡',
     theme: ThemeData(useMaterial3: true, colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB74E45)),
       scaffoldBackgroundColor: const Color(0xFFFFF9F2), fontFamily: null),
     home: HomeScreen(temples: temples, notification: notification));

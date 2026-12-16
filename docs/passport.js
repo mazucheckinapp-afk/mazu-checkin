@@ -69,7 +69,7 @@
     }
     const settings = preferences();
     const percentage = state.temples.length ? Math.round(stamped.length / state.temples.length * 100) : 0;
-    summary.innerHTML = `<section class="passport-cover-image" aria-label="大甲媽祖數位巡禮護照正式封面"><img src="./images/passport-cover-mazu-q.webp" alt="大甲媽祖數位巡禮護照正式封面"></section><p class="journey-cover-meta">${escapeHtml(state.journey?.year || '年度待確認')}｜${escapeHtml(state.journey?.name || '既有巡禮')}<br><small>旅程編號：${escapeHtml(state.journey?.id || '—')}</small></p><div class="passport-stats"><div class="passport-stat"><b>${stamped.length}</b><small>已收藏</small></div><div class="passport-stat"><b>${state.temples.length - stamped.length}</b><small>尚未收藏</small></div><div class="passport-stat"><b>${percentage}%</b><small>完成進度</small></div></div><div class="passport-progress" role="progressbar" aria-valuenow="${percentage}"><span style="width:${percentage}%"></span></div><p class="passport-meta">首次打卡：${date(first)}<br>最近打卡：${date(last)}</p><div class="passport-controls"><button type="button" data-passport-filter="all" class="${state.filter === 'all' ? 'active' : ''}">全部</button><button type="button" data-passport-filter="earned" class="${state.filter === 'earned' ? 'active' : ''}">已收藏</button><button type="button" data-passport-filter="locked" class="${state.filter === 'locked' ? 'active' : ''}">未收藏</button><button type="button" data-toggle-sound>${settings.sound ? '🔊 音效開啟' : '🔇 音效關閉'}</button><button type="button" data-toggle-vibration>${settings.vibration ? '📳 震動開啟' : '📳 震動關閉'}</button></div>`;
+    summary.innerHTML = `<section class="passport-cover-image" aria-label="媽祖智慧打卡數位巡禮護照封面"><img src="./images/passport-cover-mazu-q.webp" alt="媽祖智慧打卡數位巡禮護照封面"></section><p class="journey-cover-meta">${escapeHtml(state.journey?.year || '年度待確認')}｜${escapeHtml(state.journey?.name || '既有巡禮')}<br><small>旅程編號：${escapeHtml(state.journey?.id || '—')}</small></p><div class="passport-stats"><div class="passport-stat"><b>${stamped.length}</b><small>已收藏</small></div><div class="passport-stat"><b>${state.temples.length - stamped.length}</b><small>尚未收藏</small></div><div class="passport-stat"><b>${percentage}%</b><small>完成進度</small></div></div><div class="passport-progress" role="progressbar" aria-valuenow="${percentage}"><span style="width:${percentage}%"></span></div><p class="passport-meta">首次打卡：${date(first)}<br>最近打卡：${date(last)}</p><div class="passport-controls"><button type="button" data-passport-filter="all" class="${state.filter === 'all' ? 'active' : ''}">全部</button><button type="button" data-passport-filter="earned" class="${state.filter === 'earned' ? 'active' : ''}">已收藏</button><button type="button" data-passport-filter="locked" class="${state.filter === 'locked' ? 'active' : ''}">未收藏</button><button type="button" data-toggle-sound>${settings.sound ? '🔊 音效開啟' : '🔇 音效關閉'}</button><button type="button" data-toggle-vibration>${settings.vibration ? '📳 震動開啟' : '📳 震動關閉'}</button></div>`;
     const visible = state.temples.filter(temple => {
       const earned = validVisit(state.records.get(temple.id));
       return state.filter === 'all' || (state.filter === 'earned' ? earned : !earned);
@@ -147,7 +147,7 @@
     context.strokeStyle = '#a83432'; context.lineWidth = 18; context.strokeRect(32, 32, 1136, 736);
     context.strokeStyle = '#e1b6a5'; context.lineWidth = 4; context.strokeRect(54, 54, 1092, 692);
     context.fillStyle = '#8d302e'; context.textAlign = 'center';
-    context.font = 'bold 42px serif'; context.fillText('大甲媽祖遶境 GPS 智慧打卡', 600, 155);
+    context.font = 'bold 42px serif'; context.fillText('媽祖智慧打卡', 600, 155);
     context.font = 'bold 62px serif'; context.fillText('巡禮完成紀念證書', 600, 250);
     context.font = '38px sans-serif'; context.fillStyle = '#513633'; context.fillText(name || '平安巡禮者', 600, 350);
     context.font = '28px sans-serif'; context.fillText(`已完成 ${state.temples.length} 站有效印章巡禮`, 600, 415);
@@ -177,7 +177,7 @@
     const response = await fetch(modal?.dataset.certificateUrl);
     const file = new File([await response.blob()], 'mazu-pilgrimage-certificate.png', { type: 'image/png' });
     if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-      try { await navigator.share({ title: '大甲媽祖巡禮完成紀念證書', files: [file] }); return; } catch {}
+      try { await navigator.share({ title: '媽祖智慧打卡巡禮完成紀念證書', files: [file] }); return; } catch {}
     }
     alert('此瀏覽器不支援圖片分享，請使用「儲存 PNG 圖片」後再分享。');
   }

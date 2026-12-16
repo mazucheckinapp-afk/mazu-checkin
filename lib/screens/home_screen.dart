@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ('${t.name}${t.district}${t.city}'.contains(_search.text.trim()))).toList();
     return Scaffold(
       appBar: AppBar(backgroundColor: const Color(0xFF9F3835), foregroundColor: Colors.white,
-        title: const Text('🏮 大甲媽祖・遶境打卡')),
+        title: const Text('🏮 媽祖智慧打卡')),
       body: Column(children: [
         Container(width: double.infinity, padding: const EdgeInsets.all(22), color: const Color(0xFFFFE9D4),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
