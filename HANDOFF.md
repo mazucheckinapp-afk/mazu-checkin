@@ -375,3 +375,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 本次修改限文字／metadata／快取：護照封面替代文字、證書與分享標題、文化欄位標籤、Flutter 暫停程式 title／description、README 與專題證據標題。已驗收的 temple_01 及其餘34枚印章未再修改。
 - PASS：品牌文字靜態檢查、manifest identity、Service Worker 80資產、35 ID／34枚 SHA 保護、正式與第36既有 Chromium 回歸及資料保留。BLOCKED：Flutter 暫停程式 `dart analyze` 因既有 Flutter／套件相依未解析而報 163 項錯誤；本次未安裝、升級或修改依賴。NOT RUN：實體 iPhone／Android／LINE／相機相簿／鍵盤／現地 GPS。
 - PENDING：首頁旗幟、App icons 與其餘34枚的權利證據；以智慧財產局官方系統做品牌文字／圖形逐案及類別檢索。完整 A–D 結果：`V1.5.6_BRAND_IP_FINAL_AUDIT.md`。
+
+### V1.5.6 Logo 與 iPhone 安裝教學候選（本機，未發布）
+
+- 授權與基準：以凍結候選 `ef8199c5dfbd32f35a6deca5b3921293b856cece` 建立後續本機候選；正式站及回滾基準仍為 `origin/main` `5a286118d1eb3ba61a10359c0055a2a73da95b1a`（V1.5.5／`mazu-checkin-v37`）。未改寫基準、未 push、merge 或部署。
+- 候選識別：`1.5.6-logo.1`／`mazu-checkin-v42-logo-candidate-local`。Manifest 的 `id`、`scope`、`start_url`、正式名稱「媽祖智慧打卡」、短名稱「媽祖打卡」及英文品牌均保持不變。
+- Logo：由 `D:\下載\MAZU_V1.5.6_logo_assets (1).zip` 匯入 11 個圖示；資產包 `SHA256SUMS.txt` 與工作樹逐項比對為 11／11 相符。更新既有 `mazu-q-*`、`icon-*`，新增 favicon 16／32／48／ICO、180px Apple Touch Icon 與 Android maskable 192／512。HTML 改用專用 favicon／Apple 圖示，Manifest 將一般圖示標示為 `any`、留白圖示標示為 `maskable`；Service Worker 預快取所有實際引用圖示。
+- iPhone 教學：原使用路徑為 `docs/images/install-guide-iphone.png`，僅由 `smart-install.js` 的 iOS dialog 及 Service Worker 引用。使用者提供 PNG（1024×1536、1,820,009 bytes、SHA-256 `677144F244B00CCF71A70D1FA9945C1F405A2D6B9B2CB5C67A87102FCD7BB399`）保留為 `install-guide-iphone-source.png`；轉為無損 WebP `install-guide-iphone.webp`（1024×1536、1,309,536 bytes、SHA-256 `D783D36A1B5F49594C72E06AB4AAEF45C874AEFD6B67512EAA24E7CFB5C8636C`），更新 iOS dialog／SW，移除舊實際顯示 PNG。圖面人工檢視為「媽祖智慧打卡／MAZU SMART CHECK-IN」，未見已禁止的舊產品名稱。
+- 驗收 PASS：JS／JSON、11 項 Logo SHA、Manifest／HTML／SW 引用、35 ID／`temple_01` 與其餘34枚 SHA 保護、Chromium 320／360／375／390／430px 正式／第36 dialog、離線重載及資料隔離；iOS UA 的 WebP 以 1024×1536 原始尺寸載入，390px 視窗中等比 324×486 呈現。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v156-logo-header.png`、`v156-install-guide-webp.png`。
+- PENDING／NOT RUN：教學圖內網址顯示 `https://mazucheckinapp-afk.github.io`，與正式子路徑 `https://mazucheckinapp-afk.github.io/mazu-checkin/` 不一致；依授權未改圖，待老師確認。真實 iPhone Safari／standalone、Android、LINE 內建瀏覽器與已安裝 PWA 圖示更新均為 NOT RUN；圖示權利及商標查核仍 PENDING。

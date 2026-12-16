@@ -104,13 +104,13 @@ try {
   await iosPage.locator('#install').click();
   await iosPage.waitForSelector('#smart-install-dialog[open]');
   await iosPage.waitForSelector('#smart-install-dialog[open]');
-  assert.equal(await iosPage.locator('.smart-install-visual').getAttribute('src'), './images/install-guide-iphone.png', 'iOS guide uses PNG');
-  assert.equal(await iosPage.locator('.smart-install-visual').evaluate(img => img.complete && img.naturalWidth > 0), true, 'iOS guide PNG renders');
+  assert.equal(await iosPage.locator('.smart-install-visual').getAttribute('src'), './images/install-guide-iphone.webp', 'iOS guide uses WebP');
+  assert.equal(await iosPage.locator('.smart-install-visual').evaluate(img => img.complete && img.naturalWidth > 0), true, 'iOS guide WebP renders');
   assert.equal(await iosPage.locator('.smart-install-visual').evaluate(img => getComputedStyle(img).height !== 'auto' || img.clientHeight > 0), true, 'iOS guide scales');
   await iosPage.evaluate(() => navigator.serviceWorker.ready); await iosPage.reload({waitUntil:'domcontentloaded'}); await iosPage.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await ios.setOffline(true); await iosPage.reload({waitUntil:'domcontentloaded'}); await iosPage.locator('#install').click(); await iosPage.waitForSelector('.smart-install-visual');
-  assert.equal(await iosPage.locator('.smart-install-visual').evaluate(img => img.complete && img.naturalWidth > 0), true, 'offline iOS guide PNG renders');
+  assert.equal(await iosPage.locator('.smart-install-visual').evaluate(img => img.complete && img.naturalWidth > 0), true, 'offline iOS guide WebP renders');
   await ios.close();
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({status:'PASS', widths:[320,360,375,390,430], formalAndTestDialogs:true, offline:true, isolation:true, iosGuidePng:true}, null, 2));
+  console.log(JSON.stringify({status:'PASS', widths:[320,360,375,390,430], formalAndTestDialogs:true, offline:true, isolation:true, iosGuideWebp:true}, null, 2));
 } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }

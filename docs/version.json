@@ -1,5 +1,5 @@
 {
-  "version": "1.5.6-brand.4",
+  "version": "1.5.6-logo.1",
   "updatedAt": "2026-12-16",
   "changes": [
     "整合 35 枚正式宮廟數位印章，依固定 temple ID 對應。",
@@ -30,7 +30,9 @@
     "V1.5.5：修正正式與第36測試拍照打卡視窗的窄螢幕水平溢出與背景捲動。",
     "V1.5.6 候選：統一為媽祖智慧打卡／MAZU SMART CHECK-IN，新增非官方與智慧財產權聲明，印章介面改稱巡禮紀念章。",
     "V1.5.6 候選：依老師最終核准更新大甲鎮瀾宮巡禮紀念章，維持其餘34枚印章不變。",
-    "V1.5.6 候選：完成全 App 品牌與智慧財產權文字稽核，保留宮廟與遶境的客觀識別。"
+    "V1.5.6 候選：完成全 App 品牌與智慧財產權文字稽核，保留宮廟與遶境的客觀識別。",
+    "V1.5.6 候選：整合紅金 Q 版媽祖網站、iOS、Android 與瀏覽器圖示。",
+    "V1.5.6 候選：iPhone 安裝教學改用無損 WebP，保留 PNG 設計來源。"
   ],
-  "cacheVersion": "mazu-checkin-v41-brand-audit-local"
+  "cacheVersion": "mazu-checkin-v42-logo-candidate-local"
 }
