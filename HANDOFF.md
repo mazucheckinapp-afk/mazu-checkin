@@ -384,3 +384,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - iPhone 教學：原使用路徑為 `docs/images/install-guide-iphone.png`，僅由 `smart-install.js` 的 iOS dialog 及 Service Worker 引用。使用者提供 PNG（1024×1536、1,820,009 bytes、SHA-256 `677144F244B00CCF71A70D1FA9945C1F405A2D6B9B2CB5C67A87102FCD7BB399`）保留為 `install-guide-iphone-source.png`；轉為無損 WebP `install-guide-iphone.webp`（1024×1536、1,309,536 bytes、SHA-256 `D783D36A1B5F49594C72E06AB4AAEF45C874AEFD6B67512EAA24E7CFB5C8636C`），更新 iOS dialog／SW，移除舊實際顯示 PNG。圖面人工檢視為「媽祖智慧打卡／MAZU SMART CHECK-IN」，未見已禁止的舊產品名稱。
 - 驗收 PASS：JS／JSON、11 項 Logo SHA、Manifest／HTML／SW 引用、35 ID／`temple_01` 與其餘34枚 SHA 保護、Chromium 320／360／375／390／430px 正式／第36 dialog、離線重載及資料隔離；iOS UA 的 WebP 以 1024×1536 原始尺寸載入，390px 視窗中等比 324×486 呈現。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v156-logo-header.png`、`v156-install-guide-webp.png`。
 - PENDING／NOT RUN：教學圖內網址顯示 `https://mazucheckinapp-afk.github.io`，與正式子路徑 `https://mazucheckinapp-afk.github.io/mazu-checkin/` 不一致；依授權未改圖，待老師確認。真實 iPhone Safari／standalone、Android、LINE 內建瀏覽器與已安裝 PWA 圖示更新均為 NOT RUN；圖示權利及商標查核仍 PENDING。
+
+### V1.5.6 數位巡禮護照封面更新（本機，未發布）
+
+- 授權與基準：以候選 `bd63270d103c50f0047a52d0a318f775fd21361c` 進行最小封面資產更新；正式站仍為 V1.5.5／`mazu-checkin-v37`，未 push、merge 或部署。
+- 盤點：實際護照封面只由 `docs/passport.js` 引用 `./images/passport-cover-mazu-q.webp`，`docs/sw.js` 已預快取該檔；`docs/images/passport-cover.png` 無 HTML、CSS、JavaScript 或 Service Worker 實際引用，故維持原樣。`passport-cover-image.css` 已使用 `width:100%`、`height:auto`、`object-fit:contain`。
+- 資產：使用 `D:\下載\媽祖智慧打卡巡禮護照.png`（1920×819、2,672,577 bytes、SHA-256 `08ABCE40C5958147CB9A148783B7A75CE877A2CB8081090E2E907C6CB6882062`）轉為無損 WebP，替換 `docs/images/passport-cover-mazu-q.webp`（1920×819、2,135,204 bytes、SHA-256 `0ECD969435E4B9CC8B8D2937177BB752BE171F7076058B8783E66323C4D3DCC1`）。人工檢視確認畫面包含「媽祖智慧打卡」、「MAZU SMART CHECK-IN」及宮廟招牌插畫；未改圖片內容。
+- 驗收 PASS：Chromium 390px 手機寬為 354×151、1280px 桌面寬為 1014×433，皆維持橫幅比例且無水平溢出；Service Worker 離線重載後仍可載入 1920×819 封面。既有 35 枚印章／照片／心得／護照資料結構未改，既有 V1.5.6 印章保護回歸維持 PASS。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v156-passport-cover-mobile.png`、`v156-passport-cover-desktop.png`。
+- NOT RUN／PENDING：真實 iPhone Safari／standalone、Android 與已安裝 PWA 的封面快取更新未測；智慧財產權與商標查核維持 PENDING。
