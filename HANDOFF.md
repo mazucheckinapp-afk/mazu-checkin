@@ -437,3 +437,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 文案與行為核對：新文案的 50 公尺、30 秒有效定位、水平精度 30 公尺、第一張照片必填、第二張與心得選填（最多 1,000 字）與 `gps-state-machine.js`／`pilgrimage.js` 實作一致。首頁簡短摘要和第36測試對話框不是同一段使用說明，為避免未授權文案重寫而保留。
 - 候選正式識別：`1.5.7`／`mazu-checkin-v47`；新版 cache 名稱使既有 PWA 在更新後取得新的 `index.html`／`pilgrimage.js`，不清除 IndexedDB。
 - 未驗證狀態不變：真實 iPhone／Android／LINE、實體相機、現地 GPS 與背景／鎖屏定位為 **NOT RUN**；Google Search Console、商標與逐案智慧財產權查核為 **PENDING**。
+
+### V1.5.7 正式發布與線上驗證
+
+- 發布時間：`2026-12-17 06:08:57 +08:00`；非強制 fast-forward 推送至 `origin/main`，GitHub Pages 來源維持 `main:/docs`，正式網址為 https://mazucheckinapp-afk.github.io/mazu-checkin/。
+- 正式產品 commit：`226ac3fa75f9fb9d2ee43cebc296e6b79b35c223`（`Release v1.5.7 check-in guide clarification`）；文件整合 commit：`e559b7e892a0298c7042f95be57e0480abc06b57`。正式版本／快取：`V1.5.7`／`mazu-checkin-v47`。
+- 線上 PASS：公開 `version.json` 回應 `1.5.7`／`mazu-checkin-v47`；`sw.js` 回應 `mazu-checkin-v47`；公開 `pilgrimage.js` 的「拍照打卡」兩段教師指定文字逐字存在；首頁標題與五頁共用非官方聲明存在。Manifest、iPhone 安裝 WebP、護照封面 WebP、favicon、大甲祈福紀念章及 sitemap 均 HTTP 200。
+- 本機 PASS：全 JavaScript 語法檢查、V1.5.7 文案／Manifest／快取／35 枚紀念章雜湊檢查、320／360／375／390／430px 使用說明無水平溢出、正式與第36測試點照片／心得與資料隔離、隔離 Chromium Service Worker 離線重載與既有打卡資料保存。
+- 未變更：GPS 定位／距離規則、拍照及相簿流程、IndexedDB 結構、品牌與圖片資產、35 枚紀念章、分享與 SEO、Flutter 與第36測試隔離。真實手機／LINE、已安裝 PWA 升級、實體相機、現地 GPS、背景／鎖屏行為為 **NOT RUN**；Google Search Console、商標／智慧財產權查核為 **PENDING**。
+- 回滾：直接回到 V1.5.6 時，建立一般新 commit 將 `docs/` 還原為 `c1459e95735b93d1bd12e77a8d746ce0e03f434a` 並使用全新的 Service Worker cache 名稱發布；歷史回滾基準維持 V1.5.5／v37／`5a286118d1eb3ba61a10359c0055a2a73da95b1a`。不得 force push 或清除使用者資料。

@@ -46,3 +46,11 @@ IndexedDB schema 未更動；更新與回復不得清除使用者的旅程、照
 - 本次逐段交叉核對表：`V1.5.6_MASTER_HANDOFF_CROSSCHECK.md`
 
 V1.5.6 的品牌、資產與智慧財產權稽核文件均屬其完成當時的原始結論；不得倒改其候選／未發布表述。真實 iPhone／Android／LINE 實測維持 **NOT RUN**，Google Search Console 與逐案商標／權利查核維持 **PENDING**。後續版本以 `HANDOFF.md` 的新增交接段落續記。
+
+## 現行正式交接狀態｜V1.5.7（2026-12-17）
+
+- 正式產品 commit：`226ac3fa75f9fb9d2ee43cebc296e6b79b35c223`；文件整合 commit：`e559b7e892a0298c7042f95be57e0480abc06b57`。
+- 正式識別：`V1.5.7`／`mazu-checkin-v47`；正式網址與 Pages 來源不變。
+- 變更限於「使用說明」的拍照打卡定位、照片與心得說明，以及必要版本／快取識別；GPS 演算法、資料結構、品牌圖像、35 枚紀念章與第36測試資料隔離均未變更。
+- 正式站已讀回 V1.5.7／v47、教師指定兩段文案、頁面標題與既有核准資產。桌面 Chromium 的離線重載與正式／第36測試資料隔離為 PASS；已安裝 PWA 升級、真實手機／LINE、實體相機與現地 GPS 仍為 **NOT RUN**，Google Search Console 與智慧財產權查核仍為 **PENDING**。
+- 回滾：以一般新 commit 將 `docs/` 回復至 `c1459e95735b93d1bd12e77a8d746ce0e03f434a`（V1.5.6／v46）並使用新的 cache key 發布；V1.5.5／v37／`5a286118d1eb3ba61a10359c0055a2a73da95b1a` 保留為歷史回滾基準。不得 force push 或清除 IndexedDB。
