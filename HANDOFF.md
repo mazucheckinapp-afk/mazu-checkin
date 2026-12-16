@@ -362,8 +362,8 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 - 授權範圍：先完成唯讀盤點，後於隔離候選進行最小品牌／聲明文字修正與老師核准的大甲鎮瀾宮單一紀念章替換；不得 push、部署、修改其他34枚印章或觸碰原 `D:\mazu-checkin` WIP。
 - 正式／回滾基準：`origin/main` `5a286118d1eb3ba61a10359c0055a2a73da95b1a`（V1.5.5／`mazu-checkin-v37`，Pages `main:/docs`）。候選 branch／worktree：`codex/v1-5-6-brand-ip`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v156-brand-ip\mazu-checkin`。
-- 候選版本／快取：`1.5.6-brand.2`／`mazu-checkin-v39-brand-stamp-local`。未改 manifest id、scope、start_url、IndexedDB、GPS／Coordinator、音效、分享 URL、拍照或第36測試資料隔離。
+- 候選版本／快取：`1.5.6-brand.3`／`mazu-checkin-v40-brand-stamp-final-local`。未改 manifest id、scope、start_url、IndexedDB、GPS／Coordinator、音效、分享 URL、拍照或第36測試資料隔離。
 - 品牌：正式名稱為「媽祖智慧打卡」、桌面短名「媽祖打卡」、英文「MAZU SMART CHECK-IN」；已調整 manifest、title、Apple web app title、Open Graph、首頁、安裝引導、分享、關於系統與測試分享圖文字。保留所有宮廟與遶境文化事實文字。
-- 印章：`temple_01.webp` 已由老師核准檔替換，核准檔為 VP8L WebP、1024×1024、透明、SHA-256 `EB8B67C163450EC9AF457F97180A006BC60E393B0B524B61B54798CDF07C8846`。原部署 WebP（SHA-256 `A7620687BA79EB9E70C9BF512D2776DEE38DCE8DB11444DF00136D730F88C9ED`）已另存 `D:\mazu-checkin-artwork-backup\stamps-webp-v155\temple_01.webp`；原 PNG 備份未變。其餘34枚與 V1.5.5 基準逐一雜湊一致。
+- 印章：先前誤用的已撤銷候選圖（SHA-256 `EB8B67C163450EC9AF457F97180A006BC60E393B0B524B61B54798CDF07C8846`）已另存 `D:\mazu-checkin-artwork-backup\stamps-webp-v156-revoked\temple_01.webp`。老師最終核准的 `temple_01.webp` 為 VP8L WebP、1024×1024、透明、1,041,798 bytes、SHA-256 `36A1F12F696C927B46B5404CE772B902C4AECA1DC74C9AB5B5DEEEA58BA2A0F0`，實際圖面為「大甲祈福／巡禮紀念」，已替換候選同一路徑。原部署 WebP（SHA-256 `A7620687BA79EB9E70C9BF512D2776DEE38DCE8DB11444DF00136D730F88C9ED`）與原 PNG 備份均保留；其餘34枚與 V1.5.5 基準逐一雜湊一致。
 - 驗收 PASS：品牌／manifest／cache／35 ID mapping、34枚 SHA 保護、`temple_01` 1024×1024 頁面呈現、Service Worker 80資產、V1.5.5 五尺寸正式／第36打卡、照片／心得／離線資料保留與隔離回歸、JS／JSON／diff。真實 Android Chrome、iPhone Safari／standalone、LINE、實體相機／相簿、鍵盤與現地 GPS 仍為 NOT RUN。
 - 智慧財產權：已新增非官方與自行設計數位巡禮紀念章聲明；其他34枚僅為未改動的初步視覺盤點，官方商標逐案／圖形近似與權利判讀仍為 PENDING 人工確認，不宣稱已排除風險。完整盤點在 `V1.5.6_BRAND_IP_AUDIT.md`。

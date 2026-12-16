@@ -15,14 +15,14 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.6-brand.2');
-assert.equal(version.cacheVersion, 'mazu-checkin-v39-brand-stamp-local');
+assert.equal(version.version, '1.5.6-brand.3');
+assert.equal(version.cacheVersion, 'mazu-checkin-v40-brand-stamp-final-local');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
 assert.equal(Object.keys(stamps.stamps).length, 35);
 assert.equal(stamps.stamps.temple_01.asset, './images/stamps/temple_01.webp');
-assert.equal(hash(path.join(root, 'images/stamps/temple_01.webp')), 'EB8B67C163450EC9AF457F97180A006BC60E393B0B524B61B54798CDF07C8846');
+assert.equal(hash(path.join(root, 'images/stamps/temple_01.webp')), '36A1F12F696C927B46B5404CE772B902C4AECA1DC74C9AB5B5DEEEA58BA2A0F0');
 for (let number = 2; number <= 35; number += 1) {
   const name = `temple_${String(number).padStart(2, '0')}.webp`;
   const current = hash(path.join(root, 'images/stamps', name));
@@ -30,7 +30,7 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v39-brand-stamp-local';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v40-brand-stamp-final-local';/);
 assert.match(sw, /'\.\/images\/stamps\/temple_01\.webp'/);
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const expected of ['媽祖智慧打卡｜MAZU SMART CHECK-IN', 'apple-mobile-web-app-title" content="媽祖打卡"', 'og:title" content="媽祖智慧打卡｜MAZU SMART CHECK-IN"']) assert.ok(index.includes(expected), `Missing ${expected}`);
@@ -48,6 +48,7 @@ try {
   const image = page.locator('img[src="./images/stamps/temple_01.webp"]').first();
   await image.waitFor();
   assert.equal(await image.evaluate(node => node.complete && node.naturalWidth === 1024 && node.naturalHeight === 1024), true, 'temple_01 image does not render at 1024 square');
+  await image.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v156-brand-stamp-final.png' });
   assert.deepEqual(errors, []);
   await context.close();
   console.log('PASS V1.5.6 brand/IP candidate: manifest, 34 protected hashes, cache and temple_01 render');
