@@ -1,5 +1,5 @@
 {
-  "version": "1.5.6-brand.7",
+  "version": "1.5.6",
   "updatedAt": "2026-12-16",
   "changes": [
     "整合 35 枚正式宮廟數位印章，依固定 temple ID 對應。",
@@ -38,5 +38,5 @@
     "V1.5.6 候選：五頁共用學生專題非官方服務聲明與關於本系統完整聲明。",
     "V1.5.6 候選：更新網頁分頁名稱、正式 SEO metadata 與 sitemap。"
   ],
-  "cacheVersion": "mazu-checkin-v45-seo-local"
+  "cacheVersion": "mazu-checkin-v46"
 }
