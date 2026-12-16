@@ -400,3 +400,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 護照：使用者提供的 `媽祖智慧打卡巡禮護照.png` SHA 與前一候選來源相同，現有 `passport-cover-mazu-q.webp` 已是對應 1920×819 無損結果（2,135,204 bytes、SHA-256 `0ECD969435E4B9CC8B8D2937177BB752BE171F7076058B8783E66323C4D3DCC1`）。人工檢視確認「媽祖智慧打卡」、「MAZU SMART CHECK-IN」及左側招牌祥雲，未見「鎮瀾宮」文字；無內容差異，未重複寫入資產。`passport-cover.png` 沒有實際引用，未變更。
 - 稽核：完整資產盤點與待確認項目見 `V1.5.6_BRAND_ASSETS_FINAL_AUDIT.md`。`logo.jpg` 含「大甲媽祖／朝聖集點APP」、`hero-mobile.png` 含「DAJIA MAZU PILGRIMAGE」、`flag.jpg` 可能含宮廟官方識別；均未擅自修改，列為教師確認與權利查核 PENDING。
 - 驗收：靜態品牌／引用／預快取檢查、Chrome 五種寬度、iOS UA 引導、護照手機與桌面等比顯示、離線重載、既有資料保存、35 枚印章 SHA 與第36隔離均須隨本次候選回歸；真實手機、LINE、已安裝 PWA 均維持 NOT RUN。
+
+### V1.5.6 非官方服務聲明最終修改（本機，未發布）
+
+- 授權與基準：以凍結候選 `f32faad8ed32afe1118d835f5f95483249b3d4fa` 為父提交建立後續本機候選；正式站維持 V1.5.5／`mazu-checkin-v37`，未 push、merge 或部署。
+- 候選識別：`1.5.6-brand.6`／`mazu-checkin-v44-brand-disclaimer-local`。僅修改共用頁尾、既有「關於本系統」內容、版本／快取及對應候選測試期望。
+- 五頁共用頁尾：既有唯一 `.foot` 位於所有主面板後、固定底部導覽列前，更新為「媽祖智慧打卡｜學生專題製作，非廟方官方服務」，故宮廟探索、巡禮助手、打卡紀錄、我的印章與安裝說明均共用同一聲明，未新增元件或改首頁主視覺。
+- 關於本系統：既有 `update-manager.js` 會覆寫 `pilgrimage.js` 的 about 內容，故同步更新兩個既有文字來源；實際對話框輸出指定完整文字「《媽祖智慧打卡》是學生專題，參考大甲媽祖遶境行程規劃平日文化巡禮，並非鎮瀾宮或其他宮廟推出的官方服務。」。
+- 旗幟決議：教師確認 `flag.jpg` 為 AI 繪製素材並保留；檔案 blob、替代文字「大甲媽祖旗」、首頁使用位置及 Service Worker 預快取均未改。旗幟 blob 與 `f32faad` 比對相同。
+- 驗收 PASS：Chrome 320／360／375／390／430px 的五頁共用頁尾可見、無水平溢出且未落在底部導覽下；關於本系統對話框含精確指定文字；JS／JSON、離線重載與既有資料保存、35 印章 SHA 及第36隔離回歸均 PASS。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v156-disclaimer-explore.png`、`v156-disclaimer-assistant.png`、`v156-disclaimer-records.png`、`v156-disclaimer-stamps.png`、`v156-disclaimer-guide.png`、`v156-disclaimer-about.png`。
+- NOT RUN／PENDING：真實 iPhone Safari／standalone、Android、LINE 與已安裝 PWA 更新維持 NOT RUN；智慧財產權與商標查核維持 PENDING。
