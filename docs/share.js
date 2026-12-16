@@ -2,9 +2,9 @@
   'use strict';
 
   const SITE_URL = 'https://mazucheckinapp-afk.github.io/mazu-checkin/';
-  const BRAND = '大甲媽祖智慧打卡';
-  const CTA = '立即體驗大甲媽祖智慧打卡，一起探索臺灣的宮廟文化與地方之美。';
-  const TAGS = '#大甲媽祖智慧打卡 #大甲媽祖 #智慧觀光 #數位巡禮 #臺灣文化';
+  const BRAND = '媽祖智慧打卡';
+  const CTA = '立即體驗媽祖智慧打卡，一起探索臺灣的宮廟文化與地方之美。';
+  const TAGS = '#媽祖智慧打卡 #智慧觀光 #數位巡禮 #臺灣文化';
   const QR = [
     '11111110000011000111001111111','10000010101001111000001000001','10111010000100101000001011101','10111010111111100100101011101','10111010010111001011101011101','10000010110010111010001000001','11111110101010101010101111111','00000000011100110000000000000','11111011110111100100110101010','10010100001100001011111110001','11101111101000010100110110000','11011000000010101010001111010','11011111111111100100000101100','00111001110101100111111110001','00001110011001010110011001100','10011000010110000001110000010','01010010011111110111000101100','10110001001100101111111110101','10101111010000111100100110100','10011100001110111010000010010','10100111000011011101111110111','00000000101101001010100011111','11111110110000110101101011100','10000010001000110001100010011','10111010110011100100111110110','10111010110100001111100001101','10111010111011010010111111110','10000010100010111000110111010','11111110111111111101001100100'
   ];
@@ -146,7 +146,7 @@
     const actions = document.createElement('div'); actions.className = 'share-actions';
     const makeButton = (text, action, secondary = false) => { const button = document.createElement('button'); button.type = 'button'; button.textContent = text; button.dataset.shareAction = action; if (secondary) button.className = 'secondary'; return button; };
     actions.append(makeButton('分享巡禮圖卡', 'share'), makeButton('儲存分享圖片', 'save', true), makeButton('複製完整分享文字', 'copy-text', true), makeButton('複製網站連結', 'copy-url', true));
-    const website = document.createElement('a'); website.href = SITE_URL; website.target = '_blank'; website.rel = 'noopener noreferrer'; website.className = 'secondary'; website.textContent = '前往大甲媽祖智慧打卡網站'; actions.append(website);
+    const website = document.createElement('a'); website.href = SITE_URL; website.target = '_blank'; website.rel = 'noopener noreferrer'; website.className = 'secondary'; website.textContent = '前往媽祖智慧打卡網站'; actions.append(website);
     const cancel = makeButton('取消', 'cancel', true); actions.append(cancel);
     status = document.createElement('p'); status.className = 'share-status'; status.setAttribute('role', 'status');
     dialog.append(title, note, preview, options, textPreview, actions, status);
@@ -161,10 +161,10 @@
       }
       if (!shareBlob) await renderCard();
       if (action === 'save') {
-        const link = document.createElement('a'); link.href = URL.createObjectURL(shareBlob); link.download = `大甲媽祖智慧打卡-${state.temple.id}.png`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); status.textContent = '已提出圖片儲存；請依瀏覽器提示完成操作。'; return;
+        const link = document.createElement('a'); link.href = URL.createObjectURL(shareBlob); link.download = `媽祖智慧打卡-${state.temple.id}.png`; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); status.textContent = '已提出圖片儲存；請依瀏覽器提示完成操作。'; return;
       }
       if (action === 'share') {
-        const file = new File([shareBlob], `大甲媽祖智慧打卡-${state.temple.id}.png`, { type: 'image/png' });
+        const file = new File([shareBlob], `媽祖智慧打卡-${state.temple.id}.png`, { type: 'image/png' });
         try {
           if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) await navigator.share({ title: BRAND, text: shareText(), files: [file] });
           else status.textContent = '此裝置未支援圖片系統分享；請儲存圖片並複製文字後手動發布。';

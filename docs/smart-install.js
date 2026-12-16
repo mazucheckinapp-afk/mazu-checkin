@@ -59,7 +59,7 @@
     primary.hidden = true;
     if (kind === 'ios') {
       title.textContent = '加入主畫面，只要三步';
-      body.innerHTML = `<p>Safari 的系統功能需要由您親自完成；本站不會自動安裝。</p><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><span><strong>用 Safari 開啟本站</strong><small>社群 App 內建瀏覽器無法可靠完成安裝。</small></span></div><div class="smart-install-step"><i>2</i><span><strong>點選分享圖示</strong><small>方框向上箭頭；部分版本需先打開頁面選單。</small></span></div><div class="smart-install-step"><i>3</i><span><strong>選擇「加入主畫面」</strong><small>若看見「打開為網頁 App」，請開啟後再按加入。</small></span></div></div><img class="smart-install-visual" src="./images/install-guide-iphone.png" alt="大甲媽祖智慧打卡 iPhone 安裝教學：從 LINE 連結以 Safari 開啟，點分享、加入主畫面，最後按加入。">`;
+      body.innerHTML = `<p>Safari 的系統功能需要由您親自完成；本站不會自動安裝。</p><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><span><strong>用 Safari 開啟本站</strong><small>社群 App 內建瀏覽器無法可靠完成安裝。</small></span></div><div class="smart-install-step"><i>2</i><span><strong>點選分享圖示</strong><small>方框向上箭頭；部分版本需先打開頁面選單。</small></span></div><div class="smart-install-step"><i>3</i><span><strong>選擇「加入主畫面」</strong><small>若看見「打開為網頁 App」，請開啟後再按加入。</small></span></div></div><img class="smart-install-visual" src="./images/install-guide-iphone.png" alt="媽祖智慧打卡 iPhone 安裝教學：從 LINE 連結以 Safari 開啟，點分享、加入主畫面，最後按加入。">`;
     } else if (kind === 'android') {
       title.textContent = 'Android 安裝方式';
       body.innerHTML = `<p>此瀏覽器目前沒有提供系統安裝提示，仍可由選單完成安裝。</p><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><span><strong>使用 Chrome 開啟本站</strong><small>建議避免社群 App 內建瀏覽器。</small></span></div><div class="smart-install-step"><i>2</i><span><strong>打開瀏覽器選單</strong><small>通常是右上角的三點選單。</small></span></div><div class="smart-install-step"><i>3</i><span><strong>選擇「安裝應用程式」或「加入主畫面」</strong><small>名稱會因 Android 與瀏覽器版本而不同。</small></span></div></div>`;
@@ -115,7 +115,7 @@
     const body = $('#smart-install-body');
     const primary = $('#smart-install-primary');
     if (!title || !body || !primary) return;
-    title.textContent = '大甲媽祖智慧打卡';
+    title.textContent = '媽祖智慧打卡';
     body.innerHTML = '<p>安裝到手機主畫面，巡禮時更容易開啟本站。</p><div class="smart-install-perks"><span>免下載商店 App</span><span>保留本機資料</span><span>可隨時使用網頁</span></div>';
     primary.hidden = false;
     primary.textContent = '立即安裝／查看步驟';
@@ -136,7 +136,7 @@
 
   function createUi() {
     document.head.insertAdjacentHTML('beforeend', `<style id="smart-install-style">${styles}</style>`);
-    document.body.insertAdjacentHTML('beforeend', `<dialog class="smart-install-dialog" id="smart-install-dialog" aria-labelledby="smart-install-title"><section class="smart-install-card"><button class="smart-install-close" id="smart-install-close" type="button" aria-label="關閉安裝說明">×</button><h2 id="smart-install-title">大甲媽祖智慧打卡</h2><div id="smart-install-body"><p>安裝到手機主畫面，巡禮時更容易開啟本站。</p></div><div class="smart-install-actions"><button class="smart-install-primary" id="smart-install-primary" type="button">立即安裝／查看步驟</button><button class="smart-install-secondary" id="smart-install-later" type="button">稍後再說</button></div><p class="smart-install-status" id="smart-install-status" role="status" aria-live="polite"></p></section></dialog>`);
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="smart-install-dialog" id="smart-install-dialog" aria-labelledby="smart-install-title"><section class="smart-install-card"><button class="smart-install-close" id="smart-install-close" type="button" aria-label="關閉安裝說明">×</button><h2 id="smart-install-title">媽祖智慧打卡</h2><div id="smart-install-body"><p>安裝到手機主畫面，巡禮時更容易開啟本站。</p></div><div class="smart-install-actions"><button class="smart-install-primary" id="smart-install-primary" type="button">立即安裝／查看步驟</button><button class="smart-install-secondary" id="smart-install-later" type="button">稍後再說</button></div><p class="smart-install-status" id="smart-install-status" role="status" aria-live="polite"></p></section></dialog>`);
     const guideHost = $('#guide .card');
     guideHost?.insertAdjacentHTML('beforeend', `<section class="smart-install-guide" id="smart-install-guide" hidden aria-label="安裝說明"><h3>📱 安裝到手機主畫面</h3><p>Android 可使用 Chrome 的「安裝應用程式」；iPhone／iPad 請以 Safari 的分享選單選擇「加入主畫面」。社群 App 內建瀏覽器請先改用 Safari 或 Chrome。</p><button type="button" id="smart-install-guide-button">查看智慧安裝引導</button></section>`);
     $('#install')?.addEventListener('click', () => { opener = $('#install'); primaryAction(); });

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "大甲媽祖・遶境智慧打卡",
+  "name": "媽祖智慧打卡",
   "short_name": "媽祖打卡",
-  "description": "大甲媽祖宮廟巡禮與打卡紀錄",
+  "description": "媽祖宮廟巡禮與個人打卡紀錄",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

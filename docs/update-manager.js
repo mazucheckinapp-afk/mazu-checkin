@@ -33,7 +33,7 @@
     const version = state.version;
     const versionText = version ? `v${escapeHtml(version.version)}` : '暫時無法取得';
     const dateText = version ? escapeHtml(version.updatedAt) : '—';
-    return `<h3>大甲媽祖智慧打卡</h3><p>本系統以手機 PWA 方式提供宮廟探索、個人巡禮紀錄、拍照打卡與數位印章功能，可從瀏覽器安裝至手機主畫面使用。</p><h3>目前版本</h3><p>V1.3.1 公開體驗版<br>更新日期：${dateText}</p><p>本系統持續開發中，宮廟專屬數位印章將陸續更新。部分宮廟定位資料仍待驗證，實際遶境路線請以主辦單位公告為準。</p><p id="updateStatus" role="status">${escapeHtml(state.status)}</p><button type="button" data-check-update>檢查是否有新版本</button><h3>開發原則</h3><p>保留既有美術、導覽與宮廟站點，採用本機優先的資料保存方式；不需下載 App，也不提供 App Store 或 Google Play 上架版本。</p>`;
+    return `<h3>媽祖智慧打卡</h3><p>本系統以手機 PWA 方式提供宮廟探索、個人巡禮紀錄、拍照打卡與數位巡禮紀念章功能，可從瀏覽器安裝至手機主畫面使用。</p><h3>目前版本</h3><p>V${escapeHtml(state.version.version)}<br>更新日期：${dateText}</p><p>本系統持續開發中，宮廟專屬數位巡禮紀念章將陸續更新。部分宮廟定位資料仍待驗證，實際遶境路線請以主辦單位公告為準。</p><p id="updateStatus" role="status">${escapeHtml(state.status)}</p><button type="button" data-check-update>檢查是否有新版本</button><h3>開發原則</h3><p>保留既有美術、導覽與宮廟站點，採用本機優先的資料保存方式；不需下載 App，也不提供 App Store 或 Google Play 上架版本。</p>`;
   }
 
   function ensureDialog() {

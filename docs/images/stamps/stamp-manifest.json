@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetStatus": "official",
-  "notice": "所有宮廟 ID 已對應正式朱紅色數位印章；placeholder.svg 僅作為載入失敗備援。",
+  "notice": "所有宮廟 ID 已對應朱紅色數位巡禮紀念章；placeholder.svg 僅作為載入失敗備援。",
   "stamps": {
     "temple_01": { "asset": "./images/stamps/temple_01.webp", "status": "official" },
     "temple_02": { "asset": "./images/stamps/temple_02.webp", "status": "official" },
