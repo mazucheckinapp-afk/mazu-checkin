@@ -1,5 +1,5 @@
 {
-  "version": "1.5.6-brand.6",
+  "version": "1.5.6-brand.7",
   "updatedAt": "2026-12-16",
   "changes": [
     "整合 35 枚正式宮廟數位印章，依固定 temple ID 對應。",
@@ -35,7 +35,8 @@
     "V1.5.6 候選：iPhone 安裝教學改用無損 WebP，保留 PNG 設計來源。",
     "V1.5.6 候選：更新數位巡禮護照封面為新版紅金橫幅 WebP。",
     "V1.5.6 候選：整合完整正式網址的 iPhone 安裝教學與品牌圖片最終稽核。",
-    "V1.5.6 候選：五頁共用學生專題非官方服務聲明與關於本系統完整聲明。"
+    "V1.5.6 候選：五頁共用學生專題非官方服務聲明與關於本系統完整聲明。",
+    "V1.5.6 候選：更新網頁分頁名稱、正式 SEO metadata 與 sitemap。"
   ],
-  "cacheVersion": "mazu-checkin-v44-brand-disclaimer-local"
+  "cacheVersion": "mazu-checkin-v45-seo-local"
 }

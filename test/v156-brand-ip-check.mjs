@@ -15,8 +15,8 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.6-brand.6');
-assert.equal(version.cacheVersion, 'mazu-checkin-v44-brand-disclaimer-local');
+assert.equal(version.version, '1.5.6-brand.7');
+assert.equal(version.cacheVersion, 'mazu-checkin-v45-seo-local');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
@@ -30,10 +30,13 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v44-brand-disclaimer-local';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v45-seo-local';/);
 assert.match(sw, /'\.\/images\/stamps\/temple_01\.webp'/);
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const expected of ['媽祖智慧打卡｜MAZU SMART CHECK-IN', 'apple-mobile-web-app-title" content="媽祖打卡"', 'og:title" content="媽祖智慧打卡｜MAZU SMART CHECK-IN"']) assert.ok(index.includes(expected), `Missing ${expected}`);
+for (const expected of ['<html lang="zh-Hant-TW">', '<title>媽祖智慧打卡｜宮廟文化巡禮</title>', 'name="description" content="國立佳冬高農學生專題，探索大甲媽祖遶境沿線及周邊35間宮廟，透過智慧定位、拍照打卡、電子印章與數位巡禮護照，紀錄平日文化巡禮足跡。非廟方官方服務。"', 'rel="canonical" href="https://mazucheckinapp-afk.github.io/mazu-checkin/"', 'og:title" content="媽祖智慧打卡｜宮廟文化巡禮"', 'og:url" content="https://mazucheckinapp-afk.github.io/mazu-checkin/"', 'og:image" content="https://mazucheckinapp-afk.github.io/mazu-checkin/images/passport-cover-mazu-q.webp"', 'apple-mobile-web-app-title" content="媽祖打卡"']) assert.ok(index.includes(expected), `Missing ${expected}`);
+const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>/);
+assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]), ['https://mazucheckinapp-afk.github.io/mazu-checkin/']);
 for (const forbidden of ['大甲媽祖智慧打卡', '大甲媽祖・遶境智慧打卡']) assert.equal(index.includes(forbidden), false, `Legacy product name remains in index: ${forbidden}`);
 const passport = fs.readFileSync(path.join(root, 'passport.js'), 'utf8');
 assert.ok(passport.includes('媽祖智慧打卡巡禮完成紀念證書'));

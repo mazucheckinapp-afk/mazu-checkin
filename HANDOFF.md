@@ -410,3 +410,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 旗幟決議：教師確認 `flag.jpg` 為 AI 繪製素材並保留；檔案 blob、替代文字「大甲媽祖旗」、首頁使用位置及 Service Worker 預快取均未改。旗幟 blob 與 `f32faad` 比對相同。
 - 驗收 PASS：Chrome 320／360／375／390／430px 的五頁共用頁尾可見、無水平溢出且未落在底部導覽下；關於本系統對話框含精確指定文字；JS／JSON、離線重載與既有資料保存、35 印章 SHA 及第36隔離回歸均 PASS。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v156-disclaimer-explore.png`、`v156-disclaimer-assistant.png`、`v156-disclaimer-records.png`、`v156-disclaimer-stamps.png`、`v156-disclaimer-guide.png`、`v156-disclaimer-about.png`。
 - NOT RUN／PENDING：真實 iPhone Safari／standalone、Android、LINE 與已安裝 PWA 更新維持 NOT RUN；智慧財產權與商標查核維持 PENDING。
+
+### V1.5.6 網頁分頁名稱與基礎 SEO（本機，未發布）
+
+- 授權與基準：以 `b918fa6687c7647a8c0124e07861e3c2c110b713` 為父提交建立後續本機候選；正式站維持 V1.5.5／`mazu-checkin-v37`，未 push、merge、部署或提交至 Google。
+- 候選識別：`1.5.6-brand.7`／`mazu-checkin-v45-seo-local`。Manifest `id`、`scope`、`start_url`、名稱「媽祖智慧打卡」、短名稱「媽祖打卡」與已核准 favicon 均未變。
+- HTML head：`lang` 更新為 `zh-Hant-TW`；title、Open Graph title 更新為「媽祖智慧打卡｜宮廟文化巡禮」。description、Open Graph description 均為教師指定文字；canonical 與 `og:url` 均為 `https://mazucheckinapp-afk.github.io/mazu-checkin/`；`og:image` 指向已核准 `passport-cover-mazu-q.webp`。未發現 `document.title` 動態覆寫、重複 title／description／canonical／OG metadata 或既有 Google 驗證碼。
+- 索引：新增 `docs/sitemap.xml`，只含唯一正式首頁 URL；未列第36測試、個人資料、照片、心得、安裝參數或測試網址。沒有既有 robots 設定；本次未建立位於 `/mazu-checkin/` 且無法代表網域根 robots 控制的 `robots.txt`。
+- 驗收 PASS：靜態 metadata／XML、Chrome 分頁 title 與 favicon、五個導覽面板切換後 title、Service Worker 離線 reload、五頁共用聲明／關於本系統、既有資料、35 印章 SHA、第36隔離與已核准圖片 blob 保護。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v156-seo-title-favicon.png`。真實搜尋引擎抓取、iPhone／Android／LINE／已安裝 PWA 維持 NOT RUN；Search Console 驗證與索引提交待正式發布授權。
