@@ -15,8 +15,8 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.6-logo.1');
-assert.equal(version.cacheVersion, 'mazu-checkin-v42-logo-candidate-local');
+assert.equal(version.version, '1.5.6-brand.5');
+assert.equal(version.cacheVersion, 'mazu-checkin-v43-brand-assets-local');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
@@ -30,7 +30,7 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v42-logo-candidate-local';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v43-brand-assets-local';/);
 assert.match(sw, /'\.\/images\/stamps\/temple_01\.webp'/);
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const expected of ['媽祖智慧打卡｜MAZU SMART CHECK-IN', 'apple-mobile-web-app-title" content="媽祖打卡"', 'og:title" content="媽祖智慧打卡｜MAZU SMART CHECK-IN"']) assert.ok(index.includes(expected), `Missing ${expected}`);

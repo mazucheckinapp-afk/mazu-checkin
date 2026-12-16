@@ -392,3 +392,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 資產：使用 `D:\下載\媽祖智慧打卡巡禮護照.png`（1920×819、2,672,577 bytes、SHA-256 `08ABCE40C5958147CB9A148783B7A75CE877A2CB8081090E2E907C6CB6882062`）轉為無損 WebP，替換 `docs/images/passport-cover-mazu-q.webp`（1920×819、2,135,204 bytes、SHA-256 `0ECD969435E4B9CC8B8D2937177BB752BE171F7076058B8783E66323C4D3DCC1`）。人工檢視確認畫面包含「媽祖智慧打卡」、「MAZU SMART CHECK-IN」及宮廟招牌插畫；未改圖片內容。
 - 驗收 PASS：Chromium 390px 手機寬為 354×151、1280px 桌面寬為 1014×433，皆維持橫幅比例且無水平溢出；Service Worker 離線重載後仍可載入 1920×819 封面。既有 35 枚印章／照片／心得／護照資料結構未改，既有 V1.5.6 印章保護回歸維持 PASS。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v156-passport-cover-mobile.png`、`v156-passport-cover-desktop.png`。
 - NOT RUN／PENDING：真實 iPhone Safari／standalone、Android 與已安裝 PWA 的封面快取更新未測；智慧財產權與商標查核維持 PENDING。
+
+### V1.5.6 品牌圖片最終整合（本機，未發布）
+
+- 基準與識別：原指定 `bd63270d103c50f0047a52d0a318f775fd21361c` 已保留；因 `4df17a3` 是其護照封面後續提交，本次在 `4df17a3` 上建立新候選，未改寫歷史。候選更新為 `1.5.6-brand.5`／`mazu-checkin-v43-brand-assets-local`；正式站維持 V1.5.5／v37，未 push、merge 或部署。
+- iPhone 教學：`D:\下載\媽祖打卡安裝指南.png`（1024×1536、1,915,893 bytes、SHA-256 `843DC2D872C019D07EF2894BFD80EE2B7B635408DE5C12A1579D0889C8D904C5`）取代設計來源 `install-guide-iphone-source.png`，並轉無損 `install-guide-iphone.webp`（1024×1536、1,360,552 bytes、SHA-256 `9B5C8620D397F5372F94522F4D044E0B02C61D3A6A456577CA2DC52951F601DC`）。人工檢視步驟 1 與 6 均顯示完整網址 `https://mazucheckinapp-afk.github.io/mazu-checkin/`；既有 iOS Smart Install 引導與 Service Worker WebP 預快取不變。
+- 護照：使用者提供的 `媽祖智慧打卡巡禮護照.png` SHA 與前一候選來源相同，現有 `passport-cover-mazu-q.webp` 已是對應 1920×819 無損結果（2,135,204 bytes、SHA-256 `0ECD969435E4B9CC8B8D2937177BB752BE171F7076058B8783E66323C4D3DCC1`）。人工檢視確認「媽祖智慧打卡」、「MAZU SMART CHECK-IN」及左側招牌祥雲，未見「鎮瀾宮」文字；無內容差異，未重複寫入資產。`passport-cover.png` 沒有實際引用，未變更。
+- 稽核：完整資產盤點與待確認項目見 `V1.5.6_BRAND_ASSETS_FINAL_AUDIT.md`。`logo.jpg` 含「大甲媽祖／朝聖集點APP」、`hero-mobile.png` 含「DAJIA MAZU PILGRIMAGE」、`flag.jpg` 可能含宮廟官方識別；均未擅自修改，列為教師確認與權利查核 PENDING。
+- 驗收：靜態品牌／引用／預快取檢查、Chrome 五種寬度、iOS UA 引導、護照手機與桌面等比顯示、離線重載、既有資料保存、35 枚印章 SHA 與第36隔離均須隨本次候選回歸；真實手機、LINE、已安裝 PWA 均維持 NOT RUN。
