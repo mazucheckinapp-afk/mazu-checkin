@@ -2,10 +2,14 @@ const $ = id => document.getElementById(id);
 // Preserve diagnostic routines for isolated development testing, but keep the public PWA interface free of diagnostic controls.
 document.getElementById('debugToggle')?.remove();
 document.getElementById('debugPanel')?.remove();
+const researchSurvey = window.mazuResearchSurvey;
 const surveyButton = document.querySelector('[data-info="feedback"]');
-if (surveyButton) {
+if (surveyButton && researchSurvey?.enabled) {
   surveyButton.dataset.info = 'survey';
   surveyButton.querySelector('span:last-child').textContent = '問卷調查';
+} else if (surveyButton) {
+  surveyButton.hidden = true;
+  surveyButton.disabled = true;
 }
 const usageNotice = document.querySelector('.notice');
 if (usageNotice) usageNotice.textContent = '開啟「開始巡禮」並保留此頁在前景，即可收到已開放站點的 300 公尺接近提醒；進入 50 公尺內才可拍照打卡。鎖屏或切換到其他 App 時，定位提醒會暫停。';
@@ -275,7 +279,7 @@ const informationEntries = {
   },
   survey: {
     title: '使用者滿意度與使用體驗問卷',
-    body: `<p>感謝您使用媽祖智慧打卡。本問卷旨在了解使用者的操作體驗、功能需求及改善建議，作為學生專題研究分析與系統持續優化之參考。</p><p>誠摯邀請您填寫問卷，提供寶貴的意見。</p><h3>外部表單提醒</h3><p>按下「前往填寫問卷」後，將開啟 Google 外部表單；問卷資料將依該表單的設定進行處理。</p><p>本系統不會自動傳送您的 GPS 座標、照片、打卡紀錄或其他本機資料至問卷。</p><button type="button" data-external-url="https://forms.gle/U2iLqfakTnW4B3Pb6">前往填寫問卷</button>`
+    body: `<p>感謝您使用媽祖智慧打卡。本問卷旨在了解使用者的操作體驗、功能需求及改善建議，作為學生專題研究分析與系統持續優化之參考。</p><p>誠摯邀請您填寫問卷，提供寶貴的意見。</p><h3>外部表單提醒</h3><p>按下「前往填寫問卷」後，將開啟 Google 外部表單；問卷資料將依該表單的設定進行處理。</p><p>本系統不會自動傳送您的 GPS 座標、照片、打卡紀錄或其他本機資料至問卷。</p><button type="button" data-external-url="${researchSurvey?.formUrl || ''}">前往填寫問卷</button>`
   },
   about: {
     title: '關於本系統',
@@ -284,6 +288,7 @@ const informationEntries = {
 };
 
 function openInformation(key) {
+  if (key === 'survey' && !researchSurvey?.enabled) return;
   const entry = informationEntries[key];
   if (!entry) return;
   $('infoTitle').textContent = entry.title;
@@ -656,7 +661,7 @@ $('checkinForm').onsubmit = async event => {
       await verifyArrival(selected);
     }
     const visit = { id: selected.id, photos, reflection, time: new Date().toISOString(), verified };
-    const isNewStamp = verified && !existing?.verified;
+    const isNewFormalCheckin = verified && !existing;
     try {
       await window.mazuJourneys.saveVisit(currentJourney, visit);
     } catch {
@@ -669,7 +674,10 @@ $('checkinForm').onsubmit = async event => {
     $('appStatus').textContent = verified ? '打卡完成，已收集這一站的印章。' : '已儲存這一站的參拜紀錄。';
     render();
     selectPanel(touring ? 'assistant' : (verified ? 'stamps' : 'records'));
-    if (isNewStamp) window.mazuPassport?.showCeremony(selected);
+    if (isNewFormalCheckin) {
+      window.mazuPassport?.showCeremony(selected);
+      researchSurvey?.offerAfterSuccessfulFormalCheckin(document.getElementById('stampCeremonyModal'));
+    }
   } catch (error) {
     $('checkinStatus').textContent = positionError(error);
   } finally {

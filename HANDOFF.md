@@ -463,3 +463,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 本機 PASS：JavaScript 語法、圖示尺寸／格式、非白色四角、Manifest identity、35 枚紀念章雜湊、320～430px 正式／第36拍照打卡畫面、隔離 Chromium 離線重載與資料隔離回歸均通過。
 - 未驗證狀態：真實 iPhone 新安裝／既有已安裝 PWA 的圖示快取、Android／Windows 已安裝 PWA、LINE 內建瀏覽器仍為 **NOT RUN**；智慧財產權及商標逐案查核維持 **PENDING**。
 - 回滾：如需回復，建立一般新 commit 將 `docs/` 回復至 V1.5.7 產品 `226ac3fa75f9fb9d2ee43cebc296e6b79b35c223` 並使用新的 Service Worker cache 名稱發布；不得 force push 或清除 IndexedDB／使用者紀錄。
+
+### V1.5.9 智慧問卷邀請機制（本機候選，未發布）
+
+- 授權範圍：教師於 2026-12-18 授權研究期間的一次性智慧問卷邀請、集中模式開關、候選提交、測試與交接；尚未授權 push、merge 或 GitHub Pages 部署。
+- 正式基準／直接回滾：V1.5.8／`mazu-checkin-v48`／產品 `fd81bf67067a76849772539cab7678a788d1b388`、發布紀錄 `9fbb62223aafb9b89cf7c4fbbdd50965e3f99742`。候選 branch／worktree：`codex/v1-5-9-research-survey`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v159-research-survey\mazu-checkin`。
+- 候選版號／快取：`1.5.9`／`mazu-checkin-v49`（現有快取識別無衝突）。`research-survey.js` 使用現有 Google 表單 `https://forms.gle/U2iLqfakTnW4B3Pb6`，供自動邀請與安裝說明手動入口共同讀取。
+- 觸發：僅在正式、全新、GPS 驗證打卡的照片與紀念章成功儲存後，紀念章儀式關閉時顯示一次；取消、失敗、修改既有打卡、第36測試點、重複點擊與非同步 callback 都不會觸發。
+- 一次性／隱私：本機 `localStorage` 鍵不綁版本、不含個資且失敗時不顯示。清除網站資料、換裝置或不同瀏覽器可能重新建立一次狀態。僅使用者主動點選才開啟外部表單，不自動傳送任何本機資料。
+- 模式開關：`RESEARCH_SURVEY_ENABLED = true`。未來教師確認研究結束時設為 false，即同時停用自動與手動入口，不影響資料或其他功能。
+- 詳細設計、測試、未執行項目與回滾方案：`V1.5.9_RESEARCH_SURVEY_AUDIT.md`。真實手機／LINE／已安裝 PWA 為 **NOT RUN**；Google 表單接收端與智慧財產權／商標查核為 **PENDING**。

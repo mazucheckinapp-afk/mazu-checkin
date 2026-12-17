@@ -65,3 +65,7 @@ V1.5.6 的品牌、資產與智慧財產權稽核文件均屬其完成當時的�
 - V1.5.8 僅更新外部安裝、桌面與分頁圖示。教師藍天白雲原圖保存在 `docs/icons/mazu-external-brand-source.jpg`，App 內頁首 Logo、名稱、護照、紀念章、分享、GPS、打卡與資料結構均未更動。
 - 公開 Manifest／圖示／Service Worker 已驗證；iPhone、Android、Windows 已安裝 PWA 圖示升級與 LINE 為 **NOT RUN**，智慧財產權與商標查核為 **PENDING**。
 - 直接回滾基準為 V1.5.7／`mazu-checkin-v47`／`226ac3fa75f9fb9d2ee43cebc296e6b79b35c223`；必須以一般新 commit 與新 cache key 回復，不得 force push 或清除使用者資料。
+
+## V1.5.9 智慧問卷邀請候選（未發布）
+
+研究期間候選以 V1.5.8／`fd81bf67067a76849772539cab7678a788d1b388` 為直接基準，候選識別為 `1.5.9`／`mazu-checkin-v49`。正式新打卡的資料與紀念章成功儲存後，會在紀念章儀式關閉時一次性邀請使用者自願填寫既有 Google 表單；第36測試點、修改既有資料與失敗路徑均不會觸發。集中開關位於 `docs/research-survey.js`，研究結束時將 `RESEARCH_SURVEY_ENABLED` 設為 false 即可同時停用自動與手動入口。完整稽核：`V1.5.9_RESEARCH_SURVEY_AUDIT.md`。本候選尚未發布；真實手機／LINE 為 **NOT RUN**，外部表單接收端與智慧財產權查核為 **PENDING**。

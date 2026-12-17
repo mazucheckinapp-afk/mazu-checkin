@@ -15,8 +15,8 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.8');
-assert.equal(version.cacheVersion, 'mazu-checkin-v48');
+assert.equal(version.version, '1.5.9');
+assert.equal(version.cacheVersion, 'mazu-checkin-v49');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
@@ -32,7 +32,8 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v48';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v49';/);
+assert.match(sw, /'\.\/research-survey\.js'/);
 for (const icon of ['mazu-external-192.png', 'mazu-external-512.png', 'mazu-maskable-192.png', 'mazu-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png']) assert.ok(sw.includes(`'./icons/${icon}'`), `Missing icon in pre-cache: ${icon}`);
 assert.match(sw, /'\.\/images\/stamps\/temple_01\.webp'/);
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -44,6 +45,10 @@ for (const forbidden of ['大甲媽祖智慧打卡', '大甲媽祖・遶境智�
 const passport = fs.readFileSync(path.join(root, 'passport.js'), 'utf8');
 assert.ok(passport.includes('媽祖智慧打卡巡禮完成紀念證書'));
 assert.equal(passport.includes('大甲媽祖遶境 GPS 智慧打卡'), false, 'Legacy product name remains in certificate output');
+const survey = fs.readFileSync(path.join(root, 'research-survey.js'), 'utf8');
+assert.match(survey, /const RESEARCH_SURVEY_ENABLED = true;/);
+assert.match(survey, /https:\/\/forms\.gle\/U2iLqfakTnW4B3Pb6/);
+assert.match(survey, /mazu_research_survey_invitation_shown_v1/);
 const mime = { '.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json' };
 const server = http.createServer((req,res) => { const pathname=decodeURIComponent(req.url.split('?')[0]); const file=pathname==='/'?path.join(root,'index.html'):path.resolve(root,`.${pathname}`); if(!file.startsWith(`${root}${path.sep}`)||!fs.existsSync(file)) return res.writeHead(404).end(); res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'}); fs.createReadStream(file).pipe(res); });
 await new Promise(resolve => server.listen(0, 'localhost', resolve));
@@ -66,6 +71,10 @@ try {
     await page.screenshot({ path:`C:/Users/MiracleMind_Admin/.codex/test36-runner/v157-guide-${width}px.png`, fullPage:true });
   }
   await page.locator('#infoClose').click();
+  await page.locator('[data-info="survey"]').click();
+  assert.equal(await page.locator('#infoTitle').textContent(), '使用者滿意度與使用體驗問卷');
+  assert.equal(await page.locator('#infoBody').textContent().then(value => value.includes('本系統不會自動傳送您的 GPS 座標、照片、打卡紀錄或其他本機資料至問卷。')), true, 'Survey privacy reminder missing');
+  await page.locator('#infoClose').click();
   await page.locator('[data-panel="stamps"]').click();
   const image = page.locator('img[src="./images/stamps/temple_01.webp"]').first();
   await image.waitFor();
@@ -73,5 +82,5 @@ try {
   await image.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v156-brand-stamp-final.png' });
   assert.deepEqual(errors, []);
   await context.close();
-  console.log('PASS V1.5.8: guide copy, external icons, manifest, 34 protected hashes, cache and temple_01 render');
+  console.log('PASS V1.5.9: guide copy, survey configuration, external icons, manifest, 34 protected hashes, cache and temple_01 render');
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }
