@@ -446,3 +446,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 本機 PASS：全 JavaScript 語法檢查、V1.5.7 文案／Manifest／快取／35 枚紀念章雜湊檢查、320／360／375／390／430px 使用說明無水平溢出、正式與第36測試點照片／心得與資料隔離、隔離 Chromium Service Worker 離線重載與既有打卡資料保存。
 - 未變更：GPS 定位／距離規則、拍照及相簿流程、IndexedDB 結構、品牌與圖片資產、35 枚紀念章、分享與 SEO、Flutter 與第36測試隔離。真實手機／LINE、已安裝 PWA 升級、實體相機、現地 GPS、背景／鎖屏行為為 **NOT RUN**；Google Search Console、商標／智慧財產權查核為 **PENDING**。
 - 回滾：直接回到 V1.5.6 時，建立一般新 commit 將 `docs/` 還原為 `c1459e95735b93d1bd12e77a8d746ce0e03f434a` 並使用全新的 Service Worker cache 名稱發布；歷史回滾基準維持 V1.5.5／v37／`5a286118d1eb3ba61a10359c0055a2a73da95b1a`。不得 force push 或清除使用者資料。
+
+### V1.5.8 外部品牌圖示優化（本機候選，未發布）
+
+- 教師與學生共同提出桌面圖示白色留白的視覺改善，授權僅限外部安裝、桌面與分頁圖示；App 內頁首圓形 Logo、正式名稱、護照封面、紀念章、分享預覽、GPS、打卡與既有資料均不得修改。
+- 基準／回滾：V1.5.7／`mazu-checkin-v47`／產品 `226ac3fa75f9fb9d2ee43cebc296e6b79b35c223`。候選 branch／worktree：`codex/v1-5-8-external-icon`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v158-external-icon\mazu-checkin`。
+- 教師來源 `D:\文件\S__57892869.jpg` 已原樣保存在 `docs/icons/mazu-external-brand-source.jpg`；SHA-256 `4E006C7A8A4FFCAB60118C9ECFDFC6BB7529AD86F596ED1D571518AA6528C5A8`。僅等比例縮放，人物、色彩與背景不重繪、不裁切、不加白框。
+- 候選版本／快取：`1.5.8`／`mazu-checkin-v48`。Manifest 一般圖示改為獨立 `mazu-external-*`，使 `mazu-q-192.png` 頁首 Logo 維持不變；maskable、Apple Touch、favicon 與相容 `icon-*` 同步更新，並列入 Service Worker 預快取。
+- 完整引用／尺寸／平台與未實測項目見 `V1.5.8_EXTERNAL_ICON_AUDIT.md`。真實 iPhone（新安裝／既有安裝）、Android／Windows PWA 與 LINE 為 **NOT RUN**；教師視覺確認與正式發布授權為 **PENDING**。

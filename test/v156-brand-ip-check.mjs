@@ -15,11 +15,13 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.7');
-assert.equal(version.cacheVersion, 'mazu-checkin-v47');
+assert.equal(version.version, '1.5.8');
+assert.equal(version.cacheVersion, 'mazu-checkin-v48');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
+assert.equal(manifest.icons[0].src, './icons/mazu-external-192.png');
+assert.equal(manifest.icons[1].src, './icons/mazu-external-512.png');
 assert.equal(Object.keys(stamps.stamps).length, 35);
 assert.equal(stamps.stamps.temple_01.asset, './images/stamps/temple_01.webp');
 assert.equal(hash(path.join(root, 'images/stamps/temple_01.webp')), '36A1F12F696C927B46B5404CE772B902C4AECA1DC74C9AB5B5DEEEA58BA2A0F0');
@@ -30,7 +32,8 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v47';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v48';/);
+for (const icon of ['mazu-external-192.png', 'mazu-external-512.png', 'mazu-maskable-192.png', 'mazu-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png']) assert.ok(sw.includes(`'./icons/${icon}'`), `Missing icon in pre-cache: ${icon}`);
 assert.match(sw, /'\.\/images\/stamps\/temple_01\.webp'/);
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 for (const expected of ['<html lang="zh-Hant-TW">', '<title>媽祖智慧打卡｜宮廟文化巡禮</title>', 'name="description" content="國立佳冬高農學生專題，探索大甲媽祖遶境沿線及周邊35間宮廟，透過智慧定位、拍照打卡、電子印章與數位巡禮護照，紀錄平日文化巡禮足跡。非廟方官方服務。"', 'rel="canonical" href="https://mazucheckinapp-afk.github.io/mazu-checkin/"', 'og:title" content="媽祖智慧打卡｜宮廟文化巡禮"', 'og:url" content="https://mazucheckinapp-afk.github.io/mazu-checkin/"', 'og:image" content="https://mazucheckinapp-afk.github.io/mazu-checkin/images/passport-cover-mazu-q.webp"', 'apple-mobile-web-app-title" content="媽祖打卡"']) assert.ok(index.includes(expected), `Missing ${expected}`);
@@ -70,5 +73,5 @@ try {
   await image.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v156-brand-stamp-final.png' });
   assert.deepEqual(errors, []);
   await context.close();
-  console.log('PASS V1.5.7: guide copy, manifest, 34 protected hashes, cache and temple_01 render');
+  console.log('PASS V1.5.8: guide copy, external icons, manifest, 34 protected hashes, cache and temple_01 render');
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

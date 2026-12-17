@@ -54,3 +54,7 @@ V1.5.6 的品牌、資產與智慧財產權稽核文件均屬其完成當時的�
 - 變更限於「使用說明」的拍照打卡定位、照片與心得說明，以及必要版本／快取識別；GPS 演算法、資料結構、品牌圖像、35 枚紀念章與第36測試資料隔離均未變更。
 - 正式站已讀回 V1.5.7／v47、教師指定兩段文案、頁面標題與既有核准資產。桌面 Chromium 的離線重載與正式／第36測試資料隔離為 PASS；已安裝 PWA 升級、真實手機／LINE、實體相機與現地 GPS 仍為 **NOT RUN**，Google Search Console 與智慧財產權查核仍為 **PENDING**。
 - 回滾：以一般新 commit 將 `docs/` 回復至 `c1459e95735b93d1bd12e77a8d746ce0e03f434a`（V1.5.6／v46）並使用新的 cache key 發布；V1.5.5／v37／`5a286118d1eb3ba61a10359c0055a2a73da95b1a` 保留為歷史回滾基準。不得 force push 或清除 IndexedDB。
+
+## V1.5.8 外部品牌圖示候選（未發布）
+
+教師與學生共同提出外部桌面圖示去除白色留白的視覺改善。候選以 V1.5.7／`226ac3fa75f9fb9d2ee43cebc296e6b79b35c223` 為基準，候選識別為 `1.5.8`／`mazu-checkin-v48`，詳情見 `V1.5.8_EXTERNAL_ICON_AUDIT.md`。此候選只更換外部安裝、桌面與分頁圖示；App 內左上角圓形 Logo 維持既有 `mazu-q-192.png`。尚未取得正式發布授權，真實 iPhone／Android／Windows PWA 圖示驗收維持 **NOT RUN**。
