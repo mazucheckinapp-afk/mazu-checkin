@@ -9,6 +9,7 @@ const root = path.resolve(process.argv[2] || 'docs');
 const temples = JSON.parse(fs.readFileSync(path.join(root, 'temple_data.json'), 'utf8'));
 const formal = temples.find(item => item.id === 'temple_01');
 const secondFormal = temples.find(item => item.id === 'temple_02');
+const thirdFormal = temples.find(item => item.id === 'temple_03');
 const testPoint = JSON.parse(fs.readFileSync(path.join(root, 'test_points.json'), 'utf8')).points[0];
 const mime = { '.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json' };
 const image = { name:'checkin.png', mimeType:'image/png', buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLefAAAAABJRU5ErkJggg==', 'base64') };
@@ -102,6 +103,12 @@ try {
   await page.waitForTimeout(2300);
   assert.equal(await page.locator('#researchSurveyDialog[open]').count(), 0, 'Editing an existing check-in must not invite');
 
+  await page.evaluate(point => window.__surveyTest.setTarget(point), thirdFormal);
+  await saveFormal(page, 'temple_03');
+  await page.waitForSelector('#researchSurveyDialog[open]', {timeout:5000});
+  assert.equal(await page.locator('#researchSurveyDialog[open]').count(), 1, 'Existing-user data plus a new formal check-in must invite once');
+  await page.locator('#researchSurveyLater').click();
+
   await page.evaluate(point => window.__surveyTest.setTarget(point), testPoint);
   await page.locator('[data-panel="explore"]').click();
   await page.locator('#testModeToggle').click();
@@ -132,7 +139,7 @@ try {
   assert.equal(await disabledPage.evaluate(() => window.mazuResearchSurvey.offerAfterSuccessfulFormalCheckin()), false, 'Disabled survey mode must not claim automatic invite');
   await disabled.close();
 
-  console.log(JSON.stringify({status:'PASS', firstFormalInvite:true, laterAndPrimaryPersistent:true, repeatedAndEditSuppressed:true, testPointSuppressed:true, disabledMode:true}, null, 2));
+  console.log(JSON.stringify({status:'PASS', firstFormalInvite:true, existingUserNextNewFormalInvite:true, laterAndPrimaryPersistent:true, repeatedAndEditSuppressed:true, testPointSuppressed:true, disabledMode:true}, null, 2));
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
