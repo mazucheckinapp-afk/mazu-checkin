@@ -69,3 +69,9 @@ V1.5.6 的品牌、資產與智慧財產權稽核文件均屬其完成當時的�
 ## V1.5.9 智慧問卷邀請候選（未發布）
 
 研究期間候選以 V1.5.8／`fd81bf67067a76849772539cab7678a788d1b388` 為直接基準，候選識別為 `1.5.9`／`mazu-checkin-v49`。正式新打卡的資料與紀念章成功儲存後，會在紀念章儀式關閉時一次性邀請使用者自願填寫既有 Google 表單；第36測試點、修改既有資料與失敗路徑均不會觸發。集中開關位於 `docs/research-survey.js`，研究結束時將 `RESEARCH_SURVEY_ENABLED` 設為 false 即可同時停用自動與手動入口。完整稽核：`V1.5.9_RESEARCH_SURVEY_AUDIT.md`。本候選尚未發布；真實手機／LINE 為 **NOT RUN**，外部表單接收端與智慧財產權查核為 **PENDING**。
+
+## 現行正式交接狀態｜V1.5.9（2026-12-18）
+
+- 正式產品 commit：`51546afc4461f494938d3ca946e9a1f2f4820468`；候選功能 commit：`5715687b8fd92163e05684cf5b47b7d5f0eee46a`；正式識別：`V1.5.9`／`mazu-checkin-v49`。
+- 一次性問卷只在正式新站點成功保存、紀念章儀式後顯示；狀態不綁版本。教師研究結束後可將 `docs/research-survey.js` 的 `RESEARCH_SURVEY_ENABLED` 設為 `false`，使用新 cache key 發布，無須也不得清除使用者資料。
+- 公開資產與本機回歸已驗證；真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**。Google Forms 實際提交接收端、智慧財產權與商標查核為 **PENDING**。直接回滾：V1.5.8／v48／`fd81bf67067a76849772539cab7678a788d1b388`，以一般新 commit 回復。

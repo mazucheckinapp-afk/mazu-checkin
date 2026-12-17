@@ -474,3 +474,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 模式開關：`RESEARCH_SURVEY_ENABLED = true`。未來教師確認研究結束時設為 false，即同時停用自動與手動入口，不影響資料或其他功能。
 - 詳細設計、測試、未執行項目與回滾方案：`V1.5.9_RESEARCH_SURVEY_AUDIT.md`。真實手機／LINE／已安裝 PWA 為 **NOT RUN**；Google 表單接收端與智慧財產權／商標查核為 **PENDING**。
 - 發布前補驗收：V1.5.8 既有資料環境的下一筆正式新打卡可取得一次邀請；問卷鍵不綁版本且重載後保留。既有 Google 表單公開入口 HTTP 200／Google Forms 頁面識別為 **PASS**，但實際接收端未提交驗證，維持 **PENDING**。
+
+### V1.5.9 正式發布與線上驗證
+
+- 發布時間：`2026-12-18 06:13:28 +08:00`。候選功能 commit：`5715687b8fd92163e05684cf5b47b7d5f0eee46a`；正式產品 commit：`51546afc4461f494938d3ca946e9a1f2f4820468`（補充既有資料與公開表單驗收）。以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 維持 `main:/docs`。
+- 正式識別：`V1.5.9`／`mazu-checkin-v49`。線上 PASS：公開 `version.json`、`sw.js`、`research-survey.js`、`pilgrimage.js` 與 `index.html` 均為預期版本、快取、研究開關、既有 Google Forms URL、成功後排程與載入順序。
+- 功能 PASS：正式新打卡成功保存後的單次邀請、V1.5.8 既有資料下一筆新正式打卡、取消／失敗／修改舊資料／第36測試點抑制、稍後／前往／重載不重複、模式關閉、320～430px 問卷彈窗、既有離線重載與資料隔離回歸。App 不會自動送出 GPS、照片、心得或打卡資料。
+- NOT RUN：真實 iPhone、Android、LINE、已安裝 PWA 的升級與圖示／彈窗行為。PENDING：Google Forms 實際提交接收端、智慧財產權與商標逐案查核。
+- 回滾：如需回復，建立一般新 commit 將 `docs/` 回復至 V1.5.8 產品 `fd81bf67067a76849772539cab7678a788d1b388`，並以新的 Service Worker cache 名稱發布；不得 force push、清除 IndexedDB 或使用者資料。
