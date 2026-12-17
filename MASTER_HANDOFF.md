@@ -85,3 +85,7 @@ V1.5.10 僅以教師提供的 `docs/assets/nav-memorial-stamp.svg` 取代底部�
 - 正式產品 commit：`f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`；正式識別：`V1.5.10`／`mazu-checkin-v50`。
 - 底部「我的紀念章」已使用教師原始 SVG；公開雜湊已與來源一致比對。其他四個導覽圖示、功能、資料與保護資產未變。
 - 真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**；Google Forms 接收端、智慧財產權與商標為 **PENDING**。直接回滾為 V1.5.9／v49／`51546afc4461f494938d3ca946e9a1f2f4820468`，以一般新 commit 與新 cache key 回復。
+
+## V1.5.11 導覽對齊（發布前）
+
+V1.5.11 將五個底部導覽按鈕統一為 24px 圖示容器、16px 文字列及 3px 間距，紀念章 SVG 顯示由 32px 調整為 24px，沒有單獨位移補丁。390px Chromium 五項圖示／文字列量測差異為 0px，詳細證據在 `V1.5.11_NAV_ALIGNMENT_AUDIT.md`。候選識別 `1.5.11`／`mazu-checkin-v51`；直接回滾 V1.5.10／`f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`。

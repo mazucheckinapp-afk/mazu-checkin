@@ -15,8 +15,8 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.10');
-assert.equal(version.cacheVersion, 'mazu-checkin-v50');
+assert.equal(version.version, '1.5.11');
+assert.equal(version.cacheVersion, 'mazu-checkin-v51');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
@@ -32,7 +32,7 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v50';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v51';/);
 assert.match(sw, /'\.\/research-survey\.js'/);
 assert.match(sw, /'\.\/assets\/nav-memorial-stamp\.svg'/);
 for (const icon of ['mazu-external-192.png', 'mazu-external-512.png', 'mazu-maskable-192.png', 'mazu-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png']) assert.ok(sw.includes(`'./icons/${icon}'`), `Missing icon in pre-cache: ${icon}`);
@@ -65,13 +65,32 @@ try {
   assert.equal(await navStamp.getAttribute('src'), './assets/nav-memorial-stamp.svg');
   assert.equal(await navStamp.getAttribute('alt'), '');
   const navStampMetrics = await navStamp.evaluate(image => ({ complete:image.complete, naturalWidth:image.naturalWidth, naturalHeight:image.naturalHeight, clientWidth:image.clientWidth, clientHeight:image.clientHeight }));
-  assert.equal(navStampMetrics.complete && navStampMetrics.naturalWidth > 0 && navStampMetrics.naturalHeight > 0 && navStampMetrics.clientWidth === 32 && navStampMetrics.clientHeight === 32, true, 'Memorial navigation SVG does not render at 32px');
-  for (const width of [320, 360, 375, 390, 430]) {
+  assert.equal(navStampMetrics.complete && navStampMetrics.naturalWidth > 0 && navStampMetrics.naturalHeight > 0 && navStampMetrics.clientWidth === 24 && navStampMetrics.clientHeight === 24, true, 'Memorial navigation SVG does not render at 24px');
+  await page.waitForSelector('[data-panel="assistant"]');
+  const navLayout = await page.evaluate(() => [...document.querySelectorAll('.bottom button')].map(button => {
+    const text = [...button.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    const range = document.createRange(); range.selectNodeContents(text);
+    const icon = button.querySelector('span,img');
+    const buttonRect = button.getBoundingClientRect(), iconRect = icon.getBoundingClientRect(), textRect = range.getBoundingClientRect();
+    return { panel:button.dataset.panel, buttonTop:buttonRect.top, buttonHeight:buttonRect.height, iconTop:iconRect.top, iconHeight:iconRect.height, textTop:textRect.top, textHeight:textRect.height };
+  }));
+  assert.equal(navLayout.length, 5, 'Expected five navigation items');
+  const tolerance = values => Math.max(...values) - Math.min(...values) <= 1;
+  assert.equal(tolerance(navLayout.map(item => item.iconTop)), true, 'Navigation icon vertical centers are misaligned');
+  assert.equal(tolerance(navLayout.map(item => item.textTop)), true, 'Navigation text baselines are misaligned');
+  assert.equal(tolerance(navLayout.map(item => item.textHeight)), true, 'Navigation text line heights are inconsistent');
+  assert.ok(navLayout.every(item => item.iconHeight === 24), 'Navigation icon containers must be 24px high');
+  for (const width of [320, 375, 390, 414, 430]) {
     await page.setViewportSize({width, height:844});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `Navigation overflows at ${width}px`);
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('.bottom button')].every(button => button.scrollWidth <= button.clientWidth)), true, `Navigation text overflows at ${width}px`);
   }
   await page.setViewportSize({width:390, height:844});
-  await page.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v1510-nav-after.png', fullPage:false });
+  for (const panel of ['explore', 'assistant', 'records', 'stamps', 'guide']) await page.locator(`[data-panel="${panel}"]`).click();
+  await page.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v1511-nav-after.png', fullPage:false });
+  await page.setViewportSize({width:1280, height:900});
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'Desktop navigation overflows');
+  await page.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v1511-nav-desktop.png', fullPage:false });
   await page.locator('[data-panel="guide"]').click();
   await page.locator('[data-info="guide"]').click();
   const guide = page.locator('#infoBody');
@@ -95,5 +114,5 @@ try {
   await image.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v156-brand-stamp-final.png' });
   assert.deepEqual(errors, []);
   await context.close();
-  console.log('PASS V1.5.10: memorial navigation SVG, survey configuration, external icons, manifest, 34 protected hashes, cache and temple_01 render');
+  console.log(`PASS V1.5.11: aligned 24px navigation containers ${JSON.stringify(navLayout)}, survey configuration, external icons, manifest, 34 protected hashes, cache and temple_01 render`);
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

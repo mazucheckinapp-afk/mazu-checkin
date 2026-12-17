@@ -8,11 +8,10 @@ if (memorialNavButton) {
   const icon = document.createElement('img');
   icon.className = 'nav-memorial-icon';
   icon.src = './assets/nav-memorial-stamp.svg';
-  icon.width = 32;
-  icon.height = 32;
+  icon.width = 24;
+  icon.height = 24;
   icon.alt = '';
   icon.setAttribute('aria-hidden', 'true');
-  icon.style.cssText = 'display:block;width:32px;height:32px;flex:0 0 32px;object-fit:contain';
   memorialNavButton.replaceChildren(icon, document.createTextNode('我的紀念章'));
 }
 const surveyButton = document.querySelector('[data-info="feedback"]');

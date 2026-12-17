@@ -497,3 +497,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - PASS：SVG XML、320～430px、桌面、選取／未選取、五個導覽頁面、無水平溢出、離線重載、35 枚紀念章完整性、V1.5.9 問卷、既有資料保存與正式／第36隔離。其他四個導覽圖示及保護資產均未改。
 - NOT RUN：真實 iPhone、Android、LINE、已安裝 PWA。PENDING：Google Forms 接收端、智慧財產權與商標查核。
 - 回滾：建立一般新 commit 將 `docs/` 回復至 V1.5.9 `51546afc4461f494938d3ca946e9a1f2f4820468`，再以全新 Service Worker cache 發布；禁止 force push 或清除資料。
+
+### V1.5.11 導覽圖示與文字對齊（發布前）
+
+- 授權：教師於 2026-12-18 直接授權 V1.5.11 修改、驗收及正式發布；只修正底部導覽的共用排版與紀念章 SVG 顯示大小，禁止修改功能、資料、其餘圖示內容及保護資產。
+- 基準／直接回滾：V1.5.10／`mazu-checkin-v50`／產品 `f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`、發布紀錄 `2c58bb4b3ec5443fcd70492de345b690a39349a2`。候選：`codex/v1-5-11-nav-alignment`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v1511-nav-alignment\mazu-checkin`。
+- 排版：五個按鈕改為相同的 24px 圖示列、16px 文字列、3px 間距與固定文字行高；紀念章 SVG 由 32px 降至 24px，原始檔與 SHA-256 `82B099434AA059E476E7FA31339EFD9B90B01FDC51FD44C07A2A9DDBFE743365` 不變。
+- 候選識別：`1.5.11`／`mazu-checkin-v51`。完整量測、截圖、驗收與回滾：`V1.5.11_NAV_ALIGNMENT_AUDIT.md`。真實手機／LINE／已安裝 PWA 與 WebKit 為 **NOT RUN**；Google Forms 接收端、智慧財產權及商標為 **PENDING**。
