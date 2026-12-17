@@ -79,3 +79,9 @@ V1.5.6 的品牌、資產與智慧財產權稽核文件均屬其完成當時的�
 ## V1.5.10 紀念章導覽圖示（發布前）
 
 V1.5.10 僅以教師提供的 `docs/assets/nav-memorial-stamp.svg` 取代底部「我的紀念章」燈籠，固定為 32×32 CSS px、保留按鈕可讀名稱與所有互動。候選識別為 `1.5.10`／`mazu-checkin-v50`，完整稽核在 `V1.5.10_MEMORIAL_NAV_ICON_AUDIT.md`；直接回滾基準為 V1.5.9／`51546afc4461f494938d3ca946e9a1f2f4820468`。不得以此項調整改動其他四個導覽圖示、功能或資料。
+
+## 現行正式交接狀態｜V1.5.10（2026-12-18）
+
+- 正式產品 commit：`f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`；正式識別：`V1.5.10`／`mazu-checkin-v50`。
+- 底部「我的紀念章」已使用教師原始 SVG；公開雜湊已與來源一致比對。其他四個導覽圖示、功能、資料與保護資產未變。
+- 真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**；Google Forms 接收端、智慧財產權與商標為 **PENDING**。直接回滾為 V1.5.9／v49／`51546afc4461f494938d3ca946e9a1f2f4820468`，以一般新 commit 與新 cache key 回復。

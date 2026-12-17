@@ -489,3 +489,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 基準／直接回滾：V1.5.9／`mazu-checkin-v49`／產品 `51546afc4461f494938d3ca946e9a1f2f4820468`、發布紀錄 `d1474dd126291023046337c5e82c7cfdfbf7c9e3`。候選 worktree：`codex/v1-5-10-memorial-nav-icon`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v1510-memorial-nav-icon\mazu-checkin`。
 - SVG：教師原檔由 `D:\下載\nav-memorial-stamp.svg` 原樣複製至 `docs/assets/nav-memorial-stamp.svg`；SHA-256 `82B099434AA059E476E7FA31339EFD9B90B01FDC51FD44C07A2A9DDBFE743365`。預快取、候選版本／快取為 `1.5.10`／`mazu-checkin-v50`。
 - 詳細資產、無障礙、測試與回滾：`V1.5.10_MEMORIAL_NAV_ICON_AUDIT.md`。真實裝置／LINE／已安裝 PWA 維持 **NOT RUN**；Google Forms 接收端、智慧財產權與商標維持 **PENDING**。
+
+### V1.5.10 正式發布與線上驗證
+
+- 發布時間：`2026-12-18 06:46:05 +08:00`。正式產品 commit：`f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`；以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
+- 正式識別：`V1.5.10`／`mazu-checkin-v50`。公開版本檔、Service Worker、導覽替換程式與 SVG 均已讀回；公開 SVG SHA-256 與教師原檔／正式 commit 均為 `82B099434AA059E476E7FA31339EFD9B90B01FDC51FD44C07A2A9DDBFE743365`。
+- PASS：SVG XML、320～430px、桌面、選取／未選取、五個導覽頁面、無水平溢出、離線重載、35 枚紀念章完整性、V1.5.9 問卷、既有資料保存與正式／第36隔離。其他四個導覽圖示及保護資產均未改。
+- NOT RUN：真實 iPhone、Android、LINE、已安裝 PWA。PENDING：Google Forms 接收端、智慧財產權與商標查核。
+- 回滾：建立一般新 commit 將 `docs/` 回復至 V1.5.9 `51546afc4461f494938d3ca946e9a1f2f4820468`，再以全新 Service Worker cache 發布；禁止 force push 或清除資料。
