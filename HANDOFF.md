@@ -482,3 +482,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 功能 PASS：正式新打卡成功保存後的單次邀請、V1.5.8 既有資料下一筆新正式打卡、取消／失敗／修改舊資料／第36測試點抑制、稍後／前往／重載不重複、模式關閉、320～430px 問卷彈窗、既有離線重載與資料隔離回歸。App 不會自動送出 GPS、照片、心得或打卡資料。
 - NOT RUN：真實 iPhone、Android、LINE、已安裝 PWA 的升級與圖示／彈窗行為。PENDING：Google Forms 實際提交接收端、智慧財產權與商標逐案查核。
 - 回滾：如需回復，建立一般新 commit 將 `docs/` 回復至 V1.5.8 產品 `fd81bf67067a76849772539cab7678a788d1b388`，並以新的 Service Worker cache 名稱發布；不得 force push、清除 IndexedDB 或使用者資料。
+
+### V1.5.10 紀念章導覽圖示優化（發布前）
+
+- 授權：教師於 2026-12-18 指定以朱紅色宮廟巡禮印章 SVG 替換底部「我的紀念章」燈籠，並授權通過驗收後正式發布；禁止改動其餘導覽圖示、GPS、資料庫、問卷、品牌與任何保護資產。
+- 基準／直接回滾：V1.5.9／`mazu-checkin-v49`／產品 `51546afc4461f494938d3ca946e9a1f2f4820468`、發布紀錄 `d1474dd126291023046337c5e82c7cfdfbf7c9e3`。候選 worktree：`codex/v1-5-10-memorial-nav-icon`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v1510-memorial-nav-icon\mazu-checkin`。
+- SVG：教師原檔由 `D:\下載\nav-memorial-stamp.svg` 原樣複製至 `docs/assets/nav-memorial-stamp.svg`；SHA-256 `82B099434AA059E476E7FA31339EFD9B90B01FDC51FD44C07A2A9DDBFE743365`。預快取、候選版本／快取為 `1.5.10`／`mazu-checkin-v50`。
+- 詳細資產、無障礙、測試與回滾：`V1.5.10_MEMORIAL_NAV_ICON_AUDIT.md`。真實裝置／LINE／已安裝 PWA 維持 **NOT RUN**；Google Forms 接收端、智慧財產權與商標維持 **PENDING**。

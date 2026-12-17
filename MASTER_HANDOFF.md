@@ -75,3 +75,7 @@ V1.5.6 的品牌、資產與智慧財產權稽核文件均屬其完成當時的�
 - 正式產品 commit：`51546afc4461f494938d3ca946e9a1f2f4820468`；候選功能 commit：`5715687b8fd92163e05684cf5b47b7d5f0eee46a`；正式識別：`V1.5.9`／`mazu-checkin-v49`。
 - 一次性問卷只在正式新站點成功保存、紀念章儀式後顯示；狀態不綁版本。教師研究結束後可將 `docs/research-survey.js` 的 `RESEARCH_SURVEY_ENABLED` 設為 `false`，使用新 cache key 發布，無須也不得清除使用者資料。
 - 公開資產與本機回歸已驗證；真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**。Google Forms 實際提交接收端、智慧財產權與商標查核為 **PENDING**。直接回滾：V1.5.8／v48／`fd81bf67067a76849772539cab7678a788d1b388`，以一般新 commit 回復。
+
+## V1.5.10 紀念章導覽圖示（發布前）
+
+V1.5.10 僅以教師提供的 `docs/assets/nav-memorial-stamp.svg` 取代底部「我的紀念章」燈籠，固定為 32×32 CSS px、保留按鈕可讀名稱與所有互動。候選識別為 `1.5.10`／`mazu-checkin-v50`，完整稽核在 `V1.5.10_MEMORIAL_NAV_ICON_AUDIT.md`；直接回滾基準為 V1.5.9／`51546afc4461f494938d3ca946e9a1f2f4820468`。不得以此項調整改動其他四個導覽圖示、功能或資料。
