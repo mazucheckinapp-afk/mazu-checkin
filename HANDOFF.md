@@ -504,3 +504,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 基準／直接回滾：V1.5.10／`mazu-checkin-v50`／產品 `f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`、發布紀錄 `2c58bb4b3ec5443fcd70492de345b690a39349a2`。候選：`codex/v1-5-11-nav-alignment`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v1511-nav-alignment\mazu-checkin`。
 - 排版：五個按鈕改為相同的 24px 圖示列、16px 文字列、3px 間距與固定文字行高；紀念章 SVG 由 32px 降至 24px，原始檔與 SHA-256 `82B099434AA059E476E7FA31339EFD9B90B01FDC51FD44C07A2A9DDBFE743365` 不變。
 - 候選識別：`1.5.11`／`mazu-checkin-v51`。完整量測、截圖、驗收與回滾：`V1.5.11_NAV_ALIGNMENT_AUDIT.md`。真實手機／LINE／已安裝 PWA 與 WebKit 為 **NOT RUN**；Google Forms 接收端、智慧財產權及商標為 **PENDING**。
+
+### V1.5.11 正式發布與線上驗證
+
+- 發布時間：`2026-12-18 06:56:49 +08:00`。正式產品 commit：`ad01a240ccd3882c77fc2cb24dff077c9fb1f89c`；以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
+- 正式識別：`V1.5.11`／`mazu-checkin-v51`。公開 `version.json`、`sw.js`、`index.html`、`pilgrimage.js` 與 SVG 均讀回為預期版本、快取、共用 24px／16px 導覽排版與 24px SVG 顯示設定。
+- PASS：320／375／390／414／430px Chromium、桌面 Chromium、五項導覽列 0px 圖示／文字列差異、離線預快取、35 枚紀念章完整性、既有資料保存、V1.5.9 問卷及正式／第36隔離回歸。原始 SVG 設計與 Git 內容物件均維持 V1.5.10。
+- NOT RUN：真實 iPhone、Android、LINE、已安裝 PWA 及 WebKit。PENDING：Google Forms 接收端、智慧財產權與商標查核。
+- 回滾：建立一般新 commit 將 `docs/` 回復至 V1.5.10 產品 `f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`，並以新的 Service Worker cache 名稱發布；不得 force push 或清除使用者資料。

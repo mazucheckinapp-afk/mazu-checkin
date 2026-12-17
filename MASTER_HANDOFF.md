@@ -89,3 +89,9 @@ V1.5.10 僅以教師提供的 `docs/assets/nav-memorial-stamp.svg` 取代底部�
 ## V1.5.11 導覽對齊（發布前）
 
 V1.5.11 將五個底部導覽按鈕統一為 24px 圖示容器、16px 文字列及 3px 間距，紀念章 SVG 顯示由 32px 調整為 24px，沒有單獨位移補丁。390px Chromium 五項圖示／文字列量測差異為 0px，詳細證據在 `V1.5.11_NAV_ALIGNMENT_AUDIT.md`。候選識別 `1.5.11`／`mazu-checkin-v51`；直接回滾 V1.5.10／`f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`。
+
+## 現行正式交接狀態｜V1.5.11（2026-12-18）
+
+- 正式產品 commit：`ad01a240ccd3882c77fc2cb24dff077c9fb1f89c`；正式識別：`V1.5.11`／`mazu-checkin-v51`；GitHub Pages 來源維持 `main:/docs`。
+- 五個底部導覽使用共同 24px 圖示列、16px 文字列和 3px 間距；紀念章 SVG 僅由 32px 顯示縮至 24px，原始設計及 Git 內容不變。390px Chromium 量測圖示與文字列差異均為 0px。
+- 真實 iPhone／Android／LINE／已安裝 PWA 與 WebKit 為 **NOT RUN**；Google Forms 接收端、智慧財產權與商標為 **PENDING**。直接回滾：V1.5.10／v50／`f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`，以一般新 commit 與新 cache key 回復。
