@@ -454,3 +454,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 教師來源 `D:\文件\S__57892869.jpg` 已原樣保存在 `docs/icons/mazu-external-brand-source.jpg`；SHA-256 `4E006C7A8A4FFCAB60118C9ECFDFC6BB7529AD86F596ED1D571518AA6528C5A8`。僅等比例縮放，人物、色彩與背景不重繪、不裁切、不加白框。
 - 候選版本／快取：`1.5.8`／`mazu-checkin-v48`。Manifest 一般圖示改為獨立 `mazu-external-*`，使 `mazu-q-192.png` 頁首 Logo 維持不變；maskable、Apple Touch、favicon 與相容 `icon-*` 同步更新，並列入 Service Worker 預快取。
 - 完整引用／尺寸／平台與未實測項目見 `V1.5.8_EXTERNAL_ICON_AUDIT.md`。真實 iPhone（新安裝／既有安裝）、Android／Windows PWA 與 LINE 為 **NOT RUN**；教師視覺確認與正式發布授權為 **PENDING**。
+
+### V1.5.8 正式發布與線上驗證
+
+- 發布時間：`2026-12-17 20:51:34 +08:00`。產品 commit：`fd81bf67067a76849772539cab7678a788d1b388`（`Candidate V1.5.8 external app icons`）；以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
+- 正式識別：`V1.5.8`／`mazu-checkin-v48`。公開 `version.json` 與 `sw.js` 已讀回相同版本／快取；Manifest 的 `id`、`scope`、`start_url`、正式名稱與桌面短名稱皆維持不變。
+- 線上 PASS：Manifest 已引用 `mazu-external-192/512.png` 與 `mazu-maskable-192/512.png`；Apple Touch Icon、ICO、16／32／48 favicon 與上述四個 Manifest 圖示均 HTTP 200 且 SHA-256 逐檔與正式 commit 一致。首頁仍引用既有 `mazu-q-192.png` 頁首 Logo；Service Worker 預快取更新為 v48。
+- 本機 PASS：JavaScript 語法、圖示尺寸／格式、非白色四角、Manifest identity、35 枚紀念章雜湊、320～430px 正式／第36拍照打卡畫面、隔離 Chromium 離線重載與資料隔離回歸均通過。
+- 未驗證狀態：真實 iPhone 新安裝／既有已安裝 PWA 的圖示快取、Android／Windows 已安裝 PWA、LINE 內建瀏覽器仍為 **NOT RUN**；智慧財產權及商標逐案查核維持 **PENDING**。
+- 回滾：如需回復，建立一般新 commit 將 `docs/` 回復至 V1.5.7 產品 `226ac3fa75f9fb9d2ee43cebc296e6b79b35c223` 並使用新的 Service Worker cache 名稱發布；不得 force push 或清除 IndexedDB／使用者紀錄。

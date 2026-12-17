@@ -58,3 +58,10 @@ V1.5.6 的品牌、資產與智慧財產權稽核文件均屬其完成當時的�
 ## V1.5.8 外部品牌圖示候選（未發布）
 
 教師與學生共同提出外部桌面圖示去除白色留白的視覺改善。候選以 V1.5.7／`226ac3fa75f9fb9d2ee43cebc296e6b79b35c223` 為基準，候選識別為 `1.5.8`／`mazu-checkin-v48`，詳情見 `V1.5.8_EXTERNAL_ICON_AUDIT.md`。此候選只更換外部安裝、桌面與分頁圖示；App 內左上角圓形 Logo 維持既有 `mazu-q-192.png`。尚未取得正式發布授權，真實 iPhone／Android／Windows PWA 圖示驗收維持 **NOT RUN**。
+
+## 現行正式交接狀態｜V1.5.8（2026-12-17）
+
+- 正式產品 commit：`fd81bf67067a76849772539cab7678a788d1b388`；正式識別：`V1.5.8`／`mazu-checkin-v48`；網址與 Pages 來源不變。
+- V1.5.8 僅更新外部安裝、桌面與分頁圖示。教師藍天白雲原圖保存在 `docs/icons/mazu-external-brand-source.jpg`，App 內頁首 Logo、名稱、護照、紀念章、分享、GPS、打卡與資料結構均未更動。
+- 公開 Manifest／圖示／Service Worker 已驗證；iPhone、Android、Windows 已安裝 PWA 圖示升級與 LINE 為 **NOT RUN**，智慧財產權與商標查核為 **PENDING**。
+- 直接回滾基準為 V1.5.7／`mazu-checkin-v47`／`226ac3fa75f9fb9d2ee43cebc296e6b79b35c223`；必須以一般新 commit 與新 cache key 回復，不得 force push 或清除使用者資料。
