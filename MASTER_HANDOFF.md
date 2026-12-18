@@ -95,3 +95,7 @@ V1.5.11 將五個底部導覽按鈕統一為 24px 圖示容器、16px 文字列�
 - 正式產品 commit：`ad01a240ccd3882c77fc2cb24dff077c9fb1f89c`；正式識別：`V1.5.11`／`mazu-checkin-v51`；GitHub Pages 來源維持 `main:/docs`。
 - 五個底部導覽使用共同 24px 圖示列、16px 文字列和 3px 間距；紀念章 SVG 僅由 32px 顯示縮至 24px，原始設計及 Git 內容不變。390px Chromium 量測圖示與文字列差異均為 0px。
 - 真實 iPhone／Android／LINE／已安裝 PWA 與 WebKit 為 **NOT RUN**；Google Forms 接收端、智慧財產權與商標為 **PENDING**。直接回滾：V1.5.10／v50／`f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`，以一般新 commit 與新 cache key 回復。
+
+## V1.5.12 使用者研究問卷整合（發布前）
+
+V1.5.12 僅將 App 使用者研究問卷改為教師提供的 Google Forms B 卷「使用體驗與文化價值調查」，手動入口與原有一次性成功打卡邀請共用同一 URL。A 卷維持外部社群招募用途，未放入 App。入口標題統一為「使用體驗問卷」，不增加帳號、配對碼、個資或自動資料傳送。候選識別 `1.5.12`／`mazu-checkin-v52`，完整稽核為 `V1.5.12_RESEARCH_SURVEY_AUDIT.md`；直接回滾 V1.5.11／`ad01a240ccd3882c77fc2cb24dff077c9fb1f89c`。

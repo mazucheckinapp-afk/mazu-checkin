@@ -512,3 +512,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - PASS：320／375／390／414／430px Chromium、桌面 Chromium、五項導覽列 0px 圖示／文字列差異、離線預快取、35 枚紀念章完整性、既有資料保存、V1.5.9 問卷及正式／第36隔離回歸。原始 SVG 設計與 Git 內容物件均維持 V1.5.10。
 - NOT RUN：真實 iPhone、Android、LINE、已安裝 PWA 及 WebKit。PENDING：Google Forms 接收端、智慧財產權與商標查核。
 - 回滾：建立一般新 commit 將 `docs/` 回復至 V1.5.10 產品 `f46a92ffbb9bbb8bbdd8b1f27e8601386a260ac3`，並以新的 Service Worker cache 名稱發布；不得 force push 或清除使用者資料。
+
+### V1.5.12 使用者研究問卷整合（發布前）
+
+- 授權：教師於 2026-12-18 授權整合已公開的 Google Forms B 卷、完成驗收與正式發布；A 卷只供 LINE、Threads 等外部招募，禁止加入正式 App。
+- 基準／直接回滾：V1.5.11／`mazu-checkin-v51`／產品 `ad01a240ccd3882c77fc2cb24dff077c9fb1f89c`。開發基線為發布紀錄 `d06073af4c0e69c88f44cde5907d0ba058236437`，候選 worktree：`codex/v1-5-12-research-survey`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v1512-research-survey\mazu-checkin`。
+- 問卷：唯一 App 設定 `docs/research-survey.js` 改為 B 卷 `https://docs.google.com/forms/d/e/1FAIpQLSeLWbQX-FvbgSOYj74VCg-jZN4J3eptw-bqHlBYD7pct2WHeA/viewform?usp=header`；手動入口與一次性邀請共用。入口統一為「使用體驗問卷」，不建立配對碼、帳號或追蹤，不自動送出任何本機資料。
+- 候選識別：`1.5.12`／`mazu-checkin-v52`。詳細盤點、隱私、測試與回滾：`V1.5.12_RESEARCH_SURVEY_AUDIT.md`。真實裝置／LINE／已安裝 PWA 為 **NOT RUN**；Google Forms 實際提交接收端、智慧財產權與商標為 **PENDING**。

@@ -15,8 +15,8 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.11');
-assert.equal(version.cacheVersion, 'mazu-checkin-v51');
+assert.equal(version.version, '1.5.12');
+assert.equal(version.cacheVersion, 'mazu-checkin-v52');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
@@ -32,7 +32,7 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v51';/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v52';/);
 assert.match(sw, /'\.\/research-survey\.js'/);
 assert.match(sw, /'\.\/assets\/nav-memorial-stamp\.svg'/);
 for (const icon of ['mazu-external-192.png', 'mazu-external-512.png', 'mazu-maskable-192.png', 'mazu-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png']) assert.ok(sw.includes(`'./icons/${icon}'`), `Missing icon in pre-cache: ${icon}`);
@@ -48,7 +48,7 @@ assert.ok(passport.includes('媽祖智慧打卡巡禮完成紀念證書'));
 assert.equal(passport.includes('大甲媽祖遶境 GPS 智慧打卡'), false, 'Legacy product name remains in certificate output');
 const survey = fs.readFileSync(path.join(root, 'research-survey.js'), 'utf8');
 assert.match(survey, /const RESEARCH_SURVEY_ENABLED = true;/);
-assert.match(survey, /https:\/\/forms\.gle\/U2iLqfakTnW4B3Pb6/);
+assert.match(survey, /https:\/\/docs\.google\.com\/forms\/d\/e\/1FAIpQLSeLWbQX-FvbgSOYj74VCg-jZN4J3eptw-bqHlBYD7pct2WHeA\/viewform\?usp=header/);
 assert.match(survey, /mazu_research_survey_invitation_shown_v1/);
 const mime = { '.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json' };
 const server = http.createServer((req,res) => { const pathname=decodeURIComponent(req.url.split('?')[0]); const file=pathname==='/'?path.join(root,'index.html'):path.resolve(root,`.${pathname}`); if(!file.startsWith(`${root}${path.sep}`)||!fs.existsSync(file)) return res.writeHead(404).end(); res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'}); fs.createReadStream(file).pipe(res); });
@@ -104,7 +104,9 @@ try {
   }
   await page.locator('#infoClose').click();
   await page.locator('[data-info="survey"]').click();
-  assert.equal(await page.locator('#infoTitle').textContent(), '使用者滿意度與使用體驗問卷');
+  assert.equal(await page.locator('#infoTitle').textContent(), '使用體驗問卷');
+  assert.equal(await page.locator('#infoBody').textContent().then(value => value.includes('感謝您體驗媽祖智慧打卡！誠摯邀請您分享使用感想，您的寶貴意見將成為學生專題研究與持續改善 App 的重要力量。')), true, 'Required survey description missing');
+  assert.equal(await page.locator('#infoBody [data-external-url]').getAttribute('data-external-url'), 'https://docs.google.com/forms/d/e/1FAIpQLSeLWbQX-FvbgSOYj74VCg-jZN4J3eptw-bqHlBYD7pct2WHeA/viewform?usp=header', 'Manual survey entry must use B survey URL');
   assert.equal(await page.locator('#infoBody').textContent().then(value => value.includes('本系統不會自動傳送您的 GPS 座標、照片、打卡紀錄或其他本機資料至問卷。')), true, 'Survey privacy reminder missing');
   await page.locator('#infoClose').click();
   await page.locator('[data-panel="stamps"]').click();
@@ -114,5 +116,5 @@ try {
   await image.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v156-brand-stamp-final.png' });
   assert.deepEqual(errors, []);
   await context.close();
-  console.log(`PASS V1.5.11: aligned 24px navigation containers ${JSON.stringify(navLayout)}, survey configuration, external icons, manifest, 34 protected hashes, cache and temple_01 render`);
+  console.log(`PASS V1.5.12: aligned 24px navigation containers ${JSON.stringify(navLayout)}, B survey configuration, external icons, manifest, 34 protected hashes, cache and temple_01 render`);
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

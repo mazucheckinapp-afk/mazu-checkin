@@ -125,7 +125,7 @@ try {
   await saveFormal(primaryPage, 'temple_01');
   await primaryPage.waitForSelector('#researchSurveyDialog[open]', {timeout:5000});
   await primaryPage.locator('#researchSurveyOpen').click();
-  assert.deepEqual(await primaryPage.evaluate(() => window.__surveyOpen), ['https://forms.gle/U2iLqfakTnW4B3Pb6'], 'Primary action must only open the existing survey URL');
+  assert.deepEqual(await primaryPage.evaluate(() => window.__surveyOpen), ['https://docs.google.com/forms/d/e/1FAIpQLSeLWbQX-FvbgSOYj74VCg-jZN4J3eptw-bqHlBYD7pct2WHeA/viewform?usp=header'], 'Primary action must only open the B survey URL');
   assert.equal(await primaryPage.evaluate(() => localStorage.getItem('mazu_research_survey_invitation_shown_v1')), '1', 'Primary action must persist one-time state');
   await primary.close();
 

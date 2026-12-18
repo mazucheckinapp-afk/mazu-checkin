@@ -1,6 +1,6 @@
 (() => {
   const RESEARCH_SURVEY_ENABLED = true;
-  const FORM_URL = 'https://forms.gle/U2iLqfakTnW4B3Pb6';
+  const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeLWbQX-FvbgSOYj74VCg-jZN4J3eptw-bqHlBYD7pct2WHeA/viewform?usp=header';
   const STORAGE_KEY = 'mazu_research_survey_invitation_shown_v1';
 
   function claimInvitation() {
