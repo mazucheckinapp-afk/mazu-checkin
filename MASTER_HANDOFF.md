@@ -99,3 +99,9 @@ V1.5.11 將五個底部導覽按鈕統一為 24px 圖示容器、16px 文字列�
 ## V1.5.12 使用者研究問卷整合（發布前）
 
 V1.5.12 僅將 App 使用者研究問卷改為教師提供的 Google Forms B 卷「使用體驗與文化價值調查」，手動入口與原有一次性成功打卡邀請共用同一 URL。A 卷維持外部社群招募用途，未放入 App。入口標題統一為「使用體驗問卷」，不增加帳號、配對碼、個資或自動資料傳送。候選識別 `1.5.12`／`mazu-checkin-v52`，完整稽核為 `V1.5.12_RESEARCH_SURVEY_AUDIT.md`；直接回滾 V1.5.11／`ad01a240ccd3882c77fc2cb24dff077c9fb1f89c`。
+
+## 現行正式交接狀態｜V1.5.12（2026-12-18）
+
+- 正式產品 commit：`0974db846450cb2011918880d876e4288175fb28`；正式識別：`V1.5.12`／`mazu-checkin-v52`；GitHub Pages 來源維持 `main:/docs`。
+- App 的唯一研究問卷設定為 B 卷「使用體驗與文化價值調查」。手動入口與一次性正式打卡邀請共用同一 URL；A 卷未進入 App，未建立配對碼、登入、追蹤或自動資料傳送。
+- 真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**；Google Forms 實際提交接收端、智慧財產權與商標為 **PENDING**。直接回滾：V1.5.11／v51／`ad01a240ccd3882c77fc2cb24dff077c9fb1f89c`，以一般新 commit 與新 cache key 回復。
