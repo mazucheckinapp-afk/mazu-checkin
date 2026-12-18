@@ -119,3 +119,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 ## Google Search Console 網站所有權驗證（發布前）
 
 在 V1.5.13／v53 上，僅於正式首頁 `<head>` 新增 Google 指定 `google-site-verification` meta。Canonical、Open Graph、描述、GoatCounter、sitemap、App 功能、PWA 快取與版本均不變；發布後以公開原始 HTML 驗證標記。直接回滾維持 V1.5.13 產品 `b59baf5d19e5953d54f0074eedd7dc30470fe21e`，採一般新 commit，無須或不得清除使用者資料。
+
+## Google Search Console 網站所有權驗證｜正式發布（2026-12-19）
+
+- 正式產品 commit：`dd0477e401120da6b629c93e0a9aeffabb8dc4b6`；V1.5.13／v53 維持不變。GitHub Pages `main:/docs` 已建置完成。
+- 正式首頁 HTTP 200 的 `<head>` 含一個指定驗證 meta，canonical、Open Graph 與 sitemap 均已讀回正常；未改 GoatCounter 或 App 功能。
+- Google Search Console 後台點選「驗證」與後續索引提交需由教師登入後完成，維持 **NOT RUN**。如需撤回，採一般新 commit 移除 meta，不清除使用者資料。

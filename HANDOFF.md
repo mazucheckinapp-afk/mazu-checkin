@@ -548,3 +548,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 授權：教師於 2026-12-19 授權在正式首頁 `<head>` 新增指定 Google Search Console 驗證 meta，不修改任何 App 功能、GoatCounter、版本、cache、SEO 既有欄位或 sitemap 內容。
 - 基準／直接回滾：V1.5.13／`mazu-checkin-v53`／產品 `b59baf5d19e5953d54f0074eedd7dc30470fe21e`、發布紀錄 `ab889b7e590527acc1e01c54f55b68ef83daa43e`。候選 worktree：`codex/search-console-verification`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-search-console-verification\mazu-checkin`。
 - 變更：僅加入 `<meta name="google-site-verification" content="wLQnbGi0252et4Q2FGCubos4FZW1tLeOlk8eGrW8YYI">`；既有 canonical、description、Open Graph 與其他 head 欄位完整保留。正式 `sitemap.xml` 發布前讀取為 HTTP 200 且 XML 正確。
+
+### Google Search Console 網站所有權驗證｜正式發布與線上驗證
+
+- 發布時間：`2026-12-19 06:35:00 +08:00`。正式產品 commit：`dd0477e401120da6b629c93e0a9aeffabb8dc4b6`；以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
+- 線上 PASS：正式首頁 HTTP 200，`<head>` 內精確存在一個指定 `google-site-verification` meta；既有 canonical 與 Open Graph title 同時存在。`sitemap.xml` HTTP 200、XML 根節點與唯一正式 URL 正確，內容未改。
+- 正式識別維持 `V1.5.13`／`mazu-checkin-v53`，GoatCounter 與其他 App 功能、PWA cache、SEO 與 sitemap 未修改。Google Search Console 後台實際點選驗證／索引提交仍待教師操作，為 **NOT RUN**。
+- 回滾：建立一般新 commit 移除該 meta，維持 V1.5.13／v53；不得 force push 或清除使用者資料。
