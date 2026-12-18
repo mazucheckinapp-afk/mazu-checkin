@@ -527,3 +527,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - PASS：B 卷公開讀取、手動／自動入口共用、一次性觸發與停用模式、五頁導覽、320～430px 與桌面 Chromium、離線重載、35 枚紀念章完整性、既有資料與正式／第36隔離回歸；未提交任何表單資料。
 - NOT RUN：真實 iPhone、Android、LINE、已安裝 PWA。PENDING：Google Forms 實際提交接收端、智慧財產權與商標查核。
 - 回滾：建立一般新 commit 回復至 V1.5.11 產品 `ad01a240ccd3882c77fc2cb24dff077c9fb1f89c` 的問卷設定，再以新的 Service Worker cache key 發布；不得 force push 或清除使用者資料。
+
+### V1.5.13 網站累積造訪統計（發布前）
+
+- 授權：教師於 2026-12-18 授權以 GoatCounter 整合正式網站累積造訪統計、完成測試與正式發布；不得加入其他統計後端、金鑰或資料庫。
+- 基準／直接回滾：V1.5.12／`mazu-checkin-v52`／產品 `0974db846450cb2011918880d876e4288175fb28`；開發基線為 `origin/main` 發布紀錄 `e6c6b0d2d29a6f716dc713eb75ce87ca4779f69c`。候選 worktree：`codex/v1-5-13-goatcounter`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-v1513-goatcounter\mazu-checkin`。
+- 統計：僅正式 GitHub Pages 網域載入官方 `https://gc.zgo.at/count.js`，端點為 `https://mazu-checkin.goatcounter.com/count`；單一頁面載入只計數一次，五項面板切換不送事件。公開 `TOTAL.json` 僅在 `count` 為大於零的有效整數時顯示；失敗、離線、無效或零一律隱藏。
+- 候選識別：`1.5.13`／`mazu-checkin-v53`。詳細隱私、測試與回滾：`V1.5.13_GOATCOUNTER_AUDIT.md`。真實裝置／LINE／已安裝 PWA 為 **NOT RUN**；目前正式 JSON 為零，線上正數顯示為 **PENDING**。

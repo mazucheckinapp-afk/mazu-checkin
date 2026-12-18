@@ -105,3 +105,7 @@ V1.5.12 僅將 App 使用者研究問卷改為教師提供的 Google Forms B 卷
 - 正式產品 commit：`0974db846450cb2011918880d876e4288175fb28`；正式識別：`V1.5.12`／`mazu-checkin-v52`；GitHub Pages 來源維持 `main:/docs`。
 - App 的唯一研究問卷設定為 B 卷「使用體驗與文化價值調查」。手動入口與一次性正式打卡邀請共用同一 URL；A 卷未進入 App，未建立配對碼、登入、追蹤或自動資料傳送。
 - 真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**；Google Forms 實際提交接收端、智慧財產權與商標為 **PENDING**。直接回滾：V1.5.11／v51／`ad01a240ccd3882c77fc2cb24dff077c9fb1f89c`，以一般新 commit 與新 cache key 回復。
+
+## V1.5.13 網站累積造訪統計（發布前）
+
+V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造訪數。統計程式只在正式 GitHub Pages 網域的單次 App 載入中執行，五個面板切換不重複送事件；localhost、開發、自動化與測試站不載入。數值只有大於零才顯示，零、錯誤、離線或無效資料均隱藏。隱私政策已補充網站造訪、來源、國家與瀏覽器語言統計，且不會送出 App 內容。候選識別 `1.5.13`／`mazu-checkin-v53`；完整稽核為 `V1.5.13_GOATCOUNTER_AUDIT.md`；直接回滾 V1.5.12／`0974db846450cb2011918880d876e4288175fb28`。
