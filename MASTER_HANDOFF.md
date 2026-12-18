@@ -115,3 +115,7 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式產品 commit：`b59baf5d19e5953d54f0074eedd7dc30470fe21e`；正式識別：`V1.5.13`／`mazu-checkin-v53`；GitHub Pages 來源維持 `main:/docs`。
 - GoatCounter 僅在正式網域的單一頁面載入時使用官方程式計數；公開累積 JSON 只有大於零才顯示。正式發布讀回時 JSON 為零，故統計文字依規格隱藏，正數線上顯示維持 **PENDING**，不得人為增加數字。
 - 真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**；GoatCounter 後台報表、Google Forms 接收端、智慧財產權與商標為 **PENDING**。直接回滾：V1.5.12／v52／`0974db846450cb2011918880d876e4288175fb28`，以一般新 commit 與新 cache key 回復。
+
+## Google Search Console 網站所有權驗證（發布前）
+
+在 V1.5.13／v53 上，僅於正式首頁 `<head>` 新增 Google 指定 `google-site-verification` meta。Canonical、Open Graph、描述、GoatCounter、sitemap、App 功能、PWA 快取與版本均不變；發布後以公開原始 HTML 驗證標記。直接回滾維持 V1.5.13 產品 `b59baf5d19e5953d54f0074eedd7dc30470fe21e`，採一般新 commit，無須或不得清除使用者資料。

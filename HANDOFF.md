@@ -542,3 +542,9 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - PASS：正數模擬千分位顯示、零／無效／離線隱藏、localhost／自動化不送統計、面板切換不送事件、320～430px 與桌面 Chromium、離線重載、35 枚紀念章完整性、既有資料、問卷與正式／第36隔離回歸。未瀏覽正式 App 頁面或手動送出統計事件。
 - PENDING：公開 `TOTAL.json` 現為 `count: "0"`，正式統計行會依規格隱藏；待真實累積數大於零後驗證線上顯示。NOT RUN：真實 iPhone、Android、LINE、已安裝 PWA。Google Forms 接收端、GoatCounter 後台報表、智慧財產權與商標為 **PENDING**。
 - 回滾：建立一般新 commit 回復至 V1.5.12 產品 `0974db846450cb2011918880d876e4288175fb28`，再以新的 Service Worker cache key 發布；不得 force push 或清除使用者資料。
+
+### Google Search Console 網站所有權驗證（發布前）
+
+- 授權：教師於 2026-12-19 授權在正式首頁 `<head>` 新增指定 Google Search Console 驗證 meta，不修改任何 App 功能、GoatCounter、版本、cache、SEO 既有欄位或 sitemap 內容。
+- 基準／直接回滾：V1.5.13／`mazu-checkin-v53`／產品 `b59baf5d19e5953d54f0074eedd7dc30470fe21e`、發布紀錄 `ab889b7e590527acc1e01c54f55b68ef83daa43e`。候選 worktree：`codex/search-console-verification`／`C:\Users\MiracleMind_Admin\.codex\worktrees\mazu-search-console-verification\mazu-checkin`。
+- 變更：僅加入 `<meta name="google-site-verification" content="wLQnbGi0252et4Q2FGCubos4FZW1tLeOlk8eGrW8YYI">`；既有 canonical、description、Open Graph 與其他 head 欄位完整保留。正式 `sitemap.xml` 發布前讀取為 HTTP 200 且 XML 正確。
