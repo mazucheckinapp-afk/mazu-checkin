@@ -580,3 +580,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 快取：候選識別 `1.5.15`／`mazu-checkin-v55`；動態 API 維持 network-only `no-store` 且不進入預快取，Service Worker 預快取統計模組。
 - 本機 PASS：受控時間 mock 覆蓋首次不可見、首次可視、179／180 秒、持續可視、背景／前景、BFCache pageshow、online、並發 single-flight、零／錯誤、320～430px／桌面；35 枚紀念章、問卷、既有資料、離線及第36隔離回歸通過。詳見 `V1.5.15_VIEWPORT_COUNTER_AUDIT.md`。
 - NOT RUN／PENDING：真實裝置生命週期與正式正數顯示仍待驗證；不得以有效 rid 人為增加正式統計。Google Forms 接收端、智慧財產權及商標維持 **PENDING**。
+
+### V1.5.15 正式發布與線上驗證
+
+- 發布時間：`2026-12-19 11:49:19 +08:00`。正式產品 commit：`24e5cc957ec7c8bd71f4e950a767e200ed539012`；以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
+- 正式識別：`V1.5.15`／`mazu-checkin-v55`。公開 `version.json`、`sw.js`、`visitor-counter.js`、首頁與 sitemap 均已讀回；v55 預快取統計模組但未快取 Apps Script API。
+- 線上 PASS：統計模組含 IntersectionObserver、`VISITOR_STATS_COOLDOWN_MS = 180000`，沒有 `setInterval`；Search Console meta 仍存在。公開統計模組 SHA-256：`24E4FD61B8A650E28973906AAD4364DC3538F2AC45BB1A37473FB7012E053DF9`。線上驗證沒有開啟 App 互動頁面，未新增有效 POST。
+- PENDING／NOT RUN：正式正數顯示、有效 rid 正式寫入及真實 iPhone／Android／LINE／已安裝 PWA 生命週期仍未執行。Google Forms 接收端、智慧財產權與商標維持 **PENDING**。
+- 回滾：以一般新 commit 回復至 V1.5.14 產品 `5e54df1ccdaee4615a2bae7d22ff71db8e3e311d` 的統計模組，保留 Search Console meta，並採用新的 Service Worker cache key；不得 force push 或清除 Google Sheets／使用者資料。

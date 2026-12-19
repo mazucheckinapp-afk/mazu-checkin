@@ -145,3 +145,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 以 V1.5.14／`mazu-checkin-v54`／`5e54df1ccdaee4615a2bae7d22ff71db8e3e311d` 為直接回滾基準；候選識別為 `1.5.15`／`mazu-checkin-v55`。
 - 原單次 App 載入 POST 不變；統計 GET 獨立為可視區按需讀取，使用 IntersectionObserver 及 180 秒單次請求冷卻。前景恢復、online、pageshow、面板切換不得自行 POST，也不設計自動輪詢。
 - 零值／錯誤仍隱藏文字，但穩定 sentinel 保持可觀察；動態 Apps Script API 使用 network-only `no-store`，不進 Service Worker 資產快取。完整測試與回滾：`V1.5.15_VIEWPORT_COUNTER_AUDIT.md`。
+
+## 現行正式交接狀態｜V1.5.15（2026-12-19）
+
+- 正式產品 commit：`24e5cc957ec7c8bd71f4e950a767e200ed539012`；正式識別：`V1.5.15`／`mazu-checkin-v55`；GitHub Pages 來源維持 `main:/docs`。
+- 統計 GET 僅在安裝說明可視 sentinel、前景、網路、180 秒冷卻與無 in-flight 請求時發生；POST 維持既有 App 載入一次。沒有輪詢或背景同步，生命週期事件不會自行 POST。
+- 公開版本、Service Worker、統計模組、SEO Search Console meta 和 sitemap 已驗證。正式正數畫面、有效 rid 寫入與真實 iPhone／Android／LINE／已安裝 PWA 為 **PENDING／NOT RUN**；不得為驗收灌入統計。
+- 回滾至 V1.5.14 時建立一般新 commit、保留 Search Console meta 並使用全新 cache key；不得 force push、清除 Google Sheets 或使用者資料。
