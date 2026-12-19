@@ -5,6 +5,7 @@
   const RID_KEY = 'mazu_visitor_counter_rid_v1';
   const RID_EXPIRES_KEY = 'mazu_visitor_counter_rid_expires_v1';
   const RID_TTL_MS = 8 * 60 * 60 * 1000;
+  const VISITOR_STATS_COOLDOWN_MS = 180000;
   const testConfig = window.__MAZU_VISITOR_COUNTER_TEST__;
   const isProduction = window.location.origin === PRODUCTION_ORIGIN
     && window.location.pathname.startsWith(PRODUCTION_PATH)
@@ -13,7 +14,21 @@
   if (!isProduction && !testConfig) return;
 
   const counter = document.getElementById('siteVisitCount');
+  let sentinel = document.getElementById('siteVisitCountSentinel');
+  if (!sentinel && counter) {
+    sentinel = document.createElement('span');
+    sentinel.id = 'siteVisitCountSentinel';
+    sentinel.setAttribute('aria-hidden', 'true');
+    sentinel.style.cssText = 'display:block;height:1px;overflow:hidden';
+    counter.before(sentinel);
+  }
   const endpoint = testConfig?.endpoint || API_ENDPOINT;
+  const now = () => testConfig?.now?.() ?? Date.now();
+  let statsReadInFlight = false;
+  let lastStatsRequestAt = Number.NEGATIVE_INFINITY;
+  let lastStatsSuccessAt = Number.NEGATIVE_INFINITY;
+  let statsVisible = false;
+
   const hideCounter = () => {
     if (!counter) return;
     counter.hidden = true;
@@ -42,14 +57,14 @@
   };
   const getRid = () => {
     try {
-      const now = Date.now();
+      const current = now();
       const storedRid = localStorage.getItem(RID_KEY);
       const expiresAt = Number(localStorage.getItem(RID_EXPIRES_KEY));
-      if (validRid(storedRid) && Number.isFinite(expiresAt) && expiresAt > now) return storedRid;
+      if (validRid(storedRid) && Number.isFinite(expiresAt) && expiresAt > current) return storedRid;
       const rid = createRid();
       if (!rid) return null;
       localStorage.setItem(RID_KEY, rid);
-      localStorage.setItem(RID_EXPIRES_KEY, String(now + RID_TTL_MS));
+      localStorage.setItem(RID_EXPIRES_KEY, String(current + RID_TTL_MS));
       return rid;
     } catch (_) {
       return null;
@@ -76,18 +91,68 @@
     if (payload?.ok !== true || typeof payload.recorded !== 'boolean' || !isServerCount(payload.count)) throw new Error('Visitor counter write payload invalid');
     return payload;
   };
-  const updateCounter = async () => {
-    hideCounter();
-    try {
-      await read();
-      const rid = getRid();
-      if (!rid) throw new Error('Visitor counter identifier unavailable');
-      const payload = await increment(rid);
-      showCounter(payload.count);
-    } catch (_) {
-      hideCounter();
+  const isGuideVisible = () => document.getElementById('guide')?.classList.contains('active');
+  const isForeground = () => document.visibilityState === 'visible';
+  const isOnline = () => navigator.onLine !== false;
+  const isSentinelVisible = () => {
+    if (!sentinel || !isGuideVisible()) return false;
+    const rect = sentinel.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  };
+  const canReadStats = () => isForeground()
+    && isGuideVisible()
+    && statsVisible
+    && isOnline()
+    && !statsReadInFlight
+    && now() - lastStatsRequestAt >= VISITOR_STATS_COOLDOWN_MS;
+  const requestStatsRead = () => {
+    statsVisible = isSentinelVisible();
+    if (!canReadStats()) return;
+    statsReadInFlight = true;
+    lastStatsRequestAt = now();
+    read()
+      .then(payload => {
+        lastStatsSuccessAt = now();
+        showCounter(payload.count);
+      })
+      .catch(() => hideCounter())
+      .finally(() => { statsReadInFlight = false; });
+  };
+  const recordVisit = () => {
+    const rid = getRid();
+    if (!rid) return;
+    increment(rid).catch(() => {});
+  };
+  const observeStatsRegion = () => {
+    if (!sentinel) return;
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        statsVisible = entries.some(entry => entry.target === sentinel && entry.isIntersecting);
+        if (statsVisible) requestStatsRead();
+      }, { rootMargin: '0px', threshold: 0 });
+      observer.observe(sentinel);
+      return;
     }
+    let fallbackQueued = false;
+    const checkVisibility = () => {
+      if (fallbackQueued) return;
+      fallbackQueued = true;
+      requestAnimationFrame(() => {
+        fallbackQueued = false;
+        requestStatsRead();
+      });
+    };
+    window.addEventListener('scroll', checkVisibility, { passive:true });
+    window.addEventListener('resize', checkVisibility, { passive:true });
   };
 
-  updateCounter();
+  hideCounter();
+  observeStatsRegion();
+  window.addEventListener('mazu-panel-change', requestStatsRead);
+  window.addEventListener('online', requestStatsRead);
+  window.addEventListener('pageshow', requestStatsRead);
+  document.addEventListener('visibilitychange', () => {
+    if (isForeground()) requestStatsRead();
+  });
+  recordVisit();
 })();

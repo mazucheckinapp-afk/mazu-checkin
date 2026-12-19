@@ -139,3 +139,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - GoatCounter runtime 已完全移除。Apps Script 計數只在正式 App 載入時送出 form-urlencoded `action=inc` 與 8 小時有效的隨機 rid；畫面只顯示服務端確認的正整數。零、無效、離線或失敗時隱藏。
 - 公開 `version.json`、`sw.js`、首頁、`visitor-counter.js` 和 sitemap 均已驗證；Search Console verification meta 仍存在。為避免污染統計，未以有效 rid 造訪正式 App。
 - 正式正數顯示為 **PENDING**（發布時 API count 為 0）；真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**。Google Forms 接收端、智慧財產權與商標維持 **PENDING**。回滾至 V1.5.13 時必須建立一般新 commit、保留 Search Console meta 並使用全新 cache key；不得 force push 或清除使用者資料。
+
+## V1.5.15 智慧按需統計同步（發布前）
+
+- 以 V1.5.14／`mazu-checkin-v54`／`5e54df1ccdaee4615a2bae7d22ff71db8e3e311d` 為直接回滾基準；候選識別為 `1.5.15`／`mazu-checkin-v55`。
+- 原單次 App 載入 POST 不變；統計 GET 獨立為可視區按需讀取，使用 IntersectionObserver 及 180 秒單次請求冷卻。前景恢復、online、pageshow、面板切換不得自行 POST，也不設計自動輪詢。
+- 零值／錯誤仍隱藏文字，但穩定 sentinel 保持可觀察；動態 Apps Script API 使用 network-only `no-store`，不進 Service Worker 資產快取。完整測試與回滾：`V1.5.15_VIEWPORT_COUNTER_AUDIT.md`。

@@ -572,3 +572,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 線上靜態驗證 PASS：`visitor-counter.js` 公開 SHA-256 為 `DFA3D9008D3709E5616435A0E277670EFE480E4B2BE502A12E44383B50613F09`，與產品 commit 內容一致；避免開啟正式 App 互動頁面，未新增有效統計。
 - PENDING／NOT RUN：正式 API 當次 read 仍為 0，待自然造訪後再驗證正數畫面；有效 rid 正式寫入未做（避免污染）；真實 iPhone、Android、LINE、已安裝 PWA 為 **NOT RUN**。Google Forms 接收端、智慧財產權與商標維持 **PENDING**。
 - 回滾：以一般新 commit 回復至 V1.5.13 產品 `b59baf5d19e5953d54f0074eedd7dc30470fe21e` 的統計實作，保留 Search Console meta，並使用新的 Service Worker cache 發行；不得 force push 或清除使用者資料。
+
+### V1.5.15 智慧按需統計同步（發布前）
+
+- 授權與基準：以 `origin/main` `3cc5cce229e39e8d242ea074dfb50d3e866fa50e` 的 V1.5.14／v54 建立隔離 `codex/v1-5-15-viewport-counter`，原 `D:\mazu-checkin` 未提交內容未觸碰。
+- 修改：保留原 App 載入單次 POST、rid 與後端契約；統計 GET 改為 IntersectionObserver sentinel 可視後按需讀取。前景、安裝說明 active、可視、網路、180 秒冷卻、無 in-flight GET 缺一不可。面板、visibilitychange、pageshow、online 只呼叫同一 GET 協調器，絕不增加 POST。
+- 快取：候選識別 `1.5.15`／`mazu-checkin-v55`；動態 API 維持 network-only `no-store` 且不進入預快取，Service Worker 預快取統計模組。
+- 本機 PASS：受控時間 mock 覆蓋首次不可見、首次可視、179／180 秒、持續可視、背景／前景、BFCache pageshow、online、並發 single-flight、零／錯誤、320～430px／桌面；35 枚紀念章、問卷、既有資料、離線及第36隔離回歸通過。詳見 `V1.5.15_VIEWPORT_COUNTER_AUDIT.md`。
+- NOT RUN／PENDING：真實裝置生命週期與正式正數顯示仍待驗證；不得以有效 rid 人為增加正式統計。Google Forms 接收端、智慧財產權及商標維持 **PENDING**。
