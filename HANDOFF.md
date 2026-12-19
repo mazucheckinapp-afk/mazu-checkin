@@ -611,3 +611,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 候選識別：`1.6.0-candidate`／`mazu-checkin-v57`。新增獨立引擎，以正式 ID、有效已儲存打卡和 Set 去重計算；第36測試點、無效或失敗寫入皆排除。核心固定 ID：01、16、28、32、33、34、35；詳見 `V1.6.0_ACHIEVEMENT_AUDIT.md`。
 - 本機 PASS：引擎矩陣、JS syntax、JSON／diff、三章載入、320px layout、瀏覽器 console、v57 預快取。真實 iPhone／Android／LINE／Threads／Instagram／standalone、下載、Web Share、離線重載與已安裝 PWA 更新為 **NOT RUN**。未修改 IndexedDB schema、GPS、35站資料、測試點、Smart Install、問卷或統計。
 - 發布須教師另行授權。回復：一般新 commit 回復至產品 `7aee5ef1de99e7ee641a9c2781aae9370070ae5c` 並使用全新 cache key；不得 force push 或清除使用者資料。
+
+### V1.6.0 智慧文化巡禮成就與社群分享正式發布
+
+- 發布產品 commit：`a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`，由 V1.5.16 正式發布紀錄 `e28487871a8e765469a516b6349106fc47bfaf57` 以 non-force fast-forward 推送至 `origin/main`；GitHub Pages 來源維持 `main:/docs`。
+- 正式識別：V1.6.0／`mazu-checkin-v57`。公開正式無參數 URL 已驗證版本、v57、三個成就模組、三張正式 WebP、首頁引用、五項導覽保留、Smart Install、統計、問卷與 Manifest identity 均正確。
+- 本機 PASS：舊有效打卡成就重算、35筆解鎖三項、PNG 圖卡、未解鎖無分享、第36排除、儀式與問卷順序、Smart Install、統計、問卷、正式／測試打卡、離線與 35 枚印章保護。所有驗收在隔離 localhost／資料環境，未寫入正式統計。
+- NOT RUN：真實 iPhone／Android、LINE／Threads／Instagram、Web Share、下載、真機離線與既有已安裝 PWA 升級／資料保留。回滾至 V1.5.16 時，建立一般新 commit 回復 `7aee5ef1de99e7ee641a9c2781aae9370070ae5c` 的產品內容並使用全新 cache，禁止 force push 或清除資料。

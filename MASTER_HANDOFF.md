@@ -171,3 +171,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 候選：V1.6.0／`mazu-checkin-v57`；新增成就計算、顯示、儀式與不含個資的 Canvas 分享圖卡。正式 ID 只計 `temple_01`、16、28、32、33、34、35 核心與 01–35 正式集合；第36、無效與未成功寫入不計。
 - 候選驗證 PASS：自動規則矩陣、語法、v57 預快取、320px 預覽與三張 WebP 瀏覽器載入。NOT RUN：真機 Web Share／社群、離線、Service Worker 與已安裝 PWA 更新；正式站未開啟互動、未增加統計。詳見 `V1.6.0_ACHIEVEMENT_AUDIT.md`。
 - 回復待發布時使用一般新 commit 回復 V1.5.16 產品，另升新 cache key；不 force push、不清 IndexedDB。
+
+## 現行正式交接狀態｜V1.6.0（2026-12-20）
+
+- 正式產品 commit：`a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`；正式識別：V1.6.0／`mazu-checkin-v57`。由 V1.5.16 發布紀錄 `e28487871a8e765469a516b6349106fc47bfaf57` 以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
+- 智慧文化巡禮成就以已儲存、有效的正式宮廟打卡 ID 計算，僅納入 `temple_01` 至 `temple_35`；第36測試點、無效與已刪除紀錄不計。三項 7／21／35 成就、三張 WebP 與本機 1080×1080 PNG 分享圖卡已發布；不變更 IndexedDB schema 或既有資料。
+- 線上 PASS：正式無參數 URL 已讀回 V1.6.0、v57、三個成就模組、三張正式資產、Manifest identity、Smart Install、統計與問卷模組。發布前自動化涵蓋成就引擎、解鎖／鎖定分享、儀式與問卷順序、正式／第36隔離、35枚紀念章與既有功能回歸；測試未寫入正式統計。
+- NOT RUN：真實 iPhone／Android、LINE／Threads／Instagram、Web Share、下載、真機離線及已安裝 PWA 升級／既有裝置資料保留。Google Forms 接收端、智慧財產權與商標仍為 **PENDING**。回滾至 V1.5.16：以一般新 commit 回復產品 `7aee5ef1de99e7ee641a9c2781aae9370070ae5c` 內容並採用新的 Service Worker cache；不得 force push 或清除本機資料。
