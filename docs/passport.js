@@ -129,6 +129,7 @@
     modal.innerHTML = `<img class="ceremony-stamp" src="${escapeHtml(assetFor(temple.id))}" onerror="this.onerror=null;this.src='./images/stamps/placeholder.svg'" alt="${escapeHtml(temple.name)}巡禮紀念章"><h2>成功取得巡禮紀念章</h2><p>${escapeHtml(temple.name)}</p><p class="blessing">媽祖慈悲・福佑平安</p><button type="button" data-close-passport-dialog>略過</button>`;
     modal.showModal();
     window.setTimeout(() => { if (modal.open) modal.close(); }, 2000);
+      return modal;
   }
 
   function openCertificate() {

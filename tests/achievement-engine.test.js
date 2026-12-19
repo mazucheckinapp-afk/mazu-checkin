@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const engine = require('../docs/achievement-engine.js');
+const temples = JSON.parse(fs.readFileSync(require.resolve('../docs/temple_data.json'), 'utf8'));
+const visit = id => ({ id, verified: true });
+const ids = temples.map(t => t.id);
+const state = rows => engine.calculate(temples, rows).achievements.map(a => [a.current, a.unlocked]);
+assert.equal(engine.verifyCore(temples), true, 'core IDs must match official data');
+assert.deepEqual(state([]), [[0, false], [0, false], [0, false]]);
+assert.deepEqual(state(engine.CORE.slice(0, 6).map(item => visit(item.id))), [[6, false], [6, false], [6, false]]);
+assert.deepEqual(state(engine.CORE.map(item => visit(item.id))), [[7, true], [7, false], [7, false]]);
+const nonCore = ids.filter(id => !engine.CORE.some(core => core.id === id));
+assert.deepEqual(state(nonCore.slice(0, 7).map(visit)), [[0, false], [7, false], [7, false]]);
+assert.deepEqual(state(nonCore.slice(0, 21).map(visit)), [[0, false], [21, true], [21, false]]);
+assert.deepEqual(state(ids.slice(0, 34).map(visit)), [[6, false], [21, true], [34, false]]);
+assert.deepEqual(state(ids.map(visit)), [[7, true], [21, true], [35, true]]);
+assert.equal(engine.calculate(temples, [visit(ids[0]), visit(ids[0]), visit('test_36'), { id: ids[1], verified: false }]).formalDone, 1);
+console.log('achievement-engine: PASS');

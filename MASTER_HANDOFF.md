@@ -164,3 +164,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式基準為 V1.5.15／`mazu-checkin-v55`／產品 `24e5cc957ec7c8bd71f4e950a767e200ed539012`、發布紀錄 `bfd5962d67e7315c593199900f5db73667f99835`；候選為 `1.5.16`／`mazu-checkin-v56`，僅在隔離 `codex/v1-5-16-smart-install3` 建立，未 push 或部署。
 - 復用 V1.5.5 歷史核心 `1fe4c9d5a14677033f09b1350014d179cdb461b9`：standalone 優先隱藏，任何有效 beforeinstallprompt 優先顯示「立即安裝媽祖打卡」，未取得事件才依環境引導。非 Chrome Android 使用通用 Chrome 引導；Chrome 無事件仍保留手動備援；iPhone 不變。
 - 本機模擬、五種窄寬、離線、資料隔離、統計、Manifest 與印章保護均 PASS。V1.5.16 Android／iPhone／社群／已安裝 PWA 真機驗收仍為 **NOT RUN**；不得用 V1.5.15 的單機 Chrome PASS 取代。詳細稽核：`V1.5.16_SMART_INSTALL3_AUDIT.md`。
+
+## V1.6.0 候選｜智慧文化巡禮成就與社群分享（2026-12-20）
+
+- 基準：正式 `origin/main` 發布紀錄 `e28487871a8e765469a516b6349106fc47bfaf57`；產品 `7aee5ef1de99e7ee641a9c2781aae9370070ae5c`，V1.5.16／`mazu-checkin-v56`。候選於隔離分支 `codex/v1-6-0-smart-cultural-pilgrimage`，不得視為正式發布。
+- 候選：V1.6.0／`mazu-checkin-v57`；新增成就計算、顯示、儀式與不含個資的 Canvas 分享圖卡。正式 ID 只計 `temple_01`、16、28、32、33、34、35 核心與 01–35 正式集合；第36、無效與未成功寫入不計。
+- 候選驗證 PASS：自動規則矩陣、語法、v57 預快取、320px 預覽與三張 WebP 瀏覽器載入。NOT RUN：真機 Web Share／社群、離線、Service Worker 與已安裝 PWA 更新；正式站未開啟互動、未增加統計。詳見 `V1.6.0_ACHIEVEMENT_AUDIT.md`。
+- 回復待發布時使用一般新 commit 回復 V1.5.16 產品，另升新 cache key；不 force push、不清 IndexedDB。

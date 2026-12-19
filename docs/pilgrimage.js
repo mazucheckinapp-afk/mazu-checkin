@@ -686,8 +686,14 @@ $('checkinForm').onsubmit = async event => {
     render();
     selectPanel(touring ? 'assistant' : (verified ? 'stamps' : 'records'));
     if (isNewFormalCheckin) {
-      window.mazuPassport?.showCeremony(selected);
-      researchSurvey?.offerAfterSuccessfulFormalCheckin(document.getElementById('stampCeremonyModal'));
+      const stampCeremony = window.mazuPassport?.showCeremony(selected);
+      const offerSurvey = () => researchSurvey?.offerAfterSuccessfulFormalCheckin();
+      const continueAfterStamp = () => {
+        if (window.mazuAchievementUi?.afterCheckin) window.mazuAchievementUi.afterCheckin(offerSurvey);
+        else offerSurvey();
+      };
+      if (stampCeremony?.open) stampCeremony.addEventListener('close', continueAfterStamp, { once: true });
+      else continueAfterStamp();
     }
   } catch (error) {
     $('checkinStatus').textContent = positionError(error);

@@ -604,3 +604,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 本機發布前 PASS：V1.5.16 模擬 Smart Install、V1.5.15 統計回歸與 V1.5.5 正式／第36打卡、離線、五種窄寬與資料隔離回歸。未修改 GPS、紀念章、問卷、統計、品牌、SEO、iPhone 流程、Manifest identity 或 IndexedDB。
 - 真實 V1.5.16 Android Chrome、Samsung Internet、Google 搜尋 App、LINE／社群內建瀏覽器、Chrome Intent 失敗備援、iPhone Safari 與既有已安裝 PWA 升級均為 **NOT RUN**；不得以 V1.5.15 單機結果取代。本機原工作區的 70 項既有未提交／未追蹤內容未寫入。
 - 回滾：建立一般新 commit 回復 Smart Install 內容至 V1.5.15／v55／`24e5cc957ec7c8bd71f4e950a767e200ed539012` 並採用新的 Service Worker cache；不得 force push 或清除使用者資料。
+
+### V1.6.0 智慧文化巡禮成就與社群分享（候選，未發布）
+
+- 教師授權以隔離 worktree 建立 7／21／35 成就、正式三枚成就章、成就儀式與本機 Canvas 分享；不 push、不部署。基準重新 fetch 為 `origin/main` 發布紀錄 `e28487871a8e765469a516b6349106fc47bfaf57`，正式產品 `7aee5ef1de99e7ee641a9c2781aae9370070ae5c`（V1.5.16／`mazu-checkin-v56`）。原 `D:\mazu-checkin` 未提交／未追蹤內容未觸碰。
+- 候選識別：`1.6.0-candidate`／`mazu-checkin-v57`。新增獨立引擎，以正式 ID、有效已儲存打卡和 Set 去重計算；第36測試點、無效或失敗寫入皆排除。核心固定 ID：01、16、28、32、33、34、35；詳見 `V1.6.0_ACHIEVEMENT_AUDIT.md`。
+- 本機 PASS：引擎矩陣、JS syntax、JSON／diff、三章載入、320px layout、瀏覽器 console、v57 預快取。真實 iPhone／Android／LINE／Threads／Instagram／standalone、下載、Web Share、離線重載與已安裝 PWA 更新為 **NOT RUN**。未修改 IndexedDB schema、GPS、35站資料、測試點、Smart Install、問卷或統計。
+- 發布須教師另行授權。回復：一般新 commit 回復至產品 `7aee5ef1de99e7ee641a9c2781aae9370070ae5c` 並使用全新 cache key；不得 force push 或清除使用者資料。
