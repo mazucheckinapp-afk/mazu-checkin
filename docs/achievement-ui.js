@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  document.querySelector('.tag')?.replaceChildren('手機巡禮版');
   const KEY = 'mazu-achievements-v160-notified'; let initialized = false, last = null;
   const esc = value => String(value).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
   const saved = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } };
