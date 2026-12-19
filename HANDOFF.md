@@ -588,3 +588,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 線上 PASS：統計模組含 IntersectionObserver、`VISITOR_STATS_COOLDOWN_MS = 180000`，沒有 `setInterval`；Search Console meta 仍存在。公開統計模組 SHA-256：`24E4FD61B8A650E28973906AAD4364DC3538F2AC45BB1A37473FB7012E053DF9`。線上驗證沒有開啟 App 互動頁面，未新增有效 POST。
 - PENDING／NOT RUN：正式正數顯示、有效 rid 正式寫入及真實 iPhone／Android／LINE／已安裝 PWA 生命週期仍未執行。Google Forms 接收端、智慧財產權與商標維持 **PENDING**。
 - 回滾：以一般新 commit 回復至 V1.5.14 產品 `5e54df1ccdaee4615a2bae7d22ff71db8e3e311d` 的統計模組，保留 Search Console meta，並採用新的 Service Worker cache key；不得 force push 或清除 Google Sheets／使用者資料。
+
+### V1.5.16 Smart Install 3.0（本機候選，未發布）
+
+- 授權範圍：以隔離 worktree 復用 V1.5.5 Smart Install 核心、最小範圍修改、測試與候選 commit；不得 push、部署或修改正式 main。正式基準為 V1.5.15／`mazu-checkin-v55`／產品 `24e5cc957ec7c8bd71f4e950a767e200ed539012`、發布紀錄 `bfd5962d67e7315c593199900f5db73667f99835`。原 `D:\mazu-checkin` 的未提交內容未觸碰。
+- 候選識別：`1.5.16`／`mazu-checkin-v56`。保留歷史 `1fe4c9d5a14677033f09b1350014d179cdb461b9` 的 beforeinstallprompt、deferredPrompt、prompt()、userChoice、appinstalled 與 standalone 核心；有效事件一律優先直接安裝，晚到事件同步首頁、安裝說明與已開啟視窗。
+- 未取得事件時：Chrome 保留手動安裝；非 Chrome Android 顯示「享受完整的 App 體驗」通用 Chrome 引導，含明確使用者點擊的 Chrome Intent、下載、複製網址及繼續網頁版備援。無法可靠判斷 Chrome 是否已安裝或跳轉成功。iPhone 安裝流程、Manifest identity、統計、GPS、問卷、35 枚紀念章及第36隔離未變。
+- 本機 PASS：模擬事件晚到、單次 prompt、Samsung 備援、關閉與 iPhone 原流程；V1.5.15 統計、V1.5.5 五種窄寬度／離線／正式與第36隔離、JS／JSON／Manifest 身分、印章清單與 diff 檢查。真實 Android Chrome、Samsung Internet、Google 搜尋 App、其他瀏覽器、LINE／Facebook／Instagram、iPhone Safari、已安裝 PWA 更新均為 **NOT RUN**。完整結果：`V1.5.16_SMART_INSTALL3_AUDIT.md`。
+- 下一步：僅由老師以候選進行 Android 真機矩陣驗收後，另行決定正式發布；直接回滾基準為 V1.5.15／v55／`24e5cc957ec7c8bd71f4e950a767e200ed539012`，未來回退採一般新 commit 與新 cache 名稱。

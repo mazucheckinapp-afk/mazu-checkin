@@ -1,8 +1,11 @@
 (() => {
   'use strict';
-
+  // V1.5.5 lifecycle retained: beforeinstallprompt, deferredPrompt, prompt(),
+  // userChoice, appinstalled and standalone. Browser names only guide fallback.
   const STORAGE_KEY = 'mazu-smart-install-v2-dismissed';
-  const $ = (selector) => document.querySelector(selector);
+  const FORMAL_URL = 'https://mazucheckinapp-afk.github.io/mazu-checkin/';
+  const CHROME_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.android.chrome';
+  const $ = s => document.querySelector(s);
   const ua = navigator.userAgent || '';
   const ios = /iPad|iPhone|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(ua);
@@ -10,171 +13,52 @@
   const social = /Threads|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger/i.test(ua);
   const inApp = line || social;
   const mobile = ios || android;
+  const isChrome = /(?:Chrome|CriOS)\//i.test(ua) && !/(EdgA|EdgiOS|OPR|Opera|SamsungBrowser|MiuiBrowser|HuaweiBrowser|YaBrowser)/i.test(ua);
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let deferredPrompt = null;
-  let pending = false;
-  let opener = null;
+  let deferredPrompt = null, pending = false, opener = null, currentView = 'welcome';
 
-  const styles = `
-    .smart-install-dialog{border:0;padding:0;background:transparent;max-width:min(520px,calc(100% - 24px));width:100%;border-radius:24px;box-shadow:0 20px 55px #28161373}.smart-install-dialog::backdrop{background:#28161392}.smart-install-card{position:relative;padding:26px 20px 20px;border-radius:24px;background:#fffaf6;color:#422d2b;text-align:center}.smart-install-card h2{margin:4px 38px 6px;font-size:23px;color:#923b37}.smart-install-card p{margin:7px 0;color:#806a60;line-height:1.6}.smart-install-close{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:#f1e2d8;color:#74463e;font-size:25px;line-height:1}.smart-install-perks{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:14px 0}.smart-install-perks span{padding:6px 10px;border-radius:999px;background:#fff0e2;color:#923b37;font-size:13px;font-weight:800}.smart-install-actions{display:grid;gap:9px;margin-top:15px}.smart-install-actions button{width:100%;min-height:48px;border:1px solid #a34740;border-radius:13px;padding:10px 14px;font:inherit;font-weight:800}.smart-install-primary{background:#a34740;color:#fff}.smart-install-secondary{background:#fff;color:#923b37}.smart-install-steps{text-align:left;display:grid;gap:10px;margin:17px 0}.smart-install-step{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:11px;border-radius:15px;background:#fff3ea;color:#6f4d42}.smart-install-step i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#a34740;color:#fff;font-style:normal;font-size:18px;font-weight:900}.smart-install-step strong,.smart-install-step small{display:block}.smart-install-step small{margin-top:2px;color:#806a60;line-height:1.45}.smart-install-note{font-size:13px!important}.smart-install-url{display:block;margin-top:8px;color:#923b37;overflow-wrap:anywhere;font-size:12px}.smart-install-status{min-height:1.6em;font-size:13px!important;font-weight:700}.smart-install-guide{margin-top:16px;padding:14px;border:1px solid #f0dfd5;border-radius:15px;background:#fffdf9}.smart-install-guide h3{margin:0 0 7px;color:#923b37;font-size:16px}.smart-install-guide p{margin:5px 0;font-size:13px}.smart-install-guide button{margin-top:9px;border:1px solid #c78b7a;border-radius:10px;background:#fff;color:#923b37;padding:9px 11px;font:inherit;font-weight:800}.smart-install-visual{display:block;width:100%;height:auto;margin:14px auto 4px;border:1px solid #f0dfd5;border-radius:14px}.install.is-smart-install{display:inline-flex;align-items:center;gap:6px}.install[hidden]{display:none!important}@media(max-width:360px){.smart-install-card{padding:23px 14px 16px}.smart-install-card h2{font-size:21px}.smart-install-step{grid-template-columns:34px 1fr}.smart-install-step i{width:34px;height:34px}}@media(prefers-reduced-motion:reduce){.smart-install-dialog,*{scroll-behavior:auto!important;transition:none!important}}
-  `;
+  const styles = `.smart-install-dialog{border:0;padding:0;background:transparent;max-width:min(520px,calc(100% - 24px));width:100%;border-radius:24px;box-shadow:0 20px 55px #28161373}.smart-install-dialog::backdrop{background:#28161392}.smart-install-card{position:relative;padding:26px 20px 20px;border-radius:24px;background:#fffaf6;color:#422d2b;text-align:center}.smart-install-card h2{margin:4px 38px 6px;font-size:23px;color:#923b37}.smart-install-card p{margin:7px 0;color:#806a60;line-height:1.6}.smart-install-close{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:#f1e2d8;color:#74463e;font-size:25px;line-height:1}.smart-install-perks{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:14px 0}.smart-install-perks span{padding:6px 10px;border-radius:999px;background:#fff0e2;color:#923b37;font-size:13px;font-weight:800}.smart-install-actions{display:grid;gap:9px;margin-top:15px}.smart-install-actions button{width:100%;min-height:48px;border:1px solid #a34740;border-radius:13px;padding:10px 14px;font:inherit;font-weight:800}.smart-install-primary{background:#a34740;color:#fff}.smart-install-secondary{background:#fff;color:#923b37}.smart-install-steps{text-align:left;display:grid;gap:10px;margin:17px 0}.smart-install-step{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:11px;border-radius:15px;background:#fff3ea;color:#6f4d42}.smart-install-step i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#a34740;color:#fff;font-style:normal;font-size:18px;font-weight:900}.smart-install-step strong,.smart-install-step small{display:block}.smart-install-step small{margin-top:2px;color:#806a60;line-height:1.45}.smart-install-note{font-size:13px!important}.smart-install-url{display:block;margin-top:8px;color:#923b37;overflow-wrap:anywhere;font-size:12px}.smart-install-status{min-height:1.6em;font-size:13px!important;font-weight:700}.smart-install-guide{margin-top:16px;padding:14px;border:1px solid #f0dfd5;border-radius:15px;background:#fffdf9}.smart-install-guide h3{margin:0 0 7px;color:#923b37;font-size:16px}.smart-install-guide p{margin:5px 0;font-size:13px}.smart-install-guide button{margin-top:9px;border:1px solid #c78b7a;border-radius:10px;background:#fff;color:#923b37;padding:9px 11px;font:inherit;font-weight:800}.smart-install-visual{display:block;width:100%;height:auto;margin:14px auto 4px;border:1px solid #f0dfd5;border-radius:14px}.install.is-smart-install{display:inline-flex;align-items:center;gap:6px}.install[hidden]{display:none!important}@media(max-width:360px){.smart-install-card{padding:23px 14px 16px}.smart-install-card h2{font-size:21px}.smart-install-step{grid-template-columns:34px 1fr}.smart-install-step i{width:34px;height:34px}}`;
 
-  function installUrl() {
-    const url = new URL(location.href);
-    url.search = '?install=1';
-    url.hash = 'install-guide';
-    return url.href;
+  const closeDialog = () => { const d = $('#smart-install-dialog'); if (d?.open) d.close(); };
+  const setStatus = text => { const n = $('#smart-install-status'); if (n) n.textContent = text; };
+  const intentUrl = () => `intent://mazucheckinapp-afk.github.io/mazu-checkin/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(FORMAL_URL)};end`;
+  function copyUrl() { const fail = () => setStatus('無法自動複製，請長按下方網址後貼到 Chrome 的網址列。'); navigator.clipboard?.writeText ? navigator.clipboard.writeText(FORMAL_URL).then(() => setStatus('網站網址已複製；請在 Chrome 的網址列貼上開啟。'), fail) : fail(); }
+  function showDialog() { const d = $('#smart-install-dialog'); if (!d || standalone()) return; if (!d.open) d.showModal(); $('#smart-install-close')?.focus(); }
+  function setPrimary(show, text = '') { const b = $('#smart-install-primary'); if (b) { b.hidden = !show; b.textContent = text; } }
+
+  function renderChromeGuide() {
+    const title = $('#smart-install-title'), body = $('#smart-install-body'); if (!title || !body) return;
+    currentView = 'chrome-guide'; title.textContent = '享受完整的 App 體驗';
+    body.innerHTML = `<p>目前的瀏覽環境尚未提供直接安裝功能，建議使用 Google Chrome 安裝媽祖智慧打卡。</p><div class="smart-install-actions"><button type="button" class="smart-install-primary" id="smart-install-open-chrome">使用 Chrome 開啟</button><button type="button" class="smart-install-secondary" id="smart-install-chrome-store">尚未安裝 Chrome？前往下載</button><button type="button" class="smart-install-secondary" id="smart-install-copy">複製網站網址</button><button type="button" class="smart-install-secondary" id="smart-install-continue">暫不安裝，繼續使用網頁版</button></div><a class="smart-install-url" href="${FORMAL_URL}">${FORMAL_URL}</a>`;
+    setPrimary(false);
+    $('#smart-install-open-chrome')?.addEventListener('click', () => { setStatus('正在嘗試以 Chrome 開啟；若未切換，請複製網址後貼到 Chrome 的網址列。'); window.location.href = intentUrl(); });
+    $('#smart-install-chrome-store')?.addEventListener('click', () => { window.open(CHROME_PLAY_URL, '_blank', 'noopener'); setStatus('已開啟 Chrome 下載頁；若商店無法使用，仍可複製網址。'); });
+    $('#smart-install-copy')?.addEventListener('click', copyUrl); $('#smart-install-continue')?.addEventListener('click', closeDialog);
   }
-
-  function socialName() {
-    if (/Threads/i.test(ua)) return 'Threads';
-    if (/Instagram/i.test(ua)) return 'Instagram';
-    if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook';
-    if (line) return 'LINE';
-    return '社群 App';
-  }
-
-  function closeDialog() {
-    const dialog = $('#smart-install-dialog');
-    if (dialog?.open) dialog.close();
-  }
-
-  function setStatus(message) {
-    const node = $('#smart-install-status');
-    if (node) node.textContent = message;
-  }
-
-  function copyUrl() {
-    const value = installUrl();
-    const fallback = () => setStatus('無法自動複製，請長按下方網址後貼到 Safari 或 Chrome 的網址列。');
-    if (!navigator.clipboard?.writeText) return fallback();
-    navigator.clipboard.writeText(value).then(() => setStatus('安裝網址已複製；請在 Safari 或 Chrome 的網址列貼上開啟。'), fallback);
-  }
-
+  function socialName() { if (/Threads/i.test(ua)) return 'Threads'; if (/Instagram/i.test(ua)) return 'Instagram'; if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook'; return line ? 'LINE' : '社群 App'; }
   function openGuide(kind) {
-    const title = $('#smart-install-title');
-    const body = $('#smart-install-body');
-    const primary = $('#smart-install-primary');
-    const url = installUrl();
-    primary.hidden = true;
-    if (kind === 'ios') {
-      title.textContent = '加入主畫面，只要三步';
-      body.innerHTML = `<p>Safari 的系統功能需要由您親自完成；本站不會自動安裝。</p><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><span><strong>用 Safari 開啟本站</strong><small>社群 App 內建瀏覽器無法可靠完成安裝。</small></span></div><div class="smart-install-step"><i>2</i><span><strong>點選分享圖示</strong><small>方框向上箭頭；部分版本需先打開頁面選單。</small></span></div><div class="smart-install-step"><i>3</i><span><strong>選擇「加入主畫面」</strong><small>若看見「打開為網頁 App」，請開啟後再按加入。</small></span></div></div><img class="smart-install-visual" src="./images/install-guide-iphone.webp" alt="媽祖智慧打卡 iPhone 安裝教學：從 LINE 連結以 Safari 開啟，點分享、加入主畫面，最後按加入。">`;
-    } else if (kind === 'android') {
-      title.textContent = 'Android 安裝方式';
-      body.innerHTML = `<p>此瀏覽器目前沒有提供系統安裝提示，仍可由選單完成安裝。</p><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><span><strong>使用 Chrome 開啟本站</strong><small>建議避免社群 App 內建瀏覽器。</small></span></div><div class="smart-install-step"><i>2</i><span><strong>打開瀏覽器選單</strong><small>通常是右上角的三點選單。</small></span></div><div class="smart-install-step"><i>3</i><span><strong>選擇「安裝應用程式」或「加入主畫面」</strong><small>名稱會因 Android 與瀏覽器版本而不同。</small></span></div></div>`;
-    } else if (kind === 'inapp') {
-      title.textContent = '先改用外部瀏覽器開啟';
-      body.innerHTML = `<p>您目前可能在 ${socialName()} 的內建瀏覽器。請從選單尋找「在瀏覽器開啟」或「以 Safari／Chrome 開啟」；不同版本名稱略有不同。</p><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><span><strong>打開 ${socialName()} 選單</strong><small>尋找外部瀏覽器開啟選項。</small></span></div><div class="smart-install-step"><i>2</i><span><strong>用 Safari 或 Chrome 重新開啟</strong><small>再依該瀏覽器的安裝步驟操作。</small></span></div></div><button type="button" class="smart-install-secondary" id="smart-install-copy">複製安裝網址</button><a class="smart-install-url" href="${url}">${url}</a>`;
-    } else {
-      title.textContent = '安裝說明';
-      body.innerHTML = `<p>支援安裝的瀏覽器會提供系統確認；其他瀏覽器仍可直接使用本站。</p>`;
-    }
-    $('#smart-install-copy')?.addEventListener('click', copyUrl);
+    const title = $('#smart-install-title'), body = $('#smart-install-body'); if (!title || !body) return;
+    currentView = `guide-${kind}`; setPrimary(false);
+    if (kind === 'ios') { title.textContent = '加入主畫面，只要三步'; body.innerHTML = `<p>Safari 的系統功能需要由您親自完成；本站不會自動安裝。</p><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><span><strong>用 Safari 開啟本站</strong><small>社群 App 內建瀏覽器無法可靠完成安裝。</small></span></div><div class="smart-install-step"><i>2</i><span><strong>點選分享圖示</strong><small>方框向上箭頭；部分版本需先打開頁面選單。</small></span></div><div class="smart-install-step"><i>3</i><span><strong>選擇「加入主畫面」</strong><small>若看見「打開為網頁 App」，請開啟後再按加入。</small></span></div></div><img class="smart-install-visual" src="./images/install-guide-iphone.webp" alt="媽祖智慧打卡 iPhone 安裝教學：從 LINE 連結以 Safari 開啟，點分享、加入主畫面，最後按加入。">`; }
+    else if (kind === 'android') { title.textContent = 'Chrome 手動安裝方式'; body.innerHTML = `<p>Chrome 尚未提供系統安裝提示時，仍可由選單完成安裝。</p><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><span><strong>打開 Chrome 選單</strong><small>通常是右上角的三點選單。</small></span></div><div class="smart-install-step"><i>2</i><span><strong>選擇「安裝應用程式」或「加入主畫面」</strong><small>名稱會因 Android 與 Chrome 版本而不同。</small></span></div></div>`; }
+    else if (kind === 'inapp') { title.textContent = '先改用外部瀏覽器開啟'; body.innerHTML = `<p>您目前可能在 ${socialName()} 的內建瀏覽器。請從選單尋找「在瀏覽器開啟」或「以 Safari／Chrome 開啟」；不同版本名稱略有不同。</p><button type="button" class="smart-install-secondary" id="smart-install-copy">複製網站網址</button><a class="smart-install-url" href="${FORMAL_URL}">${FORMAL_URL}</a>`; $('#smart-install-copy')?.addEventListener('click', copyUrl); }
+    else { title.textContent = '安裝說明'; body.innerHTML = '<p>支援安裝的瀏覽器會提供系統確認；其他瀏覽器仍可直接使用本站。</p>'; }
     showDialog();
   }
-
-  function showDialog() {
-    const dialog = $('#smart-install-dialog');
-    if (!dialog || standalone()) return;
-    if (!dialog.open) dialog.showModal();
-    $('#smart-install-close')?.focus();
-  }
-
   async function requestNativeInstall() {
     if (!deferredPrompt || pending || standalone()) return false;
-    const event = deferredPrompt;
-    deferredPrompt = null;
-    pending = true;
-    sync();
-    try {
-      await event.prompt();
-      const result = await event.userChoice;
-      if (result?.outcome === 'accepted') setStatus('已接受系統安裝提示，請依系統步驟完成。');
-      else openGuide(android ? 'android' : 'other');
-      return result?.outcome === 'accepted';
-    } catch (_) {
-      openGuide(android ? 'android' : 'other');
-      setStatus('暫時無法開啟系統安裝，請依手動說明操作。');
-      return false;
-    } finally {
-      pending = false;
-      sync();
-    }
+    const event = deferredPrompt; deferredPrompt = null; pending = true; sync();
+    try { await event.prompt(); const result = await event.userChoice; if (result?.outcome === 'accepted') setStatus('已接受系統安裝提示，請依系統步驟完成。'); else openGuide(android && isChrome ? 'android' : 'other'); return result?.outcome === 'accepted'; }
+    catch (_) { openGuide(android && isChrome ? 'android' : 'other'); setStatus('暫時無法開啟系統安裝，請依手動說明操作。'); return false; }
+    finally { pending = false; sync(); }
   }
-
-  function primaryAction() {
-    if (inApp) return openGuide('inapp');
-    if (ios) return openGuide('ios');
-    if (deferredPrompt) return requestNativeInstall();
-    return openGuide(android ? 'android' : 'other');
-  }
-
-  function openWelcome() {
-    const title = $('#smart-install-title');
-    const body = $('#smart-install-body');
-    const primary = $('#smart-install-primary');
-    if (!title || !body || !primary) return;
-    title.textContent = '媽祖智慧打卡';
-    body.innerHTML = '<p>安裝到手機主畫面，巡禮時更容易開啟本站。</p><div class="smart-install-perks"><span>免下載商店 App</span><span>保留本機資料</span><span>可隨時使用網頁</span></div>';
-    primary.hidden = false;
-    primary.textContent = '立即安裝／查看步驟';
-    showDialog();
-  }
-
-  function sync() {
-    const button = $('#install');
-    if (!button) return;
-    const active = standalone();
-    button.hidden = active;
-    button.disabled = pending;
-    button.classList.add('is-smart-install');
-    button.textContent = deferredPrompt && !inApp ? '＋ 安裝到手機主畫面' : '＋ 安裝與使用說明';
-    const guide = $('#smart-install-guide');
-    if (guide) guide.hidden = active;
-  }
-
-  function createUi() {
-    document.head.insertAdjacentHTML('beforeend', `<style id="smart-install-style">${styles}</style>`);
-    document.body.insertAdjacentHTML('beforeend', `<dialog class="smart-install-dialog" id="smart-install-dialog" aria-labelledby="smart-install-title"><section class="smart-install-card"><button class="smart-install-close" id="smart-install-close" type="button" aria-label="關閉安裝說明">×</button><h2 id="smart-install-title">媽祖智慧打卡</h2><div id="smart-install-body"><p>安裝到手機主畫面，巡禮時更容易開啟本站。</p></div><div class="smart-install-actions"><button class="smart-install-primary" id="smart-install-primary" type="button">立即安裝／查看步驟</button><button class="smart-install-secondary" id="smart-install-later" type="button">稍後再說</button></div><p class="smart-install-status" id="smart-install-status" role="status" aria-live="polite"></p></section></dialog>`);
-    const guideHost = $('#guide .card');
-    guideHost?.insertAdjacentHTML('beforeend', `<section class="smart-install-guide" id="smart-install-guide" hidden aria-label="安裝說明"><h3>📱 安裝到手機主畫面</h3><p>Android 可使用 Chrome 的「安裝應用程式」；iPhone／iPad 請以 Safari 的分享選單選擇「加入主畫面」。社群 App 內建瀏覽器請先改用 Safari 或 Chrome。</p><button type="button" id="smart-install-guide-button">查看智慧安裝引導</button></section>`);
-    $('#install')?.addEventListener('click', () => { opener = $('#install'); primaryAction(); });
-    $('#smart-install-guide-button')?.addEventListener('click', () => { opener = $('#smart-install-guide-button'); primaryAction(); });
-    $('#smart-install-primary')?.addEventListener('click', primaryAction);
-    $('#smart-install-close')?.addEventListener('click', closeDialog);
-    $('#smart-install-later')?.addEventListener('click', () => { try { localStorage.setItem(STORAGE_KEY, '1'); } catch (_) {} closeDialog(); });
-    $('#smart-install-dialog')?.addEventListener('close', () => opener?.focus());
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDialog(); });
-  }
-
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    if (inApp || standalone()) return;
-    deferredPrompt = event;
-    sync();
-  });
-  window.addEventListener('appinstalled', () => {
-    deferredPrompt = null;
-    closeDialog();
-    sync();
-    $('#appStatus') && ($('#appStatus').textContent = '瀏覽器已回報安裝完成，可從主畫面開啟。');
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-    createUi();
-    sync();
-    const params = new URLSearchParams(location.search);
-    if (!standalone() && (params.get('install') === '1' || location.hash === '#install-guide')) {
-      $('#smart-install-guide')?.scrollIntoView({ block: 'center' });
-    }
-    if (mobile && !standalone() && params.get('install') !== '1') {
-      window.setTimeout(() => {
-        try { if (localStorage.getItem(STORAGE_KEY)) return; } catch (_) {}
-        openWelcome();
-      }, 700);
-    }
-    const mode = window.matchMedia('(display-mode: standalone)');
-    if (mode.addEventListener) mode.addEventListener('change', sync);
-  });
+  function primaryAction() { if (deferredPrompt && !inApp) return requestNativeInstall(); if (ios) return openGuide('ios'); if (inApp) return openGuide('inapp'); if (android && !isChrome) { renderChromeGuide(); return showDialog(); } return openGuide(android ? 'android' : 'other'); }
+  function renderWelcome() { const title = $('#smart-install-title'), body = $('#smart-install-body'); if (!title || !body) return; currentView = 'welcome'; title.textContent = '媽祖智慧打卡'; body.innerHTML = '<p>安裝到手機主畫面，巡禮時更容易開啟本站。</p><div class="smart-install-perks"><span>免下載商店 App</span><span>保留本機資料</span><span>可隨時使用網頁</span></div>'; setPrimary(true, deferredPrompt && !inApp ? '立即安裝媽祖打卡' : '查看安裝方式'); }
+  function syncGuide() { const g = $('#smart-install-guide'), s = $('#smart-install-guide-summary'), b = $('#smart-install-guide-button'); if (!g || !s || !b) return; g.hidden = standalone(); if (standalone()) return; if (deferredPrompt && !inApp) { s.textContent = '此瀏覽器已提供直接安裝功能。'; b.textContent = '立即安裝媽祖打卡'; } else if (ios) { s.textContent = 'iPhone／iPad 請以 Safari 的分享選單選擇「加入主畫面」。'; b.textContent = '查看 iPhone 安裝教學'; } else if (android && !isChrome && !inApp) { s.textContent = '此瀏覽器尚未提供直接安裝功能，可使用 Chrome 取得完整 App 體驗。'; b.textContent = '使用 Chrome 開啟'; } else if (android && isChrome) { s.textContent = 'Chrome 尚未提供系統安裝提示時，可查看手動安裝說明。'; b.textContent = '查看 Chrome 安裝說明'; } else if (inApp) { s.textContent = '社群 App 內建瀏覽器請先改用 Safari 或 Chrome。'; b.textContent = '查看外部瀏覽器引導'; } else { s.textContent = '支援安裝的瀏覽器會提供系統確認；其他瀏覽器仍可直接使用本站。'; b.textContent = '查看安裝說明'; } }
+  function sync() { const b = $('#install'); if (!b) return; const active = standalone(); b.hidden = active; b.disabled = pending; b.classList.add('is-smart-install'); b.textContent = deferredPrompt && !inApp ? '立即安裝媽祖打卡' : '＋ 安裝與使用說明'; syncGuide(); const d = $('#smart-install-dialog'); if (d?.open && deferredPrompt && !inApp && ['welcome','chrome-guide','guide-android'].includes(currentView)) renderWelcome(); }
+  function createUi() { document.head.insertAdjacentHTML('beforeend', `<style id="smart-install-style">${styles}</style>`); document.body.insertAdjacentHTML('beforeend', `<dialog class="smart-install-dialog" id="smart-install-dialog" aria-labelledby="smart-install-title"><section class="smart-install-card"><button class="smart-install-close" id="smart-install-close" type="button" aria-label="關閉安裝說明">×</button><h2 id="smart-install-title">媽祖智慧打卡</h2><div id="smart-install-body"><p>安裝到手機主畫面，巡禮時更容易開啟本站。</p></div><div class="smart-install-actions"><button class="smart-install-primary" id="smart-install-primary" type="button">查看安裝方式</button><button class="smart-install-secondary" id="smart-install-later" type="button">稍後再說</button></div><p class="smart-install-status" id="smart-install-status" role="status" aria-live="polite"></p></section></dialog>`); const guideHost = $('#guide .card'); const legacyAndroidHeading = [...(guideHost?.querySelectorAll('h3') || [])].find(node => node.textContent === 'Android 安裝方式'); if (legacyAndroidHeading) { legacyAndroidHeading.hidden = true; legacyAndroidHeading.nextElementSibling.hidden = true; } guideHost?.insertAdjacentHTML('beforeend', `<section class="smart-install-guide" id="smart-install-guide" hidden aria-label="安裝說明"><h3>📱 安裝到手機主畫面</h3><p id="smart-install-guide-summary"></p><button type="button" id="smart-install-guide-button">查看安裝說明</button><p class="smart-install-note">建議首次使用前完成安裝，並固定使用同一個瀏覽器或已安裝的 App，以保留您的巡禮紀錄。</p></section>`); $('#install')?.addEventListener('click', () => { opener = $('#install'); primaryAction(); }); $('#smart-install-guide-button')?.addEventListener('click', () => { opener = $('#smart-install-guide-button'); primaryAction(); }); $('#smart-install-primary')?.addEventListener('click', primaryAction); $('#smart-install-close')?.addEventListener('click', closeDialog); $('#smart-install-later')?.addEventListener('click', () => { try { localStorage.setItem(STORAGE_KEY, '1'); } catch (_) {} closeDialog(); }); $('#smart-install-dialog')?.addEventListener('close', () => opener?.focus()); document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); }); }
+  // Listener intentionally precedes DOMContentLoaded: retain the native event early.
+  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); if (inApp || standalone()) return; deferredPrompt = event; sync(); });
+  window.addEventListener('appinstalled', () => { deferredPrompt = null; closeDialog(); sync(); if ($('#appStatus')) $('#appStatus').textContent = '瀏覽器已回報安裝完成，可從主畫面開啟。'; });
+  document.addEventListener('DOMContentLoaded', () => { createUi(); sync(); const p = new URLSearchParams(location.search); if (!standalone() && (p.get('install') === '1' || location.hash === '#install-guide')) $('#smart-install-guide')?.scrollIntoView({ block: 'center' }); if (mobile && !standalone() && p.get('install') !== '1') window.setTimeout(() => { try { if (localStorage.getItem(STORAGE_KEY)) return; } catch (_) {} renderWelcome(); showDialog(); }, 700); const mode = window.matchMedia('(display-mode: standalone)'); if (mode.addEventListener) mode.addEventListener('change', sync); });
 })();
