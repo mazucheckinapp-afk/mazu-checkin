@@ -555,3 +555,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 線上 PASS：正式首頁 HTTP 200，`<head>` 內精確存在一個指定 `google-site-verification` meta；既有 canonical 與 Open Graph title 同時存在。`sitemap.xml` HTTP 200、XML 根節點與唯一正式 URL 正確，內容未改。
 - 正式識別維持 `V1.5.13`／`mazu-checkin-v53`，GoatCounter 與其他 App 功能、PWA cache、SEO 與 sitemap 未修改。Google Search Console 後台實際點選驗證／索引提交仍待教師操作，為 **NOT RUN**。
 - 回滾：建立一般新 commit 移除該 meta，維持 V1.5.13／v53；不得 force push 或清除使用者資料。
+
+### V1.5.14 Google Sheets／Apps Script 造訪統計（發布前）
+
+- 授權與基準：以最新 `origin/main` `48da093cff825e366a887c3c388db00864aeff4e`（V1.5.13／`mazu-checkin-v53`，含 Search Console meta）建立隔離 `codex/v1-5-14-sheets-counter`；原 `D:\mazu-checkin` 的未提交內容完全未觸碰。
+- 變更：移除 GoatCounter 前端程式與引用，新增 `visitor-counter.js`。正式網站只以 Apps Script 的 GET `action=read`／form-urlencoded POST `action=inc&rid=...` 取得伺服器確認的數字；rid 為本機保存 8 小時的隨機 `v_`＋32 小寫十六進位字元。面板切換不會計數；localhost、測試、自動化不執行。
+- 顯示與隱私：統計行置於共用「媽祖智慧打卡｜學生專題製作，非廟方官方服務」正上方，正數才顯示；零、無效、失敗或離線完全隱藏。隱私權政策改為 Sheets／Apps Script 與隨機 rid 說明，未傳送 App 內容。
+- 候選識別：`1.5.14`／`mazu-checkin-v54`；Service Worker 預快取新程式。完整稽核為 `V1.5.14_SHEETS_COUNTER_AUDIT.md`。
+- 本機 PASS：mock 跨網域 POST、並行、重複 rid、零／無效／離線隱藏、五種手機寬度／桌面、35 枚紀念章、問卷、既有資料與第36隔離回歸。正式 Apps Script 的無效 rid POST 回讀為 `INVALID_RID`，前後 count 均為 0，證明可讀回跨網域回應且未污染資料。
+- NOT RUN／PENDING：不以有效 rid 人為增加正式統計；正式正數顯示待自然有效造訪後確認。真實 iPhone、Android、LINE、已安裝 PWA 為 **NOT RUN**；Google Forms 接收端、智慧財產權與商標維持 **PENDING**。

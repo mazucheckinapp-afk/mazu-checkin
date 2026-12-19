@@ -15,8 +15,8 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 const stamps = JSON.parse(fs.readFileSync(path.join(root, 'images/stamps/stamp-manifest.json'), 'utf8'));
 
-assert.equal(version.version, '1.5.13');
-assert.equal(version.cacheVersion, 'mazu-checkin-v53');
+assert.equal(version.version, '1.5.14');
+assert.equal(version.cacheVersion, 'mazu-checkin-v54');
 assert.equal(manifest.name, '媽祖智慧打卡');
 assert.equal(manifest.short_name, '媽祖打卡');
 assert.equal(manifest.id, './'); assert.equal(manifest.scope, './'); assert.equal(manifest.start_url, './');
@@ -32,8 +32,8 @@ for (let number = 2; number <= 35; number += 1) {
   assert.equal(current, original, `${name} changed unexpectedly`);
 }
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-assert.match(sw, /const CACHE = 'mazu-checkin-v53';/);
-assert.match(sw, /'\.\/goatcounter\.js'/);
+assert.match(sw, /const CACHE = 'mazu-checkin-v54';/);
+assert.match(sw, /'\.\/visitor-counter\.js'/);
 assert.match(sw, /'\.\/research-survey\.js'/);
 assert.match(sw, /'\.\/assets\/nav-memorial-stamp\.svg'/);
 for (const icon of ['mazu-external-192.png', 'mazu-external-512.png', 'mazu-maskable-192.png', 'mazu-maskable-512.png', 'apple-touch-icon.png', 'favicon.ico', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png']) assert.ok(sw.includes(`'./icons/${icon}'`), `Missing icon in pre-cache: ${icon}`);
@@ -117,5 +117,5 @@ try {
   await image.screenshot({ path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v156-brand-stamp-final.png' });
   assert.deepEqual(errors, []);
   await context.close();
-  console.log(`PASS V1.5.13: aligned 24px navigation containers ${JSON.stringify(navLayout)}, survey configuration, GoatCounter cache integration, external icons, manifest, 34 protected hashes, cache and temple_01 render`);
+  console.log(`PASS V1.5.14: aligned 24px navigation containers ${JSON.stringify(navLayout)}, survey configuration, visitor-counter cache integration, external icons, manifest, 34 protected hashes, cache and temple_01 render`);
 } finally { await browser.close(); await new Promise(resolve=>server.close(resolve)); }

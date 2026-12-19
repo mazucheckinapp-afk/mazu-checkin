@@ -125,3 +125,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式產品 commit：`dd0477e401120da6b629c93e0a9aeffabb8dc4b6`；V1.5.13／v53 維持不變。GitHub Pages `main:/docs` 已建置完成。
 - 正式首頁 HTTP 200 的 `<head>` 含一個指定驗證 meta，canonical、Open Graph 與 sitemap 均已讀回正常；未改 GoatCounter 或 App 功能。
 - Google Search Console 後台點選「驗證」與後續索引提交需由教師登入後完成，維持 **NOT RUN**。如需撤回，採一般新 commit 移除 meta，不清除使用者資料。
+
+## V1.5.14 Google Sheets／Apps Script 累積造訪統計（發布前）
+
+- 基準為 V1.5.13／`mazu-checkin-v53` 的最新交接 commit `48da093cff825e366a887c3c388db00864aeff4e`；候選識別 `1.5.14`／`mazu-checkin-v54`。Search Console verification meta、SEO、sitemap、問卷、35 枚紀念章、GPS、IndexedDB 與第36隔離保持不變。
+- V1.5.13 的 GoatCounter runtime 已以 Google Sheets／Apps Script 取代。正式 App 單次載入以 GET `action=read`、form-urlencoded POST `action=inc&rid=...` 取伺服器確認數字；8 小時內復用隨機 rid，面板切換不增加統計。零、無效、失敗或離線不顯示文字。
+- 不使用 API 金鑰、JSON POST、`no-cors` 或本機加一預估；不傳送定位、照片、心得、打卡或其他 App 資料。完整驗證與回滾見 `V1.5.14_SHEETS_COUNTER_AUDIT.md`。
+- 隔離 mock 跨網域、並行、重複 rid、錯誤與版面回歸均為 PASS。正式端僅以無效 rid 驗證回應及拒絕機制，未進行有效 rid 寫入；真實正數顯示為 **PENDING**，真實手機／LINE／已安裝 PWA 為 **NOT RUN**，Google Forms 接收端、智慧財產權與商標為 **PENDING**。
