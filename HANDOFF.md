@@ -596,3 +596,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 未取得事件時：Chrome 保留手動安裝；非 Chrome Android 顯示「享受完整的 App 體驗」通用 Chrome 引導，含明確使用者點擊的 Chrome Intent、下載、複製網址及繼續網頁版備援。無法可靠判斷 Chrome 是否已安裝或跳轉成功。iPhone 安裝流程、Manifest identity、統計、GPS、問卷、35 枚紀念章及第36隔離未變。
 - 本機 PASS：模擬事件晚到、單次 prompt、Samsung 備援、關閉與 iPhone 原流程；V1.5.15 統計、V1.5.5 五種窄寬度／離線／正式與第36隔離、JS／JSON／Manifest 身分、印章清單與 diff 檢查。真實 Android Chrome、Samsung Internet、Google 搜尋 App、其他瀏覽器、LINE／Facebook／Instagram、iPhone Safari、已安裝 PWA 更新均為 **NOT RUN**。完整結果：`V1.5.16_SMART_INSTALL3_AUDIT.md`。
 - 下一步：僅由老師以候選進行 Android 真機矩陣驗收後，另行決定正式發布；直接回滾基準為 V1.5.15／v55／`24e5cc957ec7c8bd71f4e950a767e200ed539012`，未來回退採一般新 commit 與新 cache 名稱。
+
+### V1.5.16 Smart Install 3.0 正式發布與線上驗證
+
+- 發布產品 commit：`7aee5ef1de99e7ee641a9c2781aae9370070ae5c`，由 V1.5.15 發布紀錄 `bfd5962d67e7315c593199900f5db73667f99835` 以 non-force fast-forward 推送至 `origin/main`；GitHub Pages 來源維持 `main:/docs`。
+- 正式識別：`V1.5.16`／`mazu-checkin-v56`。線上讀回 PASS：`version.json`、`sw.js`、首頁 Smart Install 引用、`smart-install.js` 的完整正式網址／Chrome package／fallback，以及 Manifest 的 id、scope、start_url、short_name 均正確。
+- 本機發布前 PASS：V1.5.16 模擬 Smart Install、V1.5.15 統計回歸與 V1.5.5 正式／第36打卡、離線、五種窄寬與資料隔離回歸。未修改 GPS、紀念章、問卷、統計、品牌、SEO、iPhone 流程、Manifest identity 或 IndexedDB。
+- 真實 V1.5.16 Android Chrome、Samsung Internet、Google 搜尋 App、LINE／社群內建瀏覽器、Chrome Intent 失敗備援、iPhone Safari 與既有已安裝 PWA 升級均為 **NOT RUN**；不得以 V1.5.15 單機結果取代。本機原工作區的 70 項既有未提交／未追蹤內容未寫入。
+- 回滾：建立一般新 commit 回復 Smart Install 內容至 V1.5.15／v55／`24e5cc957ec7c8bd71f4e950a767e200ed539012` 並採用新的 Service Worker cache；不得 force push 或清除使用者資料。

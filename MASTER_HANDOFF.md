@@ -153,6 +153,12 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 公開版本、Service Worker、統計模組、SEO Search Console meta 和 sitemap 已驗證。正式正數畫面、有效 rid 寫入與真實 iPhone／Android／LINE／已安裝 PWA 為 **PENDING／NOT RUN**；不得為驗收灌入統計。
 - 回滾至 V1.5.14 時建立一般新 commit、保留 Search Console meta 並使用全新 cache key；不得 force push、清除 Google Sheets 或使用者資料。
 
+## 現行正式交接狀態｜V1.5.16（2026-12-19）
+
+- 正式產品 commit：`7aee5ef1de99e7ee641a9c2781aae9370070ae5c`；正式識別：`V1.5.16`／`mazu-checkin-v56`；以 non-force fast-forward 發布至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
+- Smart Install 以瀏覽器能力優先：standalone 隱藏推廣，任何有效原生事件直接安裝，非 Chrome Android 無事件顯示 Chrome 通用引導，Chrome 無事件保留手動備援，iPhone 原流程不變。正式網站已讀回版本、快取、完整 Intent、首頁模組引用與 Manifest identity。
+- 本機自動化與回歸為 PASS；V1.5.16 真實 Android Chrome、Samsung Internet、搜尋 App、LINE／社群、Chrome Intent 失敗、iPhone Safari 與已安裝 PWA 升級均為 **NOT RUN**。直接回滾基準：V1.5.15／v55／`24e5cc957ec7c8bd71f4e950a767e200ed539012`，必須一般新 commit 加新 cache，不得 force push 或清除資料。
+
 ## V1.5.16 Smart Install 3.0（本機候選，未發布）
 
 - 正式基準為 V1.5.15／`mazu-checkin-v55`／產品 `24e5cc957ec7c8bd71f4e950a767e200ed539012`、發布紀錄 `bfd5962d67e7315c593199900f5db73667f99835`；候選為 `1.5.16`／`mazu-checkin-v56`，僅在隔離 `codex/v1-5-16-smart-install3` 建立，未 push 或部署。
