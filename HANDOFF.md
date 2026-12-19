@@ -564,3 +564,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 候選識別：`1.5.14`／`mazu-checkin-v54`；Service Worker 預快取新程式。完整稽核為 `V1.5.14_SHEETS_COUNTER_AUDIT.md`。
 - 本機 PASS：mock 跨網域 POST、並行、重複 rid、零／無效／離線隱藏、五種手機寬度／桌面、35 枚紀念章、問卷、既有資料與第36隔離回歸。正式 Apps Script 的無效 rid POST 回讀為 `INVALID_RID`，前後 count 均為 0，證明可讀回跨網域回應且未污染資料。
 - NOT RUN／PENDING：不以有效 rid 人為增加正式統計；正式正數顯示待自然有效造訪後確認。真實 iPhone、Android、LINE、已安裝 PWA 為 **NOT RUN**；Google Forms 接收端、智慧財產權與商標維持 **PENDING**。
+
+### V1.5.14 正式發布與線上驗證
+
+- 發布時間：`2026-12-19 11:20:02 +08:00`。正式產品 commit：`5e54df1ccdaee4615a2bae7d22ff71db8e3e311d`；以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 來源保持 `main:/docs`。
+- 正式識別：`V1.5.14`／`mazu-checkin-v54`。公開 `version.json`、`sw.js`、`visitor-counter.js`、首頁與 sitemap 已讀回；Service Worker 預快取 visitor-counter，首頁不再載入 GoatCounter，Search Console meta 仍在 `<head>`。
+- 線上靜態驗證 PASS：`visitor-counter.js` 公開 SHA-256 為 `DFA3D9008D3709E5616435A0E277670EFE480E4B2BE502A12E44383B50613F09`，與產品 commit 內容一致；避免開啟正式 App 互動頁面，未新增有效統計。
+- PENDING／NOT RUN：正式 API 當次 read 仍為 0，待自然造訪後再驗證正數畫面；有效 rid 正式寫入未做（避免污染）；真實 iPhone、Android、LINE、已安裝 PWA 為 **NOT RUN**。Google Forms 接收端、智慧財產權與商標維持 **PENDING**。
+- 回滾：以一般新 commit 回復至 V1.5.13 產品 `b59baf5d19e5953d54f0074eedd7dc30470fe21e` 的統計實作，保留 Search Console meta，並使用新的 Service Worker cache 發行；不得 force push 或清除使用者資料。
