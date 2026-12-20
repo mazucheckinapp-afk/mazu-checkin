@@ -675,3 +675,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 響應式：角色依容器為 320–359px 約43%、360–389px 約46%、390–429px 約49%、430–480px 約52%，481px 以上使用 `clamp()`；保留 44 秒光束、5.6 秒呼吸／浮動、雙 3.8 秒光波、prefers-reduced-motion 與既有 IntersectionObserver／前景／面板暫停。
 - 候選識別：V1.6.5／`mazu-checkin-v62`。`docs/images/mazu-blessing.webp` 未變更（1254×1254、855,384 bytes、SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`）；35 枚紀念章無 Git diff。完整證據：`V1.6.5_GOLDEN_BLESSING_RESPONSIVE_AUDIT.md`。
 - 本機 PASS：語法／JSON／SW／diff、成就引擎、320／360／375／390／393／414／430／480／768／1024／1440px Chromium 截圖與無水平溢出、角色完整、文字／GPS 卡安全、面板暫停／恢復與減少動態效果。真實 iPhone／Android／LINE／已安裝 PWA／真機離線為 **NOT RUN**。
+
+### V1.6.5 媽祖金光祈福動畫・響應式版面優化｜正式發布與線上驗證
+
+- 發布時間：`2026-12-20 17:38:59 +08:00`。正式產品 commit：`5afd92062787147bd8e097e8d4ec44ea94368e99`；由 V1.6.4 發布紀錄 `6146b75426b03c0475f71c21e80ddeffc019e082` 以 non-force fast-forward 推送至 `origin/main`。GitHub Pages 來源維持 `main:/docs`，Pages build `1484803227` 狀態為 `built`。
+- 正式識別：V1.6.5／`mazu-checkin-v62`。正式站 HTTP 讀回首頁、`version.json`、`sw.js`、`golden-blessing.css`、`golden-blessing.js` 與 WebP 皆為 200；v62、雙容器圖層、V1.6.5 控制程式與首頁引用均正確。
+- 線上素材核對：WebP 回應為 `image/webp`、855,384 bytes、SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`，與保護來源一致。
+- NOT RUN：真實 iPhone／Android／LINE／已安裝 PWA 升級、真機離線、真機減少動態效果與背景／前景生命週期。直接回滾為 V1.6.4／v61／`e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`；回退時建立一般新 commit 並採用新 cache，不得 force push 或清除使用者資料。

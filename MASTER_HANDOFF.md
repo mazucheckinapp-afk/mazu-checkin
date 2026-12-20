@@ -231,3 +231,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 角色依容器寬度為約43%（320–359）、46%（360–389）、49%（390–429）、52%（430–480）與桌面 `clamp()`；頭飾、角色右側與光芒可自然出框但不造成水平捲動。原 lossless WebP 未改，SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`；35 枚紀念章無變更。
 - 候選識別：V1.6.5／`mazu-checkin-v62`。本機 Chromium 已逐張檢視 320／360／375／390／393／414／430／480／768／1024／1440px：角色臉部、笑容、合十手勢、圓角、文字、GPS 卡與操作均完整，無水平溢出；語法、成就引擎、生命週期、減少動態效果與預快取配置均 PASS。真實 iPhone／Android／LINE／已安裝 PWA／真機離線仍為 **NOT RUN**。完整證據見 `V1.6.5_GOLDEN_BLESSING_RESPONSIVE_AUDIT.md`。
 - 發布後回滾：以一般新 commit 回復 V1.6.4 產品內容並使用新 Service Worker cache；禁止 force push 或清除 IndexedDB、localStorage、照片、心得或打卡資料。
+
+## 現行正式交接狀態｜V1.6.5（2026-12-20）
+
+- 正式產品 commit：`5afd92062787147bd8e097e8d4ec44ea94368e99`；正式識別：V1.6.5／`mazu-checkin-v62`。於 `2026-12-20 17:38:59 +08:00` 以 non-force fast-forward 發布至 `origin/main`；GitHub Pages 維持 `main:/docs`，Pages build `1484803227` 已完成。
+- 線上 HTTP 讀回 PASS：首頁、`version.json`、`sw.js`、`golden-blessing.css`、`golden-blessing.js` 及 `images/mazu-blessing.webp` 均為 HTTP 200；正式版本、v62、雙容器圖層、控制程式與首頁引用正確。WebP 回應為 `image/webp`、855,384 bytes，SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`，與保護來源一致。
+- 原工作目錄的 70 項既有未提交／未追蹤內容未改動。真實 iPhone／Android／LINE／已安裝 PWA 升級、真機離線、真機減少動態效果與前景／背景生命週期仍為 **NOT RUN**。直接回滾為 V1.6.4／v61／`e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`；使用一般新 commit 與新 cache，禁止 force push 或清除資料。
