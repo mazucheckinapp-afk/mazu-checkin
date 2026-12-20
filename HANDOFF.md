@@ -688,3 +688,9 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 基準：V1.6.5／`mazu-checkin-v62`／產品 `5afd92062787147bd8e097e8d4ec44ea94368e99`、發布紀錄 `f500d8250965364f1855b1d3d067406b98959094`；動畫導入前的原始首頁視覺參考為 V1.6.3 產品 `18fe56aad3183f0d6482d6b679db80c31ca2c97d`。隔離 worktree：`codex/v1-6-6-original-hero`；原 `D:\mazu-checkin` 的既有未提交／未追蹤內容未寫入、未 reset、未 clean、未 stash。
 - 局部恢復：保留 V1.6.5 所有非動畫功能，恢復原始 `.hero` 紅金漸層、淡化燈籠、文字、圓角、留白與 RWD；移除動畫 CSS、JS、角色 WebP、首頁引用及 Service Worker 預快取。保留 App Logo、PWA 圖示、品牌、GPS、打卡、成就、問卷、統計、Smart Install、SEO、五項導覽與本機資料。
 - 候選識別：V1.6.6／`mazu-checkin-v63`。本機 PASS：320／360／375／390／414／430／480／768／1024／1440px Chromium 截圖、無水平溢出、無動畫 DOM／script、語法／JSON／SW、成就引擎與 35 枚紀念章無變更；真實 iPhone／Android／LINE／已安裝 PWA／真機離線為 **NOT RUN**。完整證據：`V1.6.6_ORIGINAL_HERO_RESTORE_AUDIT.md`。
+
+### V1.6.6 首頁原始視覺恢復與介面簡化｜正式發布與線上驗證
+
+- 發布時間：`2026-12-20 21:22:40 +08:00`。正式產品 commit：`5f751844d769c46214bd774ba5bd5197d1e07844`；由 V1.6.5 發布紀錄 `f500d8250965364f1855b1d3d067406b98959094` 以 non-force fast-forward 推送至 `origin/main`。GitHub Pages 來源保持 `main:/docs`，Pages build `1485338742` 狀態為 `built`。
+- 線上 PASS：首頁、`version.json`、`sw.js` 皆為 HTTP 200；正式識別為 V1.6.6／`mazu-checkin-v63`。首頁不再引用動畫 script，Service Worker 不再含動畫 CSS／JS／WebP；三項已移除的公開舊動畫資產均讀回 HTTP 404。
+- NOT RUN：真實 iPhone／Android／LINE／已安裝 PWA 升級、真機離線與資料保留。直接回滾基準為 V1.6.5／v62／`5afd92062787147bd8e097e8d4ec44ea94368e99`；回退採一般新 commit 與新 cache，不得 force push 或清除使用者資料。

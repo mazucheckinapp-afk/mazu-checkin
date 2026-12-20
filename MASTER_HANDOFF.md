@@ -244,3 +244,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 這是局部首頁恢復，並非整站 Git 回退：還原原始 `.hero` 紅金漸層、淡化燈籠、文字、圓角、留白與 RWD，移除 V1.6.4/1.6.5 專用動畫 CSS、JS、角色 WebP、首頁引用與 SW 預快取。所有非動畫功能、品牌、圖示、PWA 身分與使用者資料保持不變。
 - 候選識別：V1.6.6／`mazu-checkin-v63`。Chromium 逐張檢視 320／360／375／390／414／430／480／768／1024／1440px：原視覺恢復、無角色／動畫、無水平溢出；語法、版本、快取、成就引擎、35 枚印章與變更範圍皆 PASS。真實 iPhone／Android／LINE／已安裝 PWA／真機離線仍為 **NOT RUN**。詳見 `V1.6.6_ORIGINAL_HERO_RESTORE_AUDIT.md`。
 - 回滾：如需回復動畫，建立一般新 commit 回到 V1.6.5 產品 `5afd92062787147bd8e097e8d4ec44ea94368e99` 的相應內容，並使用新 cache；禁止 force push 或清除資料。
+
+## 現行正式交接狀態｜V1.6.6（2026-12-20）
+
+- 正式產品 commit：`5f751844d769c46214bd774ba5bd5197d1e07844`；正式識別：V1.6.6／`mazu-checkin-v63`。於 `2026-12-20 21:22:40 +08:00` 以 non-force fast-forward 發布至 `origin/main`，GitHub Pages 維持 `main:/docs`；Pages build `1485338742` 已完成。
+- 線上讀回 PASS：首頁、`version.json`、`sw.js` 均為 HTTP 200，正式版本與 v63 正確；首頁沒有動畫 script、Service Worker 沒有動畫資產，舊動畫 CSS、JS、WebP 均為 HTTP 404。原紅金 hero 漸層、淡化燈籠、文字排列、圓角與留白恢復為動畫導入前的 V1.6.3 設計。
+- 原工作目錄既有未提交／未追蹤內容未改動。真實 iPhone／Android／LINE／已安裝 PWA 升級、真機離線與資料保留仍為 **NOT RUN**。直接回滾為 V1.6.5／v62／`5afd92062787147bd8e097e8d4ec44ea94368e99`，須用一般新 commit 與新 cache；禁止 force push 或清除資料。
