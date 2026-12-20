@@ -191,3 +191,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式產品 commit：`7dc40af543a2661d7d6422a222274eea3d906cb3`；發布紀錄：`76e64d271772c8a6bf19cc167cd231f34ce98bd7`；正式識別：V1.6.1／`mazu-checkin-v58`。以 non-force fast-forward 發布至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
 - 成就介面以單一持續狀態提供上／下收合操作，更新 `aria-expanded` 且重新計算後仍可運作。公開說明已移除指定內部備註；三個指定宮廟原始 notes 保留，僅不產生 UI 標籤容器。
 - 線上 HTTP 讀回版本、v58、成就腳本、探索腳本及 Manifest identity 為 PASS；真實 iPhone／Android／社群／已安裝 PWA、Web Share、下載、真機離線與既有裝置資料升級仍為 **NOT RUN**。直接回滾：V1.6.0／v57／`a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`，以一般新 commit 與新 cache 回復，不得 force push 或清除資料。
+
+## V1.6.2 雙平台手機安裝說明完善（2026-12-20）
+
+- 正式基準為 V1.6.1／v58／產品 `7dc40af543a2661d7d6422a222274eea3d906cb3`、發布紀錄 `5449f80dbb81581fbc20321aec214619ed266b75`；在隔離 `codex/v1-6-2-install-copy` 完成。
+- iPhone Safari 安裝說明與 Smart Install 3.0 原有按鈕／能力判斷完全保留。Android 說明置於 iPhone 與拍照打卡之間，包含 Google Chrome 直接安裝、Chrome 右上角選單與 LINE／不支援瀏覽器的 Chrome 引導。
+- 目標識別：V1.6.2／`mazu-checkin-v59`。桌面、320–430px、離線、Smart Install、統計、問卷、成就與正式／第36隔離自動化回歸為 PASS；真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**。回滾採一般新 commit 回復 V1.6.1 並使用新 cache，不得 force push 或清除資料。
