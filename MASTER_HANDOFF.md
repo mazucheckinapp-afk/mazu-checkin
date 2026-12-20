@@ -217,3 +217,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 教師指定原型 `D:\下載\mazu-golden-blessing-preview-v3.html` 已存在；僅擷取其內嵌透明 PNG 角色，轉為 lossless WebP `docs/images/mazu-blessing.webp`（1254×1254、SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`），不重新生成、翻轉或裁切，也未帶入原型示意數據。
 - 首頁以獨立非互動裝飾層取代燈籠：角色在金光前方，標題與按鈕在更高層；有 44 秒光束、5.6 秒呼吸／浮動與雙 3.8 秒光波。`prefers-reduced-motion` 會關閉效果；背景、不可視與非探索面板依 Page Visibility、IntersectionObserver 及 `mazu-panel-change` 暫停。
 - 目標識別：V1.6.4／`mazu-checkin-v61`；CSS、控制程式及 WebP 納入 Service Worker 預快取。320～430px 與桌面 Chromium、語法、成就引擎、無水平溢出、面板暫停／恢復及 35 枚印章無變更為 PASS。真實 iPhone／Android／LINE／已安裝 PWA 與真機離線仍為 **NOT RUN**；詳見 `V1.6.4_GOLDEN_BLESSING_AUDIT.md`。
+
+## 現行正式交接狀態｜V1.6.4（2026-12-20）
+
+- 正式產品 commit：`e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`；正式識別：V1.6.4／`mazu-checkin-v61`。於 `2026-12-20 16:52:00 +08:00` 以 non-force fast-forward 發布至 `origin/main`，GitHub Pages 維持 `main:/docs`；Pages workflow `50604171001` 結果成功。
+- 線上 HTTP 讀回 PASS：`version.json` 為 1.6.4／v61，`sw.js` 預快取 `golden-blessing.css`、`golden-blessing.js` 與 `images/mazu-blessing.webp`；三個資產均為 200，正式 WebP 的 SHA-256 為 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`，與產品 commit 一致。
+- 未變更 GPS、打卡、成就、安裝、問卷、統計、35枚印章、正式／第36隔離、IndexedDB、Manifest、SEO 或圖示。真實 iPhone／Android／LINE／已安裝 PWA、真機離線、減少動態效果與生命週期仍為 **NOT RUN**。直接回滾：V1.6.3／v60／`18fe56aad3183f0d6482d6b679db80c31ca2c97d`，一般新 commit 加新 cache，不得 force push 或清除資料。

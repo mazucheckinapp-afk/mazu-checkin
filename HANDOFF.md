@@ -648,6 +648,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 候選識別：V1.6.4／`mazu-checkin-v61`。動畫為獨立 CSS 裝飾層，含 44 秒光束旋轉、5.6 秒呼吸與浮動、雙 3.8 秒光波；`prefers-reduced-motion`、Page Visibility、IntersectionObserver 與既有面板事件均可暫停。CSS、控制程式與 WebP 均列入 v61 預快取。
 - 本機 PASS：JS／JSON／SW／whitespace、成就引擎回歸、320／360／375／390／430px 無水平溢出、桌面 Chromium、文字／GPS／操作不遮擋、面板切換暫停與回首頁恢復、35枚印章無變更。真實 iPhone／Android／LINE／已安裝 PWA 升級與真機離線為 **NOT RUN**。詳見 `V1.6.4_GOLDEN_BLESSING_AUDIT.md`。
 
+### V1.6.4 媽祖金光祈福動畫｜正式發布與線上驗證
+
+- 發布時間：`2026-12-20 16:52:00 +08:00`。正式產品 commit：`e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`，由 V1.6.3 正式 `da474db62b4541afd2772f2b3071ba8c78b183b3` 以 non-force fast-forward 推送至 `origin/main`；GitHub Pages 來源維持 `main:/docs`。
+- 正式識別：V1.6.4／`mazu-checkin-v61`。Pages workflow `50604171001` 已成功完成；公開 HTTP 讀回 `version.json`、`sw.js`、首頁控制程式引用、CSS、JS 與 WebP 均為 200。正式 WebP 為 `image/webp`、855,384 bytes，SHA-256 與產品內容一致：`C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`。
+- 線上靜態 PASS：v61 預快取列出 CSS／JS／WebP，首頁引用控制程式；CSS 含 44 秒光束、5.6 秒呼吸／浮動與減少動態效果規則。未開啟正式 App 互動頁面，不會為驗收寫入使用者資料或人為增加造訪統計。
+- NOT RUN：真實 iPhone／Android／LINE／已安裝 PWA 更新、真機 `prefers-reduced-motion`、真機背景／前景與離線重載。直接回滾基準：V1.6.3／v60／`18fe56aad3183f0d6482d6b679db80c31ca2c97d`；如需回退，建立一般新 commit 並採用新 cache，不得 force push 或清除本機資料。
+
 ### V1.6.1 智慧巡禮成就介面修正
 
 - 基準：V1.6.0 正式產品 `a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`、發布紀錄 `4d5b13ca60032bddf32ecad2730c5cd5442a43c0`。隔離 worktree `codex/v1-6-1-achievement-ui`；原 `D:\mazu-checkin` 的既有未提交／未追蹤內容未寫入。
