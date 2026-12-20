@@ -626,6 +626,14 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 正式識別：V1.6.2／`mazu-checkin-v59`。本機 PASS：桌面、320／360／375／390／430px、離線、正式／第36隔離、統計、問卷、成就與 Smart Install 模擬回歸。真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**。
 - 回滾：一般新 commit 回復 V1.6.1 產品內容並使用新的 cache key；不得 force push 或清除使用者資料。
 
+### V1.6.3 Google 搜尋品牌識別與 SEO 優化
+
+- 基準：V1.6.2 產品 `6390a677c52a43770f9b0663d82e7292e0722e83`、發布紀錄 `2664450b67bc078fb0793006dbcfbbc29c11807a`；隔離 worktree `codex/v1-6-3-seo`。原 `D:\mazu-checkin` 的 70 項既有未提交／未追蹤內容未寫入。
+- 修改：首頁 title、description、Open Graph title／site name／description／locale 更新為「媽祖智慧打卡｜朝聖之路」；canonical、Google Search Console verification、OG image 與 PWA Manifest identity 保留。新增既有 192×192 品牌 PNG 的 favicon link，不重製圖示。
+- 根網域稽核：`https://mazucheckinapp-afk.github.io/` 與其 `/favicon.ico`、`/robots.txt` 目前皆為 HTTP 404；專案子路徑首頁與 sitemap 為 HTTP 200。Google 規範不支援以子目錄指定獨立站名／favicon，根網域品牌入口需另案授權建立，未在本次新增 Repository 或變更網址。
+- 正式識別：V1.6.3／`mazu-checkin-v60`。本機 PASS：SEO metadata、favicon 192px、canonical／sitemap／驗證標記、Manifest identity、桌面／窄寬與既有功能回歸。Google 實際搜尋結果重新處理、真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**；智慧財產權與商標維持 **PENDING**。
+- 回滾：一般新 commit 回復 V1.6.2 產品內容並使用新的 cache key；不得 force push 或清除使用者資料。
+
 ### V1.6.1 智慧巡禮成就介面修正
 
 - 基準：V1.6.0 正式產品 `a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`、發布紀錄 `4d5b13ca60032bddf32ecad2730c5cd5442a43c0`。隔離 worktree `codex/v1-6-1-achievement-ui`；原 `D:\mazu-checkin` 的既有未提交／未追蹤內容未寫入。

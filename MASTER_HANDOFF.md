@@ -197,3 +197,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式基準為 V1.6.1／v58／產品 `7dc40af543a2661d7d6422a222274eea3d906cb3`、發布紀錄 `5449f80dbb81581fbc20321aec214619ed266b75`；在隔離 `codex/v1-6-2-install-copy` 完成。
 - iPhone Safari 安裝說明與 Smart Install 3.0 原有按鈕／能力判斷完全保留。Android 說明置於 iPhone 與拍照打卡之間，包含 Google Chrome 直接安裝、Chrome 右上角選單與 LINE／不支援瀏覽器的 Chrome 引導。
 - 目標識別：V1.6.2／`mazu-checkin-v59`。桌面、320–430px、離線、Smart Install、統計、問卷、成就與正式／第36隔離自動化回歸為 PASS；真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**。回滾採一般新 commit 回復 V1.6.1 並使用新 cache，不得 force push 或清除資料。
+
+## V1.6.3 Google 搜尋品牌識別與 SEO 優化（2026-12-20）
+
+- 正式基準為 V1.6.2／v59／產品 `6390a677c52a43770f9b0663d82e7292e0722e83`、發布紀錄 `2664450b67bc078fb0793006dbcfbbc29c11807a`；隔離 `codex/v1-6-3-seo` 開發。
+- 網頁 title 與 OG title 採「媽祖智慧打卡｜朝聖之路」；description 同步教師指定文案，新增 OG site name／locale 與既有 192px 品牌 PNG favicon 引用。Canonical、Search Console verification、OG image、Apple Touch Icon、Manifest id／scope／start_url／short name 均不變。
+- 根網域 `mazucheckinapp-afk.github.io` 目前 HTTP 404，沒有根 favicon 或 robots；Google 對站名與 favicon 以 hostname 而非子目錄處理，故本 Repo 的 `/mazu-checkin/` metadata 無法保證改變搜尋結果。建立根網域品牌入口是後續候選方案，需另行授權；本次未建立 Repository、搬遷網址或改變 Service Worker scope。
+- 目標識別：V1.6.3／`mazu-checkin-v60`。本機 metadata／資產／功能回歸為 PASS；Google 重新檢索、真實裝置與社群為 **NOT RUN**，智慧財產權／商標為 **PENDING**。回滾採一般新 commit 回復 V1.6.2 並使用新 cache，不得 force push 或清除資料。
