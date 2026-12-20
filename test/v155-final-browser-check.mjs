@@ -43,6 +43,12 @@ try {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller && window.mazuPilgrimage?.getState?.().journey));
+  await page.locator('[data-panel="guide"]').click();
+  const installGuide = page.locator('#guide > .section-head + .card');
+  await page.waitForFunction(() => document.querySelector('#guide > .section-head + .card')?.textContent.includes('建議使用 Google Chrome 開啟本站'));
+  assert.equal(await installGuide.textContent().then(text => text.includes('iPhone 安裝方式') && text.includes('Android 安裝方式') && text.includes('建議使用 Google Chrome 開啟本站') && text.includes('Chrome 右上角「⋮」選單') && text.includes('LINE 內建瀏覽器')), true, 'dual-platform install copy');
+  assert.deepEqual(await page.locator('#guide > .section-head + .card > h3').allTextContents(), ['iPhone 安裝方式', 'Android 安裝方式', '拍照打卡'], 'install guide order');
+  await page.locator('[data-panel="explore"]').click();
   for (const width of [320,360,375,390,430]) {
     await page.setViewportSize({width,height:844});
     await checkNoHorizontalOverflow(page, `${width}px page`);

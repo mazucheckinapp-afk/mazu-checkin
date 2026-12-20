@@ -24,6 +24,29 @@ if (surveyButton && researchSurvey?.enabled) {
 }
 const usageNotice = document.querySelector('.notice');
 if (usageNotice) usageNotice.textContent = '開啟「開始巡禮」並保留此頁在前景，即可收到已開放站點的 300 公尺接近提醒；進入 50 公尺內才可拍照打卡。鎖屏或切換到其他 App 時，定位提醒會暫停。';
+function completeMobileInstallGuide() {
+  const guide = document.querySelector('#guide > .section-head + .card');
+  if (!guide) return;
+  const headings = [...guide.querySelectorAll(':scope > h3')];
+  const iphone = headings.find(node => node.textContent === 'iPhone 安裝方式');
+  const photo = headings.find(node => node.textContent === '拍照打卡');
+  const legacyAndroid = headings.find(node => node.textContent === 'Android 安裝方式');
+  if (!iphone || !photo) return;
+  const iphoneText = iphone.nextElementSibling;
+  legacyAndroid?.nextElementSibling?.remove();
+  legacyAndroid?.remove();
+  const androidHeading = document.createElement('h3'); androidHeading.textContent = 'Android 安裝方式';
+  const androidCopy = [
+    '建議使用 Google Chrome 開啟本站，點選網站內的安裝按鈕，並依照系統提示完成安裝。',
+    '也可透過 Chrome 右上角「⋮」選單，選擇「安裝應用程式」或「加到主畫面」，依畫面提示完成安裝。',
+    '若使用 LINE 內建瀏覽器或其他不支援完整安裝的瀏覽器，請依本站安裝指引使用 Chrome 開啟。'
+  ].map(text => { const paragraph = document.createElement('p'); paragraph.textContent = text; return paragraph; });
+  guide.insertBefore(iphone, photo);
+  if (iphoneText) guide.insertBefore(iphoneText, photo);
+  guide.insertBefore(androidHeading, photo);
+  androidCopy.forEach(paragraph => guide.insertBefore(paragraph, photo));
+}
+document.addEventListener('DOMContentLoaded', () => window.setTimeout(completeMobileInstallGuide, 0), { once: true });
 const gpsRules = window.mazuGpsStateMachine?.defaults || { reminderRadius: 300, reminderRearmRadius: 350, reminderRearmDelayMs: 60000, checkinRadius: 50, maxAccuracy: 30, maxLocationAgeMs: 30000 };
 const radius = gpsRules.checkinRadius;
 const maxAccuracy = gpsRules.maxAccuracy;
