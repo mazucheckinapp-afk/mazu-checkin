@@ -667,3 +667,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 正式產品 commit：`7dc40af543a2661d7d6422a222274eea3d906cb3`；正式發布紀錄 commit：`76e64d271772c8a6bf19cc167cd231f34ce98bd7`。以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 保持 `main:/docs`。
 - 線上 PASS：公開無參數 URL 已讀回 V1.6.1／`mazu-checkin-v58`、`achievement-ui.js`、`pilgrimage.js`、成就引擎與 Manifest identity；指定公開句子不存在，上下收合控制、ARIA 狀態與三張卡片的 UI 層 notes 排除邏輯已部署。
 - NOT RUN：真實 iPhone／Android、LINE／Threads／Instagram、Web Share、下載、真機離線、已安裝 PWA 升級及既有裝置資料保留。回滾直接基準為 V1.6.0／v57／`a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`，採一般新 commit 與新 cache，不得 force push 或清除資料。
+
+### V1.6.5 媽祖金光祈福動畫・響應式版面優化（發布前）
+
+- 基準：V1.6.4 正式發布紀錄 `6146b75426b03c0475f71c21e80ddeffc019e082`；直接產品回滾基準 `e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`／`mazu-checkin-v61`。隔離 worktree：`codex/v1-6-5-golden-blessing-responsive`；原 `D:\mazu-checkin` 的 70 項既有未提交／未追蹤內容未寫入、未 reset、未 clean、未 stash。
+- 根因：V1.6.4 的整卡文字輔助漸層在 z-index 2，位於較低層角色上方，因而覆蓋角色臉部與合十手勢。V1.6.5 改為外層出框、內層背景裁切；背景卡 z0、文字 wash z2、角色 z3、文字 z4，並讓文字使用獨立寬度避免實體重疊。
+- 響應式：角色依容器為 320–359px 約43%、360–389px 約46%、390–429px 約49%、430–480px 約52%，481px 以上使用 `clamp()`；保留 44 秒光束、5.6 秒呼吸／浮動、雙 3.8 秒光波、prefers-reduced-motion 與既有 IntersectionObserver／前景／面板暫停。
+- 候選識別：V1.6.5／`mazu-checkin-v62`。`docs/images/mazu-blessing.webp` 未變更（1254×1254、855,384 bytes、SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`）；35 枚紀念章無 Git diff。完整證據：`V1.6.5_GOLDEN_BLESSING_RESPONSIVE_AUDIT.md`。
+- 本機 PASS：語法／JSON／SW／diff、成就引擎、320／360／375／390／393／414／430／480／768／1024／1440px Chromium 截圖與無水平溢出、角色完整、文字／GPS 卡安全、面板暫停／恢復與減少動態效果。真實 iPhone／Android／LINE／已安裝 PWA／真機離線為 **NOT RUN**。

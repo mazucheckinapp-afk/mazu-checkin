@@ -1,4 +1,4 @@
-/* V1.6.4: pauses a purely decorative animation outside the active visible homepage. */
+/* V1.6.5: v3-derived decorative layers pause outside the active visible homepage. */
 (() => {
   'use strict';
 
@@ -6,15 +6,19 @@
     const hero = document.querySelector('.hero');
     if (!hero || hero.querySelector('.golden-blessing')) return;
     const versionTag = document.querySelector('.tag');
-    if (versionTag) versionTag.textContent = 'V1.6.4';
+    if (versionTag) versionTag.textContent = 'V1.6.5';
     if (!document.querySelector('link[href="./golden-blessing.css"]')) {
       const stylesheet = document.createElement('link');
       stylesheet.rel = 'stylesheet';
       stylesheet.href = './golden-blessing.css';
       document.head.append(stylesheet);
     }
+    const content = document.createElement('div');
+    content.className = 'golden-blessing__content';
+    while (hero.firstChild) content.appendChild(hero.firstChild);
     hero.classList.add('has-golden-blessing');
-    hero.insertAdjacentHTML('beforeend', '<div class="golden-blessing" aria-hidden="true"><span class="golden-blessing__halo"></span><span class="golden-blessing__rays"></span><span class="golden-blessing__wave"></span><span class="golden-blessing__wave golden-blessing__wave--second"></span><img class="golden-blessing__mascot" src="./images/mazu-blessing.webp" alt=""></div>');
+    hero.append(content);
+    hero.insertAdjacentHTML('afterbegin', '<div class="golden-blessing__card" aria-hidden="true"></div><div class="golden-blessing__wash" aria-hidden="true"></div><div class="golden-blessing" aria-hidden="true"><span class="golden-blessing__halo"></span><span class="golden-blessing__rays"></span><span class="golden-blessing__wave"></span><span class="golden-blessing__wave golden-blessing__wave--second"></span><img class="golden-blessing__mascot" src="./images/mazu-blessing.webp" alt=""></div>');
 
     let heroVisible = false;
     const isExploreActive = () => document.querySelector('.bottom [data-panel="explore"]')?.classList.contains('active') !== false;

@@ -1,21 +1,27 @@
-/* V1.6.4: decorative only; the hero content remains the interactive layer. */
+/* V1.6.5: v3-derived two-layer hero. Overflow belongs to the outer hero; the card clips only its own background. */
 html,body{overflow-x:clip}
-.hero.has-golden-blessing{isolation:isolate;overflow:visible;min-height:250px}
+.hero.has-golden-blessing{position:relative;isolation:isolate;container-type:inline-size;overflow:visible;min-height:250px;padding:0;background:transparent;box-shadow:none;color:#fff}
 .hero.has-golden-blessing:after{content:none}
-.hero.has-golden-blessing:before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(173,72,64,.96) 0 51%,rgba(191,93,72,.79) 61%,rgba(210,119,88,0) 78%)}
-.hero.has-golden-blessing>.eyebrow,.hero.has-golden-blessing>h1,.hero.has-golden-blessing>p,.hero.has-golden-blessing>#install{position:relative;z-index:3;max-width:72%}
-.golden-blessing{position:absolute;z-index:1;top:-24px;right:-30px;width:clamp(238px,78%,300px);height:calc(100% + 30px);pointer-events:none;user-select:none}
-.golden-blessing__halo,.golden-blessing__rays,.golden-blessing__wave{position:absolute;left:50%;top:45%;width:180%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
-.golden-blessing__halo{background:radial-gradient(circle,rgba(255,248,204,.70) 0 10%,rgba(255,211,93,.37) 25%,rgba(255,197,66,.12) 49%,transparent 71%);filter:blur(2px);animation:golden-halo-glow 5.6s ease-in-out infinite}
-.golden-blessing__rays{background:repeating-conic-gradient(from 0deg,rgba(255,244,182,.0) 0 9deg,rgba(255,246,192,.31) 11deg 15deg,rgba(255,218,96,.0) 18deg 30deg);mix-blend-mode:screen;animation:golden-rays-turn 44s linear infinite}
-.golden-blessing__wave{border:2px solid rgba(255,238,166,.72);box-shadow:0 0 18px rgba(255,204,73,.42),inset 0 0 17px rgba(255,243,190,.30);animation:golden-wave-outward 3.8s ease-out infinite}
+.golden-blessing__card{position:absolute;z-index:0;inset:0;overflow:hidden;border-radius:26px;background:linear-gradient(120deg,#a7473e 0%,#ce755b 62%,#eeb17d 100%);box-shadow:0 12px 30px #ab5a4b27}
+.golden-blessing__content{position:relative;z-index:4;min-height:250px;padding:30px 25px}
+.golden-blessing__content>.eyebrow,.golden-blessing__content>h1,.golden-blessing__content>p,.golden-blessing__content>#install{position:relative;z-index:1;max-width:60%}
+.golden-blessing__wash{position:absolute;z-index:2;inset:0 auto 0 0;width:68%;pointer-events:none;background:linear-gradient(90deg,rgba(154,58,51,.42) 0%,rgba(167,69,56,.20) 64%,rgba(184,88,65,0) 100%)}
+.golden-blessing{position:absolute;top:-26px;right:-8px;width:43cqi;min-width:122px;aspect-ratio:1;pointer-events:none;user-select:none}
+.golden-blessing__halo,.golden-blessing__rays,.golden-blessing__wave{position:absolute;z-index:0;left:50%;top:45%;width:180%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.golden-blessing__halo{background:radial-gradient(circle,rgba(255,252,229,.82) 0%,rgba(255,243,183,.69) 16%,rgba(255,215,101,.44) 34%,rgba(255,195,72,.13) 51%,transparent 69%);filter:blur(2px);animation:golden-halo-glow 5.6s ease-in-out infinite}
+.golden-blessing__rays{background:repeating-conic-gradient(from 8deg,rgba(255,248,201,.55) 0deg,rgba(255,231,159,.27) 5deg,transparent 11deg,transparent 22deg);mask-image:radial-gradient(circle,transparent 6%,#000 28%,#000b 43%,transparent 70%);-webkit-mask-image:radial-gradient(circle,transparent 6%,#000 28%,#000b 43%,transparent 70%);mix-blend-mode:screen;animation:golden-rays-turn 44s linear infinite}
+.golden-blessing__wave{background:radial-gradient(circle,transparent 20%,rgba(255,245,201,.13) 28%,rgba(255,237,165,.47) 34%,rgba(255,214,125,.33) 40%,transparent 56%);animation:golden-wave-outward 3.8s ease-out infinite;opacity:0}
 .golden-blessing__wave--second{animation-delay:-1.9s}
-.golden-blessing__mascot{position:absolute;z-index:2;right:0;top:0;width:100%;height:auto;display:block;object-fit:contain;filter:drop-shadow(0 8px 11px rgba(95,35,19,.18));animation:golden-mascot-float 5.6s ease-in-out infinite}
+.golden-blessing__mascot{position:absolute;z-index:3;inset:0;width:100%;height:100%;display:block;object-fit:contain;opacity:1;filter:drop-shadow(0 6px 6px rgba(161,75,44,.25));animation:golden-mascot-float 5.6s ease-in-out infinite}
 .golden-blessing-paused .golden-blessing *{animation-play-state:paused!important}
-@keyframes golden-halo-glow{0%,100%{opacity:.66;transform:translate(-50%,-50%) scale(.93)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes golden-halo-glow{0%,100%{opacity:.65;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
 @keyframes golden-rays-turn{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@keyframes golden-wave-outward{0%{opacity:.76;transform:translate(-50%,-50%) scale(.34)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@keyframes golden-wave-outward{0%{transform:translate(-50%,-50%) scale(.42);opacity:0}13%{opacity:.85}100%{transform:translate(-50%,-50%) scale(1.38);opacity:0}}
 @keyframes golden-mascot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media (min-width:750px){.hero.has-golden-blessing>.eyebrow,.hero.has-golden-blessing>h1,.hero.has-golden-blessing>p,.hero.has-golden-blessing>#install{max-width:57%}.golden-blessing{right:-24px;width:300px}}
-@media (max-width:360px){.golden-blessing{right:-40px;width:245px}.hero.has-golden-blessing>.eyebrow,.hero.has-golden-blessing>h1,.hero.has-golden-blessing>p,.hero.has-golden-blessing>#install{max-width:72%}}
+@container (max-width:359px){.golden-blessing__content>h1{max-width:72%;margin-top:32px}.golden-blessing__content>p,.golden-blessing__content>#install{max-width:65%}}
+@container (min-width:360px){.golden-blessing{width:46cqi;right:-10px}.golden-blessing__content>.eyebrow,.golden-blessing__content>h1,.golden-blessing__content>p,.golden-blessing__content>#install{max-width:58%}}
+@container (min-width:360px) and (max-width:429px){.golden-blessing__content>h1{max-width:65%}}
+@container (min-width:390px){.golden-blessing{width:49cqi;right:-12px}.golden-blessing__content>.eyebrow,.golden-blessing__content>h1,.golden-blessing__content>p,.golden-blessing__content>#install{max-width:56%}}
+@container (min-width:430px){.golden-blessing{width:52cqi;right:-14px}.golden-blessing__content>.eyebrow,.golden-blessing__content>h1,.golden-blessing__content>p,.golden-blessing__content>#install{max-width:54%}}
+@container (min-width:481px){.golden-blessing{width:clamp(220px,38cqi,320px);right:-24px}.golden-blessing__content{padding:42px}.golden-blessing__content>.eyebrow,.golden-blessing__content>h1,.golden-blessing__content>p,.golden-blessing__content>#install{max-width:56%}}
 @media (prefers-reduced-motion:reduce){.golden-blessing__halo,.golden-blessing__rays,.golden-blessing__wave,.golden-blessing__mascot{animation:none!important}.golden-blessing__wave{display:none}}

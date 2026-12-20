@@ -223,3 +223,11 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式產品 commit：`e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`；正式識別：V1.6.4／`mazu-checkin-v61`。於 `2026-12-20 16:52:00 +08:00` 以 non-force fast-forward 發布至 `origin/main`，GitHub Pages 維持 `main:/docs`；Pages workflow `50604171001` 結果成功。
 - 線上 HTTP 讀回 PASS：`version.json` 為 1.6.4／v61，`sw.js` 預快取 `golden-blessing.css`、`golden-blessing.js` 與 `images/mazu-blessing.webp`；三個資產均為 200，正式 WebP 的 SHA-256 為 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`，與產品 commit 一致。
 - 未變更 GPS、打卡、成就、安裝、問卷、統計、35枚印章、正式／第36隔離、IndexedDB、Manifest、SEO 或圖示。真實 iPhone／Android／LINE／已安裝 PWA、真機離線、減少動態效果與生命週期仍為 **NOT RUN**。直接回滾：V1.6.3／v60／`18fe56aad3183f0d6482d6b679db80c31ca2c97d`，一般新 commit 加新 cache，不得 force push 或清除資料。
+
+## V1.6.5 媽祖金光祈福動畫・響應式版面優化（發布前，2026-12-20）
+
+- 基準：V1.6.4／`mazu-checkin-v61`，產品 `e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`、發布紀錄 `6146b75426b03c0475f71c21e80ddeffc019e082`。隔離 worktree `codex/v1-6-5-golden-blessing-responsive`；原 `D:\mazu-checkin` 的 70 項既有未提交／未追蹤內容完整保留。
+- V1.6.4 的全卡文字漸層 z-index 高於角色，會遮住臉部與雙手。候選改用外層出框／內層背景裁切：背景卡 z0、文字 wash z2、角色 z3、文字 z4；文字採獨立寬度，避免用單純 z-index 處理實際排版。
+- 角色依容器寬度為約43%（320–359）、46%（360–389）、49%（390–429）、52%（430–480）與桌面 `clamp()`；頭飾、角色右側與光芒可自然出框但不造成水平捲動。原 lossless WebP 未改，SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`；35 枚紀念章無變更。
+- 候選識別：V1.6.5／`mazu-checkin-v62`。本機 Chromium 已逐張檢視 320／360／375／390／393／414／430／480／768／1024／1440px：角色臉部、笑容、合十手勢、圓角、文字、GPS 卡與操作均完整，無水平溢出；語法、成就引擎、生命週期、減少動態效果與預快取配置均 PASS。真實 iPhone／Android／LINE／已安裝 PWA／真機離線仍為 **NOT RUN**。完整證據見 `V1.6.5_GOLDEN_BLESSING_RESPONSIVE_AUDIT.md`。
+- 發布後回滾：以一般新 commit 回復 V1.6.4 產品內容並使用新 Service Worker cache；禁止 force push 或清除 IndexedDB、localStorage、照片、心得或打卡資料。
