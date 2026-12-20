@@ -618,3 +618,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 正式識別：V1.6.0／`mazu-checkin-v57`。公開正式無參數 URL 已驗證版本、v57、三個成就模組、三張正式 WebP、首頁引用、五項導覽保留、Smart Install、統計、問卷與 Manifest identity 均正確。
 - 本機 PASS：舊有效打卡成就重算、35筆解鎖三項、PNG 圖卡、未解鎖無分享、第36排除、儀式與問卷順序、Smart Install、統計、問卷、正式／測試打卡、離線與 35 枚印章保護。所有驗收在隔離 localhost／資料環境，未寫入正式統計。
 - NOT RUN：真實 iPhone／Android、LINE／Threads／Instagram、Web Share、下載、真機離線與既有已安裝 PWA 升級／資料保留。回滾至 V1.5.16 時，建立一般新 commit 回復 `7aee5ef1de99e7ee641a9c2781aae9370070ae5c` 的產品內容並使用全新 cache，禁止 force push 或清除資料。
+
+### V1.6.1 智慧巡禮成就介面修正
+
+- 基準：V1.6.0 正式產品 `a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`、發布紀錄 `4d5b13ca60032bddf32ecad2730c5cd5442a43c0`。隔離 worktree `codex/v1-6-1-achievement-ui`；原 `D:\mazu-checkin` 的既有未提交／未追蹤內容未寫入。
+- 修改：以單一 `expanded` 狀態重新繪製成就卡，讓上下收合按鈕共用同一處理函式與 `aria-expanded`；收合後定位回主卡。公開巡禮說明刪除指定內部研究查核句。宮廟探索只在顯示層排除 `temple_14`、`temple_16`、`temple_28` 的 notes chip，原始資料不變。
+- 正式識別：V1.6.1／`mazu-checkin-v58`。發布前 PASS：10 次展開／收合、重算後收合、320px、桌面 Chromium、無 console error、成就／分享／鎖定、Smart Install、統計、問卷、正式／第36隔離、離線及 JS syntax。真實裝置驗收維持 **NOT RUN**。
+- 回滾：一般新 commit 回復 V1.6.0 產品內容並使用新的 cache key；不得 force push 或清除使用者資料。
