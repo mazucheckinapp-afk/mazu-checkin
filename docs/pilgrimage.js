@@ -33,6 +33,7 @@ const photoSlots = [1, 2];
 const records = new Map();
 const nearby = new Map();
 const previewUrls = [];
+const hiddenExploreNoteTempleIds = new Set(['temple_14', 'temple_16', 'temple_28']);
 const recordUrls = [];
 const expandedReflections = new Set();
 let temples = [];
@@ -213,7 +214,7 @@ function card(temple, recordOnly = false) {
     </div></div>
     ${temple.address ? `<div class="muted">${escapeHtml(temple.address)}</div>` : ''}
     ${distanceInfo}
-    ${temple.notes ? `<span class="chip">${escapeHtml(temple.notes)}</span>` : ''}
+    ${temple.notes && !hiddenExploreNoteTempleIds.has(temple.id) ? `<span class="chip">${escapeHtml(temple.notes)}</span>` : ''}
     <div><span class="chip ${visit ? 'done' : ''}">${mark}</span></div>${detail}
     <div class="actions"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer">🗺️ 地圖導航</a>${action}</div>
   </article>`;

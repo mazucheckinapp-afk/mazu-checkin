@@ -20,6 +20,9 @@ try {
   await page.evaluate(async () => { const temples = await fetch('./temple_data.json').then(r => r.json()); const records = new Map(temples.map(t => [t.id, {id:t.id, verified:true}])); document.dispatchEvent(new CustomEvent('mazu-render', {detail:{temples, records}})); });
   await page.locator('[data-panel="stamps"]').click();
   await page.locator('[data-achievement-toggle]').click();
+  await page.waitForSelector('.achievement-detail-card');
+  assert.equal(await page.locator('[data-achievement-toggle]').count(), 2, 'expanded view provides top and bottom collapse controls');
+  assert.equal(await page.locator('[data-achievement-toggle]').first().getAttribute('aria-expanded'), 'true', 'expanded state is announced');
   assert.equal(await page.locator('[data-achievement-share]').count(), 3, 'all three unlocked achievements can share');
   assert.equal(await page.locator('.achievement-detail-card.locked').count(), 0, 'all 35 records unlock all cards');
   for (const id of ['classic','free','master']) {
@@ -29,10 +32,31 @@ try {
     assert.equal(await page.locator('.achievement-share-sheet .share-preview').evaluate(img => img.complete && img.naturalWidth === 1080 && img.naturalHeight === 1080), true, `${id} PNG preview`);
     await page.locator('.achievement-share-sheet [data-a="close"]').click();
   }
+  for (let i = 0; i < 10; i += 1) {
+    await page.locator('[data-achievement-toggle]').last().click();
+    assert.equal(await page.locator('.achievement-details[hidden]').count(), 1, `bottom collapse works (${i + 1})`);
+    assert.equal(await page.locator('[data-achievement-toggle]').getAttribute('aria-expanded'), 'false', `collapsed state is announced (${i + 1})`);
+    await page.locator('[data-achievement-toggle]').click();
+    assert.equal(await page.locator('.achievement-detail-card').count(), 3, `expand works (${i + 1})`);
+  }
+  await page.locator('[data-achievement-info]').click();
+  assert.equal(await page.locator('.achievement-info').textContent().then(text => !text.includes('正式研究資料來源與年份仍待教師完成查核。')), true, 'public internal research note removed');
+  await page.locator('.achievement-info [data-ack]').click();
   await page.evaluate(async () => { const temples = await fetch('./temple_data.json').then(r => r.json()); const records = new Map(temples.slice(0, 6).map(t => [t.id, {id:t.id, verified:true}])); records.set('test_point_36_jiadong_tianhou', {id:'test_point_36_jiadong_tianhou', verified:true}); document.dispatchEvent(new CustomEvent('mazu-render', {detail:{temples, records}})); });
-  await page.locator('[data-achievement-toggle]').click(); await page.locator('[data-achievement-toggle]').click();
+  assert.equal(await page.locator('.achievement-detail-card').count(), 3, 'a render preserves the expanded state');
+  await page.locator('[data-achievement-toggle]').last().click();
+  assert.equal(await page.locator('.achievement-details[hidden]').count(), 1, 'collapse still works after recalculation render');
+  await page.locator('[data-panel="explore"]').click();
+  for (const id of ['temple_14', 'temple_16', 'temple_28']) {
+    const card = page.locator(`[data-checkin="${id}"]`).locator('xpath=ancestor::article[contains(@class,"card")]');
+    assert.equal(await card.locator('.chip').filter({hasText:/西勢里|第一天駐駕|第二天、第五天駐駕/}).count(), 0, `${id} note chip is omitted without removing its data`);
+  }
+  await page.locator('[data-panel="stamps"]').click(); await page.locator('[data-achievement-toggle]').click();
   assert.equal(await page.locator('[data-achievement-share]').count(), 0, 'locked achievements cannot share');
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, '320px no horizontal overflow');
+  for (const width of [320, 360, 375, 390, 430, 1280]) {
+    await page.setViewportSize({width, height:844});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px no horizontal overflow`);
+  }
   assert.deepEqual(errors, []); await context.close();
   console.log('achievement-browser: PASS');
 } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
