@@ -634,6 +634,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 正式識別：V1.6.3／`mazu-checkin-v60`。本機 PASS：SEO metadata、favicon 192px、canonical／sitemap／驗證標記、Manifest identity、桌面／窄寬與既有功能回歸。Google 實際搜尋結果重新處理、真實 iPhone／Android／LINE／已安裝 PWA 為 **NOT RUN**；智慧財產權與商標維持 **PENDING**。
 - 回滾：一般新 commit 回復 V1.6.2 產品內容並使用新的 cache key；不得 force push 或清除使用者資料。
 
+### V1.6.3 正式發布與線上驗證
+
+- 正式產品 commit：`18fe56aad3183f0d6482d6b679db80c31ca2c97d`；發布紀錄 commit：`7801a106c65ac4a4f878b120a2cff5d2897b8f4d`。以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 保持 `main:/docs`。
+- 線上 PASS：首頁、版本、v60 Service Worker、192px PNG favicon（`image/png`）、既有 OG WebP（`image/webp`）與 sitemap 全部 HTTP 200；title、description、canonical、OG title／site name／description／url／locale 及 Search Console verification 均精確讀回。
+- PENDING／NOT RUN：Google 搜尋結果的站名與 favicon 更新由 Google 自動重新檢索決定；根網域入口未建立。真實裝置與社群分享預覽仍未實測。直接回滾為 V1.6.2／v59／`6390a677c52a43770f9b0663d82e7292e0722e83`，採一般新 commit 與新 cache。
+
 ### V1.6.1 智慧巡禮成就介面修正
 
 - 基準：V1.6.0 正式產品 `a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`、發布紀錄 `4d5b13ca60032bddf32ecad2730c5cd5442a43c0`。隔離 worktree `codex/v1-6-1-achievement-ui`；原 `D:\mazu-checkin` 的既有未提交／未追蹤內容未寫入。
