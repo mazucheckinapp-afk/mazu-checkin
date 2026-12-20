@@ -625,3 +625,9 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 修改：以單一 `expanded` 狀態重新繪製成就卡，讓上下收合按鈕共用同一處理函式與 `aria-expanded`；收合後定位回主卡。公開巡禮說明刪除指定內部研究查核句。宮廟探索只在顯示層排除 `temple_14`、`temple_16`、`temple_28` 的 notes chip，原始資料不變。
 - 正式識別：V1.6.1／`mazu-checkin-v58`。發布前 PASS：10 次展開／收合、重算後收合、320px、桌面 Chromium、無 console error、成就／分享／鎖定、Smart Install、統計、問卷、正式／第36隔離、離線及 JS syntax。真實裝置驗收維持 **NOT RUN**。
 - 回滾：一般新 commit 回復 V1.6.0 產品內容並使用新的 cache key；不得 force push 或清除使用者資料。
+
+### V1.6.1 正式發布與線上驗證
+
+- 正式產品 commit：`7dc40af543a2661d7d6422a222274eea3d906cb3`；正式發布紀錄 commit：`76e64d271772c8a6bf19cc167cd231f34ce98bd7`。以 non-force fast-forward 推送至 `origin/main`，GitHub Pages 保持 `main:/docs`。
+- 線上 PASS：公開無參數 URL 已讀回 V1.6.1／`mazu-checkin-v58`、`achievement-ui.js`、`pilgrimage.js`、成就引擎與 Manifest identity；指定公開句子不存在，上下收合控制、ARIA 狀態與三張卡片的 UI 層 notes 排除邏輯已部署。
+- NOT RUN：真實 iPhone／Android、LINE／Threads／Instagram、Web Share、下載、真機離線、已安裝 PWA 升級及既有裝置資料保留。回滾直接基準為 V1.6.0／v57／`a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`，採一般新 commit 與新 cache，不得 force push 或清除資料。

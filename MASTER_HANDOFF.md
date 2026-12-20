@@ -185,3 +185,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 成就卡改用持續的單一展開狀態及共用事件處理，避免重新渲染後的收合控制失效；展開時上下均有「⌃ 收合巡禮成就」，收合時恢復「⌄ 展開巡禮成就」，並同步 `aria-expanded`。
 - 移除公開巡禮說明的內部研究查核句。宮廟探索僅在 UI 層隱藏彰化聖安宮、西螺福興宮、彰化南瑤宮的指定 notes chip，不刪除 `temple_data.json` 資料或影響其他功能。
 - 目標識別：V1.6.1／`mazu-checkin-v58`。本機回歸 PASS；真實 iPhone／Android／社群／已安裝 PWA 仍為 **NOT RUN**。發布後回滾採一般新 commit 回復 V1.6.0 並使用新的 cache，不得 force push 或清除資料。
+
+## 現行正式交接狀態｜V1.6.1（2026-12-20）
+
+- 正式產品 commit：`7dc40af543a2661d7d6422a222274eea3d906cb3`；發布紀錄：`76e64d271772c8a6bf19cc167cd231f34ce98bd7`；正式識別：V1.6.1／`mazu-checkin-v58`。以 non-force fast-forward 發布至 `origin/main`，GitHub Pages 來源維持 `main:/docs`。
+- 成就介面以單一持續狀態提供上／下收合操作，更新 `aria-expanded` 且重新計算後仍可運作。公開說明已移除指定內部備註；三個指定宮廟原始 notes 保留，僅不產生 UI 標籤容器。
+- 線上 HTTP 讀回版本、v58、成就腳本、探索腳本及 Manifest identity 為 PASS；真實 iPhone／Android／社群／已安裝 PWA、Web Share、下載、真機離線與既有裝置資料升級仍為 **NOT RUN**。直接回滾：V1.6.0／v57／`a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`，以一般新 commit 與新 cache 回復，不得 force push 或清除資料。
