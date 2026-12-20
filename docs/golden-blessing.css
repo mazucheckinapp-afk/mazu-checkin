@@ -1,0 +1,21 @@
+/* V1.6.4: decorative only; the hero content remains the interactive layer. */
+html,body{overflow-x:clip}
+.hero.has-golden-blessing{isolation:isolate;overflow:visible;min-height:250px}
+.hero.has-golden-blessing:after{content:none}
+.hero.has-golden-blessing:before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(173,72,64,.96) 0 51%,rgba(191,93,72,.79) 61%,rgba(210,119,88,0) 78%)}
+.hero.has-golden-blessing>.eyebrow,.hero.has-golden-blessing>h1,.hero.has-golden-blessing>p,.hero.has-golden-blessing>#install{position:relative;z-index:3;max-width:72%}
+.golden-blessing{position:absolute;z-index:1;top:-24px;right:-30px;width:clamp(238px,78%,300px);height:calc(100% + 30px);pointer-events:none;user-select:none}
+.golden-blessing__halo,.golden-blessing__rays,.golden-blessing__wave{position:absolute;left:50%;top:45%;width:180%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.golden-blessing__halo{background:radial-gradient(circle,rgba(255,248,204,.70) 0 10%,rgba(255,211,93,.37) 25%,rgba(255,197,66,.12) 49%,transparent 71%);filter:blur(2px);animation:golden-halo-glow 5.6s ease-in-out infinite}
+.golden-blessing__rays{background:repeating-conic-gradient(from 0deg,rgba(255,244,182,.0) 0 9deg,rgba(255,246,192,.31) 11deg 15deg,rgba(255,218,96,.0) 18deg 30deg);mix-blend-mode:screen;animation:golden-rays-turn 44s linear infinite}
+.golden-blessing__wave{border:2px solid rgba(255,238,166,.72);box-shadow:0 0 18px rgba(255,204,73,.42),inset 0 0 17px rgba(255,243,190,.30);animation:golden-wave-outward 3.8s ease-out infinite}
+.golden-blessing__wave--second{animation-delay:-1.9s}
+.golden-blessing__mascot{position:absolute;z-index:2;right:0;top:0;width:100%;height:auto;display:block;object-fit:contain;filter:drop-shadow(0 8px 11px rgba(95,35,19,.18));animation:golden-mascot-float 5.6s ease-in-out infinite}
+.golden-blessing-paused .golden-blessing *{animation-play-state:paused!important}
+@keyframes golden-halo-glow{0%,100%{opacity:.66;transform:translate(-50%,-50%) scale(.93)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes golden-rays-turn{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes golden-wave-outward{0%{opacity:.76;transform:translate(-50%,-50%) scale(.34)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@keyframes golden-mascot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (min-width:750px){.hero.has-golden-blessing>.eyebrow,.hero.has-golden-blessing>h1,.hero.has-golden-blessing>p,.hero.has-golden-blessing>#install{max-width:57%}.golden-blessing{right:-24px;width:300px}}
+@media (max-width:360px){.golden-blessing{right:-40px;width:245px}.hero.has-golden-blessing>.eyebrow,.hero.has-golden-blessing>h1,.hero.has-golden-blessing>p,.hero.has-golden-blessing>#install{max-width:72%}}
+@media (prefers-reduced-motion:reduce){.golden-blessing__halo,.golden-blessing__rays,.golden-blessing__wave,.golden-blessing__mascot{animation:none!important}.golden-blessing__wave{display:none}}

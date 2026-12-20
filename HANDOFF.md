@@ -640,6 +640,14 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 線上 PASS：首頁、版本、v60 Service Worker、192px PNG favicon（`image/png`）、既有 OG WebP（`image/webp`）與 sitemap 全部 HTTP 200；title、description、canonical、OG title／site name／description／url／locale 及 Search Console verification 均精確讀回。
 - PENDING／NOT RUN：Google 搜尋結果的站名與 favicon 更新由 Google 自動重新檢索決定；根網域入口未建立。真實裝置與社群分享預覽仍未實測。直接回滾為 V1.6.2／v59／`6390a677c52a43770f9b0663d82e7292e0722e83`，採一般新 commit 與新 cache。
 
+### V1.6.4 媽祖金光祈福動畫（發布前）
+
+- 授權範圍：教師指定首頁歡迎卡片右上燈籠改為第三版媽祖金光祈福動畫，包含必要素材、離線快取、版本與正式發布；未改 GPS、拍照打卡、成就、Smart Install、問卷、統計、IndexedDB、35站／第36隔離、SEO、Manifest 或既有品牌圖示。
+- 基準：`origin/main` `da474db62b4541afd2772f2b3071ba8c78b183b3`（V1.6.3／v60），直接產品回滾為 `18fe56aad3183f0d6482d6b679db80c31ca2c97d`。隔離 worktree：`codex/v1-6-4-golden-blessing`；原 `D:\mazu-checkin` 的 70 項既有未提交／未追蹤內容未寫入。
+- 原型及素材：確認 `D:\下載\mazu-golden-blessing-preview-v3.html` 後擷取其內嵌透明 PNG，轉為 lossless WebP `docs/images/mazu-blessing.webp`（1254×1254、855,384 bytes、SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`）；不帶入原型示意 GPS、統計或控制。
+- 候選識別：V1.6.4／`mazu-checkin-v61`。動畫為獨立 CSS 裝飾層，含 44 秒光束旋轉、5.6 秒呼吸與浮動、雙 3.8 秒光波；`prefers-reduced-motion`、Page Visibility、IntersectionObserver 與既有面板事件均可暫停。CSS、控制程式與 WebP 均列入 v61 預快取。
+- 本機 PASS：JS／JSON／SW／whitespace、成就引擎回歸、320／360／375／390／430px 無水平溢出、桌面 Chromium、文字／GPS／操作不遮擋、面板切換暫停與回首頁恢復、35枚印章無變更。真實 iPhone／Android／LINE／已安裝 PWA 升級與真機離線為 **NOT RUN**。詳見 `V1.6.4_GOLDEN_BLESSING_AUDIT.md`。
+
 ### V1.6.1 智慧巡禮成就介面修正
 
 - 基準：V1.6.0 正式產品 `a0bc78b60dfff4e24e7fe32a00bab8d0a6d79431`、發布紀錄 `4d5b13ca60032bddf32ecad2730c5cd5442a43c0`。隔離 worktree `codex/v1-6-1-achievement-ui`；原 `D:\mazu-checkin` 的既有未提交／未追蹤內容未寫入。

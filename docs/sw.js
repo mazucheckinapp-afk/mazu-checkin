@@ -1,7 +1,7 @@
-const CACHE = 'mazu-checkin-v60';
+const CACHE = 'mazu-checkin-v61';
 const CACHE_PREFIX = 'mazu-checkin-';
 const ASSETS = [
-  './', './index.html', './journey-store.js', './journey-ui.js', './journey.css', './backup.css', './pilgrimage.js', './update-manager.js', './passport.js', './passport.css', './passport-cover.css', './passport-cover-image.css', './version.json',
+  './', './index.html', './journey-store.js', './journey-ui.js', './journey.css', './backup.css', './pilgrimage.js', './update-manager.js', './passport.js', './passport.css', './passport-cover.css', './passport-cover-image.css', './golden-blessing.css', './golden-blessing.js', './version.json',
   './temple_data.json', './temple_culture.json', './test_points.json', './gps-state-machine.js', './gps-coordinator.js', './pilgrimage-trend-engine.js', './wake-lock-manager.js', './readiness-status.js', './test-point-store.js', './qr-code.js', './test-mode.js', './audio-player.js', './audio/manifest.json', './audio/01-peace-bell.mp3', './audio/02-mazu-blessing.mp3', './audio/03-culture-walk.mp3', './audio/04-happy-trip.mp3', './audio/05-wind-chimes.mp3', './audio/06-clear-alert.mp3', './culture-guide.js', './research-survey.js', './visitor-counter.js', './share.js', './achievement-engine.js', './achievement-ui.js', './achievement-share.js', './assets/achievements/achievement_07.webp', './assets/achievements/achievement_21.webp', './assets/achievements/achievement_35.webp', './pilgrimage-assistant.js', './pilgrimage-assistant.css', './smart-install.js', './manifest.webmanifest', './icons/mazu-q-192.png',
   './icons/mazu-q-512.png', './icons/mazu-external-192.png', './icons/mazu-external-512.png', './icons/icon-192.png', './icons/icon-512.png', './icons/mazu-maskable-192.png', './icons/mazu-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon.ico', './icons/favicon-16.png', './icons/favicon-32.png', './icons/favicon-48.png', './assets/nav-memorial-stamp.svg', './images/flag.jpg', './images/install-guide-iphone.webp', './images/passport-cover-mazu-q.webp', './images/stamps/placeholder.svg',
   './images/stamps/stamp-manifest.json',
@@ -11,7 +11,7 @@ const ASSETS = [
   './images/stamps/temple_16.webp', './images/stamps/temple_17.webp', './images/stamps/temple_18.webp', './images/stamps/temple_19.webp', './images/stamps/temple_20.webp',
   './images/stamps/temple_21.webp', './images/stamps/temple_22.webp', './images/stamps/temple_23.webp', './images/stamps/temple_24.webp', './images/stamps/temple_25.webp',
   './images/stamps/temple_26.webp', './images/stamps/temple_27.webp', './images/stamps/temple_28.webp', './images/stamps/temple_29.webp', './images/stamps/temple_30.webp',
-  './images/stamps/temple_31.webp', './images/stamps/temple_32.webp', './images/stamps/temple_33.webp', './images/stamps/temple_34.webp', './images/stamps/temple_35.webp'
+  './images/stamps/temple_31.webp', './images/stamps/temple_32.webp', './images/stamps/temple_33.webp', './images/stamps/temple_34.webp', './images/stamps/temple_35.webp', './images/mazu-blessing.webp'
 ];
 
 self.addEventListener('install', event => {
