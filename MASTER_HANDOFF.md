@@ -237,3 +237,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式產品 commit：`5afd92062787147bd8e097e8d4ec44ea94368e99`；正式識別：V1.6.5／`mazu-checkin-v62`。於 `2026-12-20 17:38:59 +08:00` 以 non-force fast-forward 發布至 `origin/main`；GitHub Pages 維持 `main:/docs`，Pages build `1484803227` 已完成。
 - 線上 HTTP 讀回 PASS：首頁、`version.json`、`sw.js`、`golden-blessing.css`、`golden-blessing.js` 及 `images/mazu-blessing.webp` 均為 HTTP 200；正式版本、v62、雙容器圖層、控制程式與首頁引用正確。WebP 回應為 `image/webp`、855,384 bytes，SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`，與保護來源一致。
 - 原工作目錄的 70 項既有未提交／未追蹤內容未改動。真實 iPhone／Android／LINE／已安裝 PWA 升級、真機離線、真機減少動態效果與前景／背景生命週期仍為 **NOT RUN**。直接回滾為 V1.6.4／v61／`e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`；使用一般新 commit 與新 cache，禁止 force push 或清除資料。
+
+## V1.6.6 首頁原始視覺恢復與介面簡化（發布前，2026-12-20）
+
+- 基準：V1.6.5／`mazu-checkin-v62`／產品 `5afd92062787147bd8e097e8d4ec44ea94368e99`、發布紀錄 `f500d8250965364f1855b1d3d067406b98959094`。原始主視覺視覺基準為首次導入動畫前的 V1.6.3 產品 `18fe56aad3183f0d6482d6b679db80c31ca2c97d`。隔離 worktree `codex/v1-6-6-original-hero`；原 `D:\mazu-checkin` 的既有未提交／未追蹤內容完整保留。
+- 這是局部首頁恢復，並非整站 Git 回退：還原原始 `.hero` 紅金漸層、淡化燈籠、文字、圓角、留白與 RWD，移除 V1.6.4/1.6.5 專用動畫 CSS、JS、角色 WebP、首頁引用與 SW 預快取。所有非動畫功能、品牌、圖示、PWA 身分與使用者資料保持不變。
+- 候選識別：V1.6.6／`mazu-checkin-v63`。Chromium 逐張檢視 320／360／375／390／414／430／480／768／1024／1440px：原視覺恢復、無角色／動畫、無水平溢出；語法、版本、快取、成就引擎、35 枚印章與變更範圍皆 PASS。真實 iPhone／Android／LINE／已安裝 PWA／真機離線仍為 **NOT RUN**。詳見 `V1.6.6_ORIGINAL_HERO_RESTORE_AUDIT.md`。
+- 回滾：如需回復動畫，建立一般新 commit 回到 V1.6.5 產品 `5afd92062787147bd8e097e8d4ec44ea94368e99` 的相應內容，並使用新 cache；禁止 force push 或清除資料。

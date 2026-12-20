@@ -682,3 +682,9 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 正式識別：V1.6.5／`mazu-checkin-v62`。正式站 HTTP 讀回首頁、`version.json`、`sw.js`、`golden-blessing.css`、`golden-blessing.js` 與 WebP 皆為 200；v62、雙容器圖層、V1.6.5 控制程式與首頁引用均正確。
 - 線上素材核對：WebP 回應為 `image/webp`、855,384 bytes、SHA-256 `C15F7A5386833043D4907834E0268AB848BF899BC995A26803355C8B1B295E3F`，與保護來源一致。
 - NOT RUN：真實 iPhone／Android／LINE／已安裝 PWA 升級、真機離線、真機減少動態效果與背景／前景生命週期。直接回滾為 V1.6.4／v61／`e82ed6493cb7f11aeb00968c5c76d3183c4e60ed`；回退時建立一般新 commit 並採用新 cache，不得 force push 或清除使用者資料。
+
+### V1.6.6 首頁原始視覺恢復與介面簡化（發布前）
+
+- 基準：V1.6.5／`mazu-checkin-v62`／產品 `5afd92062787147bd8e097e8d4ec44ea94368e99`、發布紀錄 `f500d8250965364f1855b1d3d067406b98959094`；動畫導入前的原始首頁視覺參考為 V1.6.3 產品 `18fe56aad3183f0d6482d6b679db80c31ca2c97d`。隔離 worktree：`codex/v1-6-6-original-hero`；原 `D:\mazu-checkin` 的既有未提交／未追蹤內容未寫入、未 reset、未 clean、未 stash。
+- 局部恢復：保留 V1.6.5 所有非動畫功能，恢復原始 `.hero` 紅金漸層、淡化燈籠、文字、圓角、留白與 RWD；移除動畫 CSS、JS、角色 WebP、首頁引用及 Service Worker 預快取。保留 App Logo、PWA 圖示、品牌、GPS、打卡、成就、問卷、統計、Smart Install、SEO、五項導覽與本機資料。
+- 候選識別：V1.6.6／`mazu-checkin-v63`。本機 PASS：320／360／375／390／414／430／480／768／1024／1440px Chromium 截圖、無水平溢出、無動畫 DOM／script、語法／JSON／SW、成就引擎與 35 枚紀念章無變更；真實 iPhone／Android／LINE／已安裝 PWA／真機離線為 **NOT RUN**。完整證據：`V1.6.6_ORIGINAL_HERO_RESTORE_AUDIT.md`。
