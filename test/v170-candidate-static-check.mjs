@@ -9,9 +9,9 @@ const worker = text('docs/sw.js');
 const version = JSON.parse(text('docs/version.json'));
 const manifest = JSON.parse(text('docs/images/stamps/stamp-manifest.json'));
 
-assert(version.version === '1.7.1-candidate', 'candidate version changed unexpectedly');
-assert(version.cacheVersion === 'mazu-checkin-v71-candidate', 'candidate cache key changed unexpectedly');
-assert(worker.includes('const CACHE = "mazu-checkin-v71-candidate"'), 'service-worker cache key mismatch');
+assert(version.version === '1.7.1', 'formal version changed unexpectedly');
+assert(version.cacheVersion === 'mazu-checkin-v71', 'formal cache key changed unexpectedly');
+assert(worker.includes('const CACHE = "mazu-checkin-v71"'), 'service-worker cache key mismatch');
 assert(index.includes('./images/home-hero-approved.webp'), 'home does not use optimized hero');
 assert(index.includes('./images/experience/experience-stamp-approved.webp'), 'home does not use optimized stamp');
 assert(stylesheet.includes('experience-walk.webp') && stylesheet.includes('experience-photo.webp') && stylesheet.includes('experience-temple.webp'), 'independent experience scenes not referenced');
