@@ -250,3 +250,11 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式產品 commit：`5f751844d769c46214bd774ba5bd5197d1e07844`；正式識別：V1.6.6／`mazu-checkin-v63`。於 `2026-12-20 21:22:40 +08:00` 以 non-force fast-forward 發布至 `origin/main`，GitHub Pages 維持 `main:/docs`；Pages build `1485338742` 已完成。
 - 線上讀回 PASS：首頁、`version.json`、`sw.js` 均為 HTTP 200，正式版本與 v63 正確；首頁沒有動畫 script、Service Worker 沒有動畫資產，舊動畫 CSS、JS、WebP 均為 HTTP 404。原紅金 hero 漸層、淡化燈籠、文字排列、圓角與留白恢復為動畫導入前的 V1.6.3 設計。
 - 原工作目錄既有未提交／未追蹤內容未改動。真實 iPhone／Android／LINE／已安裝 PWA 升級、真機離線與資料保留仍為 **NOT RUN**。直接回滾為 V1.6.5／v62／`5afd92062787147bd8e097e8d4ec44ea94368e99`，須用一般新 commit 與新 cache；禁止 force push 或清除資料。
+
+## 現行正式交接狀態｜V1.6.7 Smart Install 3.1（2026-12-21）
+
+- 正式產品：`0f09f42b650813f4e0f922a46b7b4b14ded3026c`；識別：V1.6.7／`mazu-checkin-v64`。以 V1.6.6／v63／產品 `5f751844d769c46214bd774ba5bd5197d1e07844` 為基準，在隔離 `codex/v1-6-7-smart-install31` 開發；原 `D:\mazu-checkin` 的 70 項既有工作保持原樣。
+- 修正 GSA／內建瀏覽器可能有 Chrome token、卻沒有網址列與三點選單的備援失配：有效 `beforeinstallprompt` 現在優先直接安裝；無事件才提供使用者主動 Chrome Intent、Play 商店、複製網址、關閉／稍後與三步驟操作示意。Intent 有 2.5 秒重複防護，網站不保證 Chrome、跳轉或安裝成功。
+- 新增離線預快取的 `docs/images/install-guide-android.svg`；它是紅金色操作示意而非實機截圖。iPhone 流程、PWA Manifest 身分、資料與所有非安裝功能未變。
+- 本機 **SIMULATED PASS**：GSA／Chrome 原生事件、GSA／Samsung／LINE／Facebook 備援、取消、已安裝、iPhone 保護、320–430px、離線、JS／JSON／SW、問卷與 35 枚印章保護。真實 GSA、Android Chrome、Samsung、LINE、Facebook／Instagram、iPhone、已安裝 PWA 升級與真機離線均為 **NOT RUN**；完整矩陣及教師驗收步驟見 `V1.6.7_SMART_INSTALL31_AUDIT.md`。
+- 回滾：以一般新 commit 回復 V1.6.6 產品 `5f751844d769c46214bd774ba5bd5197d1e07844` 的 Smart Install 內容，採新 cache 發布；不得 force push 或清除任何使用者資料。

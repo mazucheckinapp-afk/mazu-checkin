@@ -694,3 +694,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 發布時間：`2026-12-20 21:22:40 +08:00`。正式產品 commit：`5f751844d769c46214bd774ba5bd5197d1e07844`；由 V1.6.5 發布紀錄 `f500d8250965364f1855b1d3d067406b98959094` 以 non-force fast-forward 推送至 `origin/main`。GitHub Pages 來源保持 `main:/docs`，Pages build `1485338742` 狀態為 `built`。
 - 線上 PASS：首頁、`version.json`、`sw.js` 皆為 HTTP 200；正式識別為 V1.6.6／`mazu-checkin-v63`。首頁不再引用動畫 script，Service Worker 不再含動畫 CSS／JS／WebP；三項已移除的公開舊動畫資產均讀回 HTTP 404。
 - NOT RUN：真實 iPhone／Android／LINE／已安裝 PWA 升級、真機離線與資料保留。直接回滾基準為 V1.6.5／v62／`5afd92062787147bd8e097e8d4ec44ea94368e99`；回退採一般新 commit 與新 cache，不得 force push 或清除使用者資料。
+
+### V1.6.7 Smart Install 3.1｜正式發布與線上驗證
+
+- 正式基準：V1.6.6／`mazu-checkin-v63`／產品 `5f751844d769c46214bd774ba5bd5197d1e07844`、發布紀錄 `8d54cc6aa516e039da1e833655e4b92aec41b87c`。隔離工作樹 `codex/v1-6-7-smart-install31`；原 `D:\mazu-checkin` 的 70 項既有未提交／未追蹤內容未寫入、未 reset、未 clean、未 stash。
+- 產品 commit：`0f09f42b650813f4e0f922a46b7b4b14ded3026c`；正式識別：V1.6.7／`mazu-checkin-v64`。有效 `beforeinstallprompt` 不再因 GSA／內建瀏覽器 UA 提示而被捨棄；僅於無事件時才顯示使用者主動的 Chrome Intent、Play 商店、複製網址與手動圖解備援。
+- 新增 `docs/images/install-guide-android.svg`（紅金色三步驟操作示意，明示非實機截圖）並列入 v64 預快取；對話框可垂直捲動，主要按鈕至少 48px。iPhone 圖解、Manifest 身分、GPS、打卡、資料、35 枚印章、成就、問卷、統計與 SEO 均未改動。
+- 本機 **SIMULATED PASS**：GSA 原生事件優先、GSA 無事件 Chrome 引導、Chrome 取消、Samsung／LINE／Facebook 備援、iPhone 不變、`appinstalled`、320／360／375／390／412／430px 無水平溢出、離線預快取、全部 docs JS syntax、JSON／SW／diff、研究問卷回歸與 35 枚印章無變更。歷史 V1.5.5／V1.5.15 測試含已淘汰的版本、PNG 與 deep-link 斷言，為 **NOT APPLICABLE**，未為其修改產品。
+- 真實 Android Chrome、GSA、Samsung、LINE、Facebook／Instagram、Chrome 未安裝／阻擋 Intent、iPhone Safari、已安裝 PWA 升級與真機離線均為 **NOT RUN**；網站無法可靠判定 Chrome 是否真的開啟或安裝完成。完整矩陣與教師步驟見 `V1.6.7_SMART_INSTALL31_AUDIT.md`。
+- 回滾：建立一般新 commit 回復 V1.6.6 產品 `5f751844d769c46214bd774ba5bd5197d1e07844` 的 Smart Install 內容，並使用新 cache；禁止 force push 或清除 IndexedDB、localStorage、照片、心得或打卡資料。
