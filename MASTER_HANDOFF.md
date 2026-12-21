@@ -265,3 +265,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 專屬 `.service-link` 維持 flex、尺寸、顏色、圓角、間距與三欄兩列，只補 `justify-content:center`、`text-align:center`，使使用說明、使用條款、隱私權政策、巡禮安全須知、使用體驗問卷與關於本系統的按鈕內容雙向置中；連結與資料屬性未變。
 - 本機 PASS：320–430px 各寬度的六個按鈕、三欄兩列、雙向置中、文字無截斷、無水平溢出與無 JavaScript error；Smart Install 3.1、研究問卷、版本／快取與受保護功能回歸通過。真實 iPhone／Android／已安裝 PWA 更新為 **NOT RUN**。
 - 回滾：以一般新 commit 回復 V1.6.7 產品 `0f09f42b650813f4e0f922a46b7b4b14ded3026c` 的產品內容，採用新 cache；不得 force push 或清除資料。
+
+## V1.7.0 候選方案 B＋既有功能恢復（2026-12-22，未發布）
+
+- 隔離候選：`D:\mazu-v170-candidate`／`codex/v1-7-0-lightweight-experience`；比較基準為 V1.6.8 產品 `05c45651b03504819a9e6deb169c0728f3d589c1`、發布紀錄 `6e0cf50c935707c708740fe8f5664ddbd8927580`。正式 `main`、正式站與原 `D:\mazu-checkin` 的既有未提交內容均未改動。
+- 已精準修復三個 V1.7 版面重構掛載退化：智慧巡禮成就改用 `#achievementAnchor`、Smart Install 恢復唯一 `#install`、Android 安裝引導改用 `#mobileUseCard`。GPS、正式打卡、35 枚章、成就規則、IndexedDB、備份還原、Smart Install 判斷與體驗章資料隔離均未改寫。
+- 防護及證據：新增 `docs/development/REGRESSION-PROTECTION.md`、兩個候選測試；320、360、375、390、412、430px 的隔離 Chromium 實測成就卡、展開、說明、7／21／35 計算、體驗章排除、安裝、導覽、指南與無溢出 PASS。候選 SW cache 為 `mazu-checkin-v70-candidate`，無 push、merge 或部署。
+- 真實 iPhone／Android、GPS／相機／相簿、離線、已安裝 PWA 升級、使用者真實備份／還原仍為 NOT RUN；需後續明確授權的獨立 HTTPS 測試站。完整候選報告：`V1.7.0_CANDIDATE_REGRESSION_REPORT.md`。

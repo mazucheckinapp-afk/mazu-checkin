@@ -25,7 +25,7 @@ if (surveyButton && researchSurvey?.enabled) {
 const usageNotice = document.querySelector('.notice');
 if (usageNotice) usageNotice.textContent = '開啟「開始巡禮」並保留此頁在前景，即可收到已開放站點的 300 公尺接近提醒；進入 50 公尺內才可拍照打卡。鎖屏或切換到其他 App 時，定位提醒會暫停。';
 function completeMobileInstallGuide() {
-  const guide = document.querySelector('#guide > .section-head + .card');
+  const guide = document.getElementById('mobileUseCard');
   if (!guide) return;
   const headings = [...guide.querySelectorAll(':scope > h3')];
   const iphone = headings.find(node => node.textContent === 'iPhone 安裝方式');

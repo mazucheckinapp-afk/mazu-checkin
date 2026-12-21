@@ -168,6 +168,15 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 每次開始新對話先讀本文件，並以實際 Git／部署狀態核對。若文件與現況不一致，先記錄差異，不自行猜測或覆蓋正式版本。每次任務結束更新文件，未驗證事項明確標記。正式發布需另行取得使用者同意。
 
+## 13. 2026-12-22 V1.7.0 方案 B＋既有功能恢復與防護（候選，未發布）
+
+- 授權範圍：教師授權在 `D:\mazu-v170-candidate` 的 V1.7.0 候選版精準恢復已稽核確認的既有功能；禁止 push、merge、測試站部署與正式發布。正式遠端仍為 `origin/main` 發布紀錄 `6e0cf50c935707c708740fe8f5664ddbd8927580`，正式產品仍為 V1.6.8 `05c45651b03504819a9e6deb169c0728f3d589c1`／v65。
+- 作業前快照：`D:\mazu-v170-snapshots\v170-before-b-plus-20261222-061615`，內容含候選 HEAD、追蹤 patch、未追蹤清單、SHA-256 與完整副本；原 `D:\mazu-checkin` 未寫入、未 reset、未 clean、未 stash。
+- 根因／修復：新版 `.panel-head` 使成就程式舊的 `#stamps .section-head` 找不到掛載點，改為 `#achievementAnchor`；首頁 `#install` 被改名使 Smart Install 早退，已恢復唯一 `#install.home-card`；Android 安裝引導的相鄰 selector 改為 `#mobileUseCard`。這些是結構掛載問題，不是 GPS、成就資料、資源或快取遺失。
+- 防護：新增 `docs/development/REGRESSION-PROTECTION.md`、`test/v170-guide-nav-check.mjs`，並加強 `test/v170-candidate-static-check.mjs`。六種寬度 Chromium 實測成就卡／展開／說明、7／21／35 獨立計算、體驗章排除、Smart Install、Android 引導、指南順序、導覽圖示／狀態、無水平溢出與 page error 均 PASS。候選 cache 為 `mazu-checkin-v70-candidate`。
+- 未驗證：真實 iPhone／Android、GPS／相機／相簿、已安裝 PWA 升級、真機離線、真實備份檔下載與還原；不得以正式 origin、清除資料或模擬結果宣稱完成。完整報告：`V1.7.0_CANDIDATE_REGRESSION_REPORT.md`。
+- 下一優先：教師檢視候選修復證據與截圖；取得明確授權後，才可建立獨立 HTTPS 測試站進行真機驗收。
+
 ## 12. 2026-12-21 V1.7.0 全站輕量化與體驗集章（候選，未發布）
 
 - 授權範圍：教師已授權建立隔離候選版本與驗收；未授權 push、測試站部署或正式 Pages 發布。

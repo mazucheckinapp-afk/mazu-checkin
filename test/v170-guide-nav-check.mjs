@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import playwright from 'file:///C:/Users/MiracleMind_Admin/.codex/test36-runner/node_modules/playwright-core/index.js';
+
+const require = createRequire(import.meta.url);
+const achievements = require('../docs/achievement-engine.js');
+const formalTemples = Array.from({ length: 35 }, (_, index) => ({ id: `temple_${String(index + 1).padStart(2, '0')}` }));
+const record = id => ({ id, verified: true });
+const sevenCore = achievements.CORE.map(item => record(item.id));
+assert.deepEqual(achievements.calculate(formalTemples, sevenCore).achievements.map(item => item.unlocked), [true, false, false], '7-station achievement independence');
+assert.deepEqual(achievements.calculate(formalTemples, Array.from({ length: 21 }, (_, index) => record(`temple_${String(index + 1).padStart(2, '0')}`))).achievements.map(item => item.unlocked), [false, true, false], '21-station achievement independence');
+assert.deepEqual(achievements.calculate(formalTemples, formalTemples.map(item => record(item.id))).achievements.map(item => item.unlocked), [true, true, true], '35-station achievement independence');
+assert.equal(achievements.calculate(formalTemples, [record('temple_01'), record('temple_01'), { id: 'experience', verified: true }]).formalDone, 1, 'duplicates or experience must not count');
+
+const root = path.resolve('docs');
+const artifacts = path.resolve('test/artifacts/v170-guide-nav');
+fs.mkdirSync(artifacts, { recursive: true });
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((request, response) => {
+  const pathname = request.url.split('?')[0];
+  const file = pathname === '/' ? path.join(root, 'index.html') : path.resolve(root, `.${decodeURIComponent(pathname)}`);
+  if (!file.startsWith(root) || !fs.existsSync(file)) return response.writeHead(404).end();
+  response.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(response);
+});
+
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const base = `http://127.0.0.1:${server.address().port}/`;
+const { chromium } = playwright;
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+try {
+  for (const width of [320, 360, 375, 390, 412, 430]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(base, { waitUntil: 'networkidle' });
+    await page.locator('.bottom [data-panel="stamps"]').click();
+    await page.waitForSelector('#achievementCard');
+    assert.equal(await page.locator('#achievementCard').count(), 1, `one achievement card at ${width}`);
+    assert.equal(await page.locator('#achievementCard .achievement-summary').count(), 3, `three achievements at ${width}`);
+    if (width === 390) {
+      await page.screenshot({ path: path.join(artifacts, 'stamps-achievements-390.png'), fullPage: true });
+    }
+    await page.locator('[data-achievement-toggle]').click();
+    assert.equal(await page.locator('#achievementCard .achievement-detail-card').count(), 3, `three achievement details at ${width}`);
+    await page.locator('[data-achievement-info]').click();
+    assert.equal(await page.locator('dialog.achievement-info[open]').count(), 1, `achievement info dialog at ${width}`);
+    await page.locator('dialog.achievement-info [data-ack]').click();
+    assert.equal(await page.locator('#install').evaluate(node => !node.hidden), true, `Smart Install entry enabled at ${width}`);
+    await page.locator('.bottom [data-panel="home"]').click();
+    assert.equal(await page.locator('#install').isVisible(), true, `Smart Install entry visible at ${width}`);
+    await page.locator('[data-panel="guide"]').click();
+    assert.equal(await page.locator('#smart-install-guide').isVisible(), true, `Smart Install guide visible at ${width}`);
+    assert.equal(await page.locator('#mobileUseCard').textContent().then(text => text.includes('建議使用 Google Chrome 開啟本站')), true, `Android guide enhancement at ${width}`);
+    await page.locator('.bottom [data-panel="home"]').click();
+    await page.locator('[data-panel="guide"]').click();
+    await page.waitForSelector('#guide.panel.active .audio-settings');
+    const order = await page.locator('#guide > .panel-head, #guide > .audio-settings, #guide > .service-section').evaluateAll(nodes => nodes.map(node => node.classList.contains('panel-head') ? 'guide' : node.classList.contains('audio-settings') ? 'audio' : node.querySelector('h3')?.id === 'dataCareTitle' ? 'backup' : node.querySelector('h3')?.id === 'mobileUseTitle' ? 'mobile' : 'service'));
+    assert.deepEqual(order, ['guide', 'audio', 'backup', 'mobile', 'service'], `guide order at ${width}`);
+    const nav = await page.locator('.bottom button').evaluateAll(nodes => nodes.map(node => ({
+      panel: node.dataset.panel,
+      icon: node.querySelector('img, svg')?.tagName || '',
+      width: node.querySelector('img, span')?.getBoundingClientRect().width || 0,
+      height: node.querySelector('img, span')?.getBoundingClientRect().height || 0,
+      active: node.classList.contains('active'),
+    })));
+    assert.equal(nav[0].icon, 'IMG', `flag image at ${width}`);
+    assert.equal(nav[2].icon.toLowerCase(), 'svg', `compass SVG at ${width}`);
+    assert.ok(nav.every(item => Math.round(item.width) === 24 && Math.round(item.height) === 24), `24px nav icons at ${width}: ${JSON.stringify(nav)}`);
+    await page.locator('.bottom [data-panel="assistant"]').click();
+    assert.equal(await page.locator('.bottom [data-panel="assistant"]').evaluate(node => node.classList.contains('active')), true, `assistant selection at ${width}`);
+    await page.locator('.bottom [data-panel="home"]').click();
+    assert.equal(await page.locator('.bottom [data-panel="home"]').evaluate(node => node.classList.contains('active')), true, `home selection at ${width}`);
+    const overflow = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, offenders: [...document.querySelectorAll('*')].filter(node => node.getBoundingClientRect().right > innerWidth + 1 || node.getBoundingClientRect().left < -1).slice(0, 8).map(node => ({tag:`${node.tagName}.${node.className}`, rect:[node.getBoundingClientRect().left,node.getBoundingClientRect().right], html:node.outerHTML.slice(0,120)})) }));
+    assert.equal(overflow.scrollWidth <= overflow.width, true, `no horizontal overflow at ${width}: ${JSON.stringify(overflow)}`);
+    assert.deepEqual(errors, [], `no page errors at ${width}`);
+    if (width === 390) {
+      await page.locator('[data-panel="guide"]').click();
+      await page.screenshot({ path: path.join(artifacts, 'guide-390.png'), fullPage: true });
+      await page.evaluate(() => {
+        const preview = document.createElement('aside');
+        preview.id = 'candidateIconPreview';
+        preview.innerHTML = `<img src="./images/flag.jpg" alt="朝聖旗幟"><span class="nav-compass"><svg viewBox="0 0 24 24" aria-label="指南針"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4.5v1.8M12 17.7v1.8M4.5 12h1.8M17.7 12h1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="m14.9 8.1-1.6 4-4.2 1.8 1.7-4.1 4.2-1.7Z" fill="currentColor"/><circle cx="12" cy="12" r="1.15" fill="#fffefa" stroke="currentColor" stroke-width="1.1"/></svg></span>`;
+        preview.style.cssText = 'position:fixed;inset:0;z-index:100;background:#fff8ed;display:flex;align-items:center;justify-content:center;gap:54px;color:#9b443d';
+        preview.querySelectorAll('img,span').forEach(node => { node.style.width = '120px'; node.style.height = '120px'; node.style.objectFit = 'contain'; });
+        preview.querySelector('svg').style.cssText = 'width:120px;height:120px;display:block';
+        document.body.append(preview);
+      });
+      await page.screenshot({ path: path.join(artifacts, 'nav-icons-preview.png') });
+      await page.evaluate(() => document.getElementById('candidateIconPreview')?.remove());
+      await page.locator('.bottom [data-panel="assistant"]').click();
+      await page.screenshot({ path: path.join(artifacts, 'bottom-nav-assistant-390.png') });
+    }
+    await context.close();
+  }
+  console.log(JSON.stringify({ status: 'PASS', widths: [320, 360, 375, 390, 412, 430], checks: ['achievement-render','achievement-expand-info','achievement-7-21-35-independence','experience-excluded','smart-install-entry-and-guide','android-guide-enhancement','guide-order','existing-flag-reuse','24px-icon-alignment','active-nav-states','no-horizontal-overflow','no-page-errors'] }, null, 2));
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}

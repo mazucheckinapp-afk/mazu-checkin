@@ -739,13 +739,27 @@
         white-space: nowrap;
       }
       .bottom button > span,
-      .bottom .nav-memorial-icon {
+      .bottom .nav-memorial-icon,
+      .bottom .nav-home-flag {
         display: block;
         width: 24px;
         height: 24px;
         line-height: 24px;
         object-fit: contain;
         flex: 0 0 24px;
+      }
+      .bottom .nav-home-flag {
+        object-fit: contain;
+      }
+      .bottom .nav-compass {
+        display: grid;
+        place-items: center;
+      }
+      .bottom .nav-compass svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+        overflow: visible;
       }
       .bottom button > span {
         font-size: 22px;
@@ -1307,7 +1321,7 @@
           <button type="button" class="home-card" data-panel="explore">
             <span aria-hidden="true">⛩️</span>宮廟探索
           </button>
-          <button type="button" class="home-card" id="installHome">
+          <button type="button" class="home-card install" id="install" hidden>
             <span aria-hidden="true">⇩</span>安裝 App
           </button>
           <button type="button" class="home-card" data-panel="guide">
@@ -1413,7 +1427,7 @@
         <div class="grid" id="recordCards"></div>
       </section>
       <section id="stamps" class="panel">
-        <div class="panel-head">
+        <div id="achievementAnchor" class="panel-head">
           <h2>我的紀念章</h2>
           <span class="muted" id="stampCount"></span>
         </div>
@@ -1426,7 +1440,16 @@
           <h2>朝聖指南</h2>
           <p>安裝、打卡、資料保存與服務說明。</p>
         </div>
-        <div class="card">
+        <section class="service-section" aria-labelledby="dataCareTitle">
+          <h3 id="dataCareTitle">🗄️ 巡禮資料備份與還原</h3>
+          <p class="muted">
+            打卡照片、心得與巡禮紀錄只保存在此裝置。請主動建立備份；還原前會先顯示驗證與衝突預覽。
+          </p>
+          <div id="guideBackupHost"></div>
+        </section>
+        <section class="service-section" aria-labelledby="mobileUseTitle">
+          <h3 id="mobileUseTitle">📱 手機安裝與使用</h3>
+          <div id="mobileUseCard" class="card">
           <h3>Android 安裝方式</h3>
           <p>
             使用 Chrome
@@ -1439,18 +1462,12 @@
             每站可立即拍照或從相簿選擇一張照片，也可選填第二張照片與最多 1,000
             字旅遊心得。資料儲存在此裝置的瀏覽器中。
           </p>
-        </div>
-        <div class="notice">
-          開啟「開始巡禮」並保留此頁在前景，即可收到已開放站點的 50
-          公尺提醒。其他站點可儲存參拜紀錄。鎖屏或切換到其他 App
-          時，定位提醒會暫停。
-        </div>
-        <section class="service-section" aria-labelledby="dataCareTitle">
-          <h3 id="dataCareTitle">資料保存與換機</h3>
-          <p class="muted">
-            打卡照片、心得與巡禮紀錄只保存在此裝置。請主動建立備份；還原前會先顯示驗證與衝突預覽。
-          </p>
-          <div id="guideBackupHost"></div>
+          </div>
+          <div class="notice">
+            開啟「開始巡禮」並保留此頁在前景，即可收到已開放站點的 50
+            公尺提醒。其他站點可儲存參拜紀錄。鎖屏或切換到其他 App
+            時，定位提醒會暫停。
+          </div>
         </section>
         <section class="service-section" aria-labelledby="serviceTitle">
           <h3 id="serviceTitle">系統資訊與服務</h3>
@@ -1494,9 +1511,9 @@
       <div class="foot">媽祖智慧打卡｜學生專題製作，非廟方官方服務</div>
     </main>
     <nav class="bottom" aria-label="主選單">
-      <button class="active" data-panel="home"><span>⌂</span>首頁</button
+      <button class="active" data-panel="home"><img class="nav-home-flag" src="./images/flag.jpg" alt="" aria-hidden="true" width="24" height="24">首頁</button
       ><button data-panel="explore"><span>⛩️</span>宮廟探索</button
-      ><button data-panel="assistant"><span>⌖</span>巡禮助手</button
+      ><button data-panel="assistant"><span class="nav-compass" aria-hidden="true"><svg viewBox="0 0 24 24" role="img" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4.5v1.8M12 17.7v1.8M4.5 12h1.8M17.7 12h1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="m14.9 8.1-1.6 4-4.2 1.8 1.7-4.1 4.2-1.7Z" fill="currentColor"/><circle cx="12" cy="12" r="1.15" fill="#fffefa" stroke="currentColor" stroke-width="1.1"/></svg></span>巡禮助手</button
       ><button data-panel="records"><span>📸</span>打卡紀錄</button
       ><button data-panel="stamps"><span>🏮</span>我的紀念章</button>
     </nav>

@@ -10,8 +10,8 @@ const version = JSON.parse(text('docs/version.json'));
 const manifest = JSON.parse(text('docs/images/stamps/stamp-manifest.json'));
 
 assert(version.version === '1.7.0-candidate', 'candidate version changed unexpectedly');
-assert(version.cacheVersion === 'mazu-checkin-v68-candidate', 'candidate cache key changed unexpectedly');
-assert(worker.includes('const CACHE = "mazu-checkin-v68-candidate"'), 'service-worker cache key mismatch');
+assert(version.cacheVersion === 'mazu-checkin-v70-candidate', 'candidate cache key changed unexpectedly');
+assert(worker.includes('const CACHE = "mazu-checkin-v70-candidate"'), 'service-worker cache key mismatch');
 assert(index.includes('./images/home-hero-approved.webp'), 'home does not use optimized hero');
 assert(index.includes('./images/experience/experience-stamp-approved.webp'), 'home does not use optimized stamp');
 assert(stylesheet.includes('experience-walk.webp') && stylesheet.includes('experience-photo.webp') && stylesheet.includes('experience-temple.webp'), 'independent experience scenes not referenced');
@@ -25,4 +25,15 @@ assert(['docs/images/home-hero-approved.png','docs/images/experience/experience-
 assert(['docs/images/home-hero-approved.webp','docs/images/experience/experience-stamp-approved.webp','docs/images/experience/experience-walk.webp','docs/images/experience/experience-photo.webp','docs/images/experience/experience-temple.webp'].every(existsSync), 'optimized assets missing');
 assert(['home-hero-approved.webp','experience-stamp-approved.webp','experience-walk.webp','experience-photo.webp','experience-temple.webp'].every(asset => worker.includes(asset)), 'optimized assets missing from service-worker cache');
 assert(statSync('docs/images/experience/experience-stamp-approved.webp').size < statSync('docs/images/experience/experience-stamp-approved.png').size, 'stamp WebP did not reduce size');
+assert(index.includes('src="./images/flag.jpg"'), 'home navigation does not reuse the GPS flag asset');
+assert(index.includes('class="nav-compass"') && index.includes('viewBox="0 0 24 24"'), 'assistant compass SVG missing');
+assert(index.indexOf('id="dataCareTitle"') < index.indexOf('id="mobileUseTitle"') && index.indexOf('id="mobileUseTitle"') < index.indexOf('id="serviceTitle"'), 'guide section order is incorrect');
+assert(!index.includes('資料保存與換機'), 'superseded guide backup heading remains');
+assert(text('docs/audio-player.js').includes('提醒的聲音') && text('docs/audio-player.js').includes("querySelector('.panel-head')?.after(section)"), 'audio settings are not placed after the guide heading');
+assert(index.includes('id="achievementAnchor"'), 'achievement render anchor missing');
+assert(index.includes('id="mobileUseCard"'), 'mobile installation render anchor missing');
+assert(index.includes('id="install"'), 'unique Smart Install entry missing');
+assert(text('docs/achievement-ui.js').includes("getElementById('achievementAnchor')"), 'achievement UI does not use its stable anchor');
+assert(text('docs/pilgrimage.js').includes("getElementById('mobileUseCard')"), 'Android install guide does not use its stable anchor');
+assert(text('docs/smart-install.js').includes("$('#mobileUseCard')"), 'Smart Install guide does not use its stable anchor');
 console.log('V1.7.0 candidate static checks: PASS');

@@ -28,10 +28,15 @@
     if (!last) return;
     let node = shell();
     if (!node) {
+      const anchor = document.getElementById('achievementAnchor');
+      if (!anchor) {
+        console.error('成就介面缺少 #achievementAnchor，無法安全渲染。');
+        return;
+      }
       node = document.createElement('section');
       node.id = 'achievementCard';
       node.className = 'achievement-main card';
-      document.querySelector('#stamps .section-head')?.after(node);
+      anchor.after(node);
     }
     const rows = last.achievements.map(a => `<article class="achievement-summary ${a.unlocked ? 'unlocked' : 'locked'}"><div class="achievement-badge"><img src="${a.asset}" alt="${esc(a.title)}正式成就紀念章"><b ${a.unlocked ? 'hidden' : ''}>🔒</b></div><div><strong>${esc(a.title)}</strong><small>${a.unlocked ? '已解鎖' : '尚未解鎖'}・${a.current}／${a.target}</small><div class="achievement-progress"><i style="width:${a.current / a.target * 100}%"></i></div></div></article>`).join('');
     const toggleText = expanded ? '⌃ 收合巡禮成就' : '⌄ 展開巡禮成就';

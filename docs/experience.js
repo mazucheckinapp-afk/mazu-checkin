@@ -111,11 +111,6 @@
       if (block && assistant && !assistant.contains(block))
         assistant.append(block);
     });
-    document
-      .getElementById("installHome")
-      ?.addEventListener("click", () =>
-        document.getElementById("install")?.click(),
-      );
     const api = window.mazuJourneys;
     if (api && !api.experienceBackupWrapped) {
       const backup = api.backup,

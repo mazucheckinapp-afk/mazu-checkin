@@ -171,7 +171,7 @@
   function createUi() {
     document.head.insertAdjacentHTML('beforeend', `<style id="smart-install-style">${styles}</style>`);
     document.body.insertAdjacentHTML('beforeend', `<dialog class="smart-install-dialog" id="smart-install-dialog" aria-labelledby="smart-install-title"><section class="smart-install-card"><button class="smart-install-close" id="smart-install-close" type="button" aria-label="關閉安裝說明">×</button><h2 id="smart-install-title">媽祖智慧打卡</h2><div id="smart-install-body"><p>安裝到手機主畫面，巡禮時更容易開啟本站。</p></div><div class="smart-install-actions"><button class="smart-install-primary" id="smart-install-primary" type="button">查看安裝方式</button><button class="smart-install-secondary" id="smart-install-later" type="button">稍後再說</button></div><p class="smart-install-status" id="smart-install-status" role="status" aria-live="polite"></p></section></dialog>`);
-    const guideHost = $('#guide .card');
+    const guideHost = $('#mobileUseCard');
     const legacyAndroidHeading = [...(guideHost?.querySelectorAll('h3') || [])].find(node => node.textContent === 'Android 安裝方式');
     if (legacyAndroidHeading) { legacyAndroidHeading.hidden = true; legacyAndroidHeading.nextElementSibling.hidden = true; }
     guideHost?.insertAdjacentHTML('beforeend', `<section class="smart-install-guide" id="smart-install-guide" hidden aria-label="安裝說明"><h3>📱 安裝到手機主畫面</h3><p id="smart-install-guide-summary"></p><button type="button" id="smart-install-guide-button">查看安裝說明</button><p class="smart-install-note">建議首次使用前完成安裝，並固定使用同一個瀏覽器或已安裝的 App，以保留您的巡禮紀錄。</p></section>`);
