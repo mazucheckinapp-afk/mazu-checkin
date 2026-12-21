@@ -1289,14 +1289,44 @@
     </header>
     <main class="wrap">
       <section id="home" class="panel active" aria-label="首頁">
-        <div class="home-hero"><img src="./images/home-hero-approved.png" alt="背著綠色背包、手持相機的旅人來到宮廟前" /></div>
-        <div class="home-actions"><button type="button" class="home-primary" data-panel="assistant">● 出去走走</button></div>
+        <div class="home-hero">
+          <img
+            src="./images/home-hero-approved.webp"
+            alt="背著綠色背包、手持相機的旅人來到宮廟前"
+          />
+        </div>
+        <div class="home-actions">
+          <button type="button" class="home-primary" data-panel="assistant">
+            ● 出去走走
+          </button>
+        </div>
         <div class="home-cards">
-          <button type="button" class="home-card" data-panel="stamps"><span aria-hidden="true">🏮</span>我要集章</button>
-          <button type="button" class="home-card" data-panel="explore"><span aria-hidden="true">⛩️</span>宮廟探索</button>
-          <button type="button" class="home-card" id="installHome"><span aria-hidden="true">⇩</span>安裝 App</button>
-          <button type="button" class="home-card" data-panel="guide"><span aria-hidden="true">📖</span>朝聖指南</button>
-          <button type="button" class="home-card home-experience" data-open-experience><img src="./images/experience/experience-stamp-approved.png" alt=""><span><span aria-hidden="true">✦</span>體驗集章<br><small>不用出門，試蓋第一枚紀念章</small></span></button>
+          <button type="button" class="home-card" data-panel="stamps">
+            <span aria-hidden="true">🏮</span>我要集章
+          </button>
+          <button type="button" class="home-card" data-panel="explore">
+            <span aria-hidden="true">⛩️</span>宮廟探索
+          </button>
+          <button type="button" class="home-card" id="installHome">
+            <span aria-hidden="true">⇩</span>安裝 App
+          </button>
+          <button type="button" class="home-card" data-panel="guide">
+            <span aria-hidden="true">📖</span>朝聖指南
+          </button>
+          <button
+            type="button"
+            class="home-card home-experience"
+            data-open-experience
+          >
+            <img
+              src="./images/experience/experience-stamp-approved.webp"
+              alt=""
+            /><span
+              ><span aria-hidden="true">✦</span>體驗集章<br /><small
+                >不用出門，試蓋第一枚紀念章</small
+              ></span
+            >
+          </button>
         </div>
       </section>
       <section class="card location" aria-labelledby="locationTitle">
@@ -1358,7 +1388,8 @@
       </div>
       <section id="explore" class="panel">
         <div class="panel-head">
-          <h2>宮廟探索</h2><p>搜尋與探索 35 間正式宮廟站點</p>
+          <h2>宮廟探索</h2>
+          <p>搜尋與探索 35 間正式宮廟站點</p>
           <span class="muted" id="results"></span>
         </div>
         <input
@@ -1371,7 +1402,10 @@
         <div class="grid" id="cards"></div>
       </section>
       <section id="records" class="panel">
-        <div class="panel-head"><h2>打卡紀錄</h2><p>您的照片、日期與巡禮心得都保存在這台裝置。</p></div>
+        <div class="panel-head">
+          <h2>打卡紀錄</h2>
+          <p>您的照片、日期與巡禮心得都保存在這台裝置。</p>
+        </div>
         <div class="progress"><div id="progressFill"></div></div>
         <p class="muted">
           打卡資料保存在此裝置的瀏覽器中，清除網站資料後可能遺失。
@@ -1388,7 +1422,10 @@
         <div id="experienceCollection"></div>
       </section>
       <section id="guide" class="panel">
-        <div class="panel-head"><h2>朝聖指南</h2><p>安裝、打卡、資料保存與服務說明。</p></div>
+        <div class="panel-head">
+          <h2>朝聖指南</h2>
+          <p>安裝、打卡、資料保存與服務說明。</p>
+        </div>
         <div class="card">
           <h3>Android 安裝方式</h3>
           <p>
@@ -1410,7 +1447,9 @@
         </div>
         <section class="service-section" aria-labelledby="dataCareTitle">
           <h3 id="dataCareTitle">資料保存與換機</h3>
-          <p class="muted">打卡照片、心得與巡禮紀錄只保存在此裝置。請主動建立備份；還原前會先顯示驗證與衝突預覽。</p>
+          <p class="muted">
+            打卡照片、心得與巡禮紀錄只保存在此裝置。請主動建立備份；還原前會先顯示驗證與衝突預覽。
+          </p>
           <div id="guideBackupHost"></div>
         </section>
         <section class="service-section" aria-labelledby="serviceTitle">
@@ -1439,7 +1478,12 @@
           </div>
         </section>
       </section>
-      <section id="assistant" class="panel"><div class="panel-head"><h2>巡禮助手</h2><p>定位狀態、距離與導航會在這裡顯示。</p></div></section>
+      <section id="assistant" class="panel">
+        <div class="panel-head">
+          <h2>巡禮助手</h2>
+          <p>定位狀態、距離與導航會在這裡顯示。</p>
+        </div>
+      </section>
       <section id="experience" class="panel" aria-live="polite"></section>
       <p
         id="siteVisitCount"
@@ -1450,7 +1494,11 @@
       <div class="foot">媽祖智慧打卡｜學生專題製作，非廟方官方服務</div>
     </main>
     <nav class="bottom" aria-label="主選單">
-      <button class="active" data-panel="home"><span>⌂</span>首頁</button><button data-panel="explore"><span>⛩️</span>宮廟探索</button><button data-panel="assistant"><span>⌖</span>巡禮助手</button><button data-panel="records"><span>📸</span>打卡紀錄</button><button data-panel="stamps"><span>🏮</span>我的紀念章</button>
+      <button class="active" data-panel="home"><span>⌂</span>首頁</button
+      ><button data-panel="explore"><span>⛩️</span>宮廟探索</button
+      ><button data-panel="assistant"><span>⌖</span>巡禮助手</button
+      ><button data-panel="records"><span>📸</span>打卡紀錄</button
+      ><button data-panel="stamps"><span>🏮</span>我的紀念章</button>
     </nav>
     <dialog class="sheet" id="modal" aria-labelledby="modalTitle">
       <form id="checkinForm">

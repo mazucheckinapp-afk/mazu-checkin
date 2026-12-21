@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>V1.7.0 local capture helper</title>
+  <style>
+    html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; overflow: hidden; }
+  </style>
+  <iframe id="app" src="../docs/"></iframe>
+  <script>
+    const screen = new URLSearchParams(location.search).get('screen') || 'home';
+    const app = document.getElementById('app');
+    app.addEventListener('load', () => setTimeout(() => {
+      const doc = app.contentDocument;
+      const click = selector => doc.querySelector(selector)?.click();
+      if (['home','explore','assistant','records','stamps','guide'].includes(screen)) click(`[data-panel="${screen}"]`);
+      if (screen.startsWith('experience')) {
+        click('[data-open-experience]');
+        if (screen !== 'experience-1') click('[data-experience-next]');
+        if (screen !== 'experience-1' && screen !== 'experience-2') click('[data-experience-next]');
+        if (screen === 'experience-4') click('[data-experience-next]');
+      }
+    }, 900));
+  </script>
+</html>

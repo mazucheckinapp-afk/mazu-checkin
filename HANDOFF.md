@@ -179,6 +179,16 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 回復：候選尚未部署；刪除候選 worktree 前先保留分支／commit 即可。若未來發布後需回復，須以一般新 commit 回到 V1.6.8 產品內容、使用新的 cache key，禁止 force push 或清除 IndexedDB/localStorage。
 - 下一優先：教師檢視候選截圖與實機驗收；明確授權後才能建立正式 V1.7.0 commit、非強制推送與 Pages 發布。
 
+### 12A. 2026-12-21 候選素材優化與真機驗收準備（未發布）
+
+- 授權範圍：以 V1.7.0 候選 commit `6d559f992c2de6b77d51f6d73b34e15b4cc34601` 為基礎，進行圖片衍生、回歸檢查與真機驗收方法準備；不得 push、部署或修改正式網站。
+- 變更：保留三個原始 PNG，不覆寫；新增首頁 Hero lossy WebP（quality 88）、朝聖體驗章 lossless WebP 與三張由核准分鏡純照片區裁切的獨立 WebP（前往廟口／拍照留念／儲存照片）。產品改由 WebP 載入；原分鏡 PNG 不再列入 Service Worker 預快取。體驗章 lossless WebP 已以 alpha mask 抽取確認圓章外部 alpha 為透明、圓章內不透明，文字仍為「朝聖體驗章」「平安啟程」。
+- 體積：Hero 2,324,203→222,834 bytes；體驗章 2,614,678→1,946,408 bytes；分鏡整張 2,706,030 bytes 改為三張情境共 144,016 bytes（54,698／51,854／37,464）。
+- 快取：素材內容已改，候選 cache 由 `mazu-checkin-v67-candidate` 遞增為 `mazu-checkin-v68-candidate`，並核對 `version.json` 與 `sw.js` 一致；正式 v65 未修改。
+- 真機驗收方式：新增 `V1.7.0_CANDIDATE_DEVICE_ACCEPTANCE.md`，規定未來僅可用獨立 HTTPS origin、獨立 cache 和測試-only branch，避免正式 origin／正式 IndexedDB 混用。本次因禁止部署，尚無測試 URL、測試部署 SHA，屬預備而非已可遠端驗收。
+- 已驗證：`node test/v170-candidate-static-check.mjs`、全部核心 JS `node --check`、JSON parse、`git diff --check` 通過；測試包含 35 枚正式章清單、三個 PNG 原檔仍存在、五個優化資產存在、SW 預快取、無手動蓋章文案及儲存照片自動發章靜態契約。Chromium 截圖自動化因本機瀏覽器存取被環境政策拒絕，候選後續的新截圖為 BLOCKED；不得將上輪截圖當成優化後 WebP 的新截圖證據。
+- 未驗證：優化後 WebP 的真實 iPhone／Android 解碼、實機網路／離線、安裝升級、GPS、相機、正式打卡、實際備份檔匯入／匯出及所有現地行為均為 NOT RUN。
+
 ## 11. 2026-12-14 V1.5.0 巡禮助手第一階段（本機候選）
 
 - 授權範圍：隔離 worktree 的程式實作與本機驗收；未 commit、未 push、未部署。
