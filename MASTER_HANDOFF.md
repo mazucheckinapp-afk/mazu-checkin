@@ -279,3 +279,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - Pages workflow `50915095053` 已成功，公開首頁、版本、Service Worker、體驗 CSS、成就程式與必要 WebP 全部 HTTP 200；公開讀回版本與 cache 正確。隔離 Chromium 390px 驗證 Hero、體驗入口、成就三卡、Smart Install、Android 引導、旗幟／指南針與無水平溢出／page error 均 PASS，且未清除使用者資料。
 - 原正式回復基準：V1.6.8 產品 `05c45651b03504819a9e6deb169c0728f3d589c1`／發布紀錄 `6e0cf50c935707c708740fe8f5664ddbd8927580`；回復僅能以新的普通 commit、新 cache key 與 non-force push，禁止重寫歷史或清除本機資料。
 - iPhone／Android 真機 GPS、相機／相簿、PWA 原地升級、真機離線及實際備份還原仍為 **NOT RUN**，等待教師於正式網址驗收。
+
+## 現行正式交接狀態｜V1.7.1（2026-12-22）
+
+- 正式產品 commit：`6904e65691243d6d4259cf4f80d14a0e1054ce6f`；正式識別：V1.7.1／`mazu-checkin-v71`。由 V1.7.0 發布紀錄 `7b83a8fb7ff79dc334e637f00572a079a64ffb5d` 以 non-force fast-forward 發布至 `origin/main`；GitHub Pages 維持 `main:/docs`，workflow `50919236619` 成功。
+- 公開站驗證版本／cache、首頁步行 SVG、既有朱紅色紀念章 Logo、首頁四卡、安裝入口、成就、體驗與完整巡禮助手均 PASS。助手恢復的根因是 V1.7.0 靜態外殼缺少 `#assistantRoot`，非原有程式或 GPS 演算法遺失。
+- 回滾基準：V1.7.0 產品 `8da46d005a08b974233c2221743e10a48dc1f22b`／發布紀錄 `7b83a8fb7ff79dc334e637f00572a079a64ffb5d`；須以新的普通 commit、新 cache key 與 non-force push 回復，不得清除資料。真機 GPS、相機／相簿、PWA 升級、離線、實際備份還原為 **NOT RUN**。

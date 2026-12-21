@@ -195,6 +195,15 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 候選識別：`1.7.1-candidate`／`mazu-checkin-v71-candidate`。既有結構防護新增助手／已安裝卡契約。320–430px 隔離 Chromium 實測等待 GPS、有效 GPS 完整助手、距離趨勢、成就、體驗隔離、安裝兩狀態、Android 引導、無重複 id／error／溢出皆 PASS；真機項目仍 NOT RUN。詳見 `V1.7.1_CANDIDATE_REPAIR.md`。
 - 下一優先：教師檢視候選畫面與修復結果；明確授權後才可將 V1.7.1 候選轉正式版本、push 與 Pages 發布。
 
+## 16. 2026-12-22 V1.7.1 正式發布（已發布）
+
+- 授權：教師明確授權以精簡安全模式發布 V1.7.1；不新增功能、不建立測試站。發布前核對 `origin/main` 為 V1.7.0 發布紀錄 `7b83a8fb7ff79dc334e637f00572a079a64ffb5d`，候選 `7693ff1752cf3f100ee1f41325cc684d02187ee4` 工作樹乾淨、四個結構錨點均唯一、V1.7.0 回滾 commits 存在，原 `D:\mazu-checkin` 的 70 項 WIP 未寫入。
+- 正式產品 commit：`6904e65691243d6d4259cf4f80d14a0e1054ce6f`，識別 `V1.7.1`／`mazu-checkin-v71`。僅將候選標記轉正式；IndexedDB、localStorage、35 枚章、正式打卡、成就、GPS Coordinator、備份還原與體驗章隔離均不變。
+- 發布：以 non-force fast-forward 推送至 `origin/main`；GitHub Pages 來源維持 `main:/docs`。Pages workflow `50919236619` 成功、Pages 狀態 `built`。
+- 線上驗證：首頁、版本、Service Worker、既有紀念章 SVG、Hero、助手與體驗程式均為 HTTP 200；公開讀回 V1.7.1／v71。隔離 390px Chromium 驗證步行 SVG、朱紅色紀念章 Logo、首頁四卡、安裝卡、7／21／35 成就、體驗入口、助手等待與有效 GPS 完整渲染（就緒、目的地、趨勢、成果、最近三站）、無水平溢出／page error 均 PASS；驗證封鎖遙測且未清除使用者資料。
+- 回滾：V1.7.0 產品 `8da46d005a08b974233c2221743e10a48dc1f22b`／發布紀錄 `7b83a8fb7ff79dc334e637f00572a079a64ffb5d`。如需回復，建立新的普通 commit、使用未用過 cache key（例如 `mazu-checkin-v72-rollback`）並 non-force push；禁止重寫 Git 歷史或清除使用者資料。
+- NOT RUN：iPhone／Android 真機 GPS、相機／相簿、PWA 升級、真機離線與實際備份還原，等待教師於正式網址驗收。
+
 ## 12. 2026-12-21 V1.7.0 全站輕量化與體驗集章（候選，未發布）
 
 - 授權範圍：教師已授權建立隔離候選版本與驗收；未授權 push、測試站部署或正式 Pages 發布。
