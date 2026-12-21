@@ -187,6 +187,14 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 回滾：如教師決定回復 V1.6.8，建立新的普通 commit 將產品檔案還原為 `05c45651b03504819a9e6deb169c0728f3d589c1`，同時使用未曾用過的 Service Worker cache key（例如 `mazu-checkin-v71-rollback`），以 non-force push 發布；不得 reset、force push、clean 或清除 IndexedDB／localStorage／照片／心得。
 - NOT RUN：iPhone／Android 真機 GPS、相機、相簿、PWA 原地升級、真機離線、實際備份還原，等待教師於正式網址實機驗收。
 
+## 15. 2026-12-22 V1.7.1 首頁圖示與巡禮助手恢復（候選，未發布）
+
+- 授權：教師指定精準修復，不新增功能、不修改正式站。隔離 worktree `D:\mazu-v171-candidate`／`codex/v1-7-1-assistant-recovery` 由正式發布紀錄 `7b83a8fb7ff79dc334e637f00572a079a64ffb5d` 建立；原 `D:\mazu-checkin` 的 70 項 WIP 未寫入。
+- 根因：V1.7.0 保留靜態 `#assistant` 卻移除既有 `#assistantRoot`。`pilgrimage-assistant.js` 因外殼存在而不重建，找不到 root 後直接不渲染；程式、趨勢引擎、就緒狀態與 GPS Coordinator 都未遺失。
+- 修復：僅恢復 `#assistantRoot` 結構契約；首頁改為白色步行 SVG、重用 `assets/nav-memorial-stamp.svg`、四卡順序集章／探索／指南／安裝。`#install` 維持唯一，standalone 改為同位置「App 使用說明」並導向手機使用區，未安裝保持 Smart Install。
+- 候選識別：`1.7.1-candidate`／`mazu-checkin-v71-candidate`。既有結構防護新增助手／已安裝卡契約。320–430px 隔離 Chromium 實測等待 GPS、有效 GPS 完整助手、距離趨勢、成就、體驗隔離、安裝兩狀態、Android 引導、無重複 id／error／溢出皆 PASS；真機項目仍 NOT RUN。詳見 `V1.7.1_CANDIDATE_REPAIR.md`。
+- 下一優先：教師檢視候選畫面與修復結果；明確授權後才可將 V1.7.1 候選轉正式版本、push 與 Pages 發布。
+
 ## 12. 2026-12-21 V1.7.0 全站輕量化與體驗集章（候選，未發布）
 
 - 授權範圍：教師已授權建立隔離候選版本與驗收；未授權 push、測試站部署或正式 Pages 發布。

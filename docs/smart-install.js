@@ -160,10 +160,10 @@
     const button = $('#install');
     if (!button) return;
     const active = standalone();
-    button.hidden = active;
+    button.hidden = false;
     button.disabled = pending;
     button.classList.add('is-smart-install');
-    button.textContent = deferredPrompt ? '立即安裝媽祖打卡' : '＋ 安裝與使用說明';
+    button.textContent = active ? 'App 使用說明' : (deferredPrompt ? '立即安裝媽祖打卡' : '安裝 App');
     syncGuide();
     const dialog = $('#smart-install-dialog');
     if (dialog?.open && deferredPrompt && ['welcome', 'chrome-guide', 'guide-android'].includes(currentView)) renderWelcome();
@@ -175,7 +175,15 @@
     const legacyAndroidHeading = [...(guideHost?.querySelectorAll('h3') || [])].find(node => node.textContent === 'Android 安裝方式');
     if (legacyAndroidHeading) { legacyAndroidHeading.hidden = true; legacyAndroidHeading.nextElementSibling.hidden = true; }
     guideHost?.insertAdjacentHTML('beforeend', `<section class="smart-install-guide" id="smart-install-guide" hidden aria-label="安裝說明"><h3>📱 安裝到手機主畫面</h3><p id="smart-install-guide-summary"></p><button type="button" id="smart-install-guide-button">查看安裝說明</button><p class="smart-install-note">建議首次使用前完成安裝，並固定使用同一個瀏覽器或已安裝的 App，以保留您的巡禮紀錄。</p></section>`);
-    $('#install')?.addEventListener('click', () => { opener = $('#install'); primaryAction(); });
+    $('#install')?.addEventListener('click', () => {
+      opener = $('#install');
+      if (standalone()) {
+        window.mazuPilgrimage?.selectPanel?.('guide');
+        window.setTimeout(() => $('#mobileUseCard')?.scrollIntoView({ block: 'start' }), 0);
+        return;
+      }
+      primaryAction();
+    });
     $('#smart-install-guide-button')?.addEventListener('click', () => { opener = $('#smart-install-guide-button'); primaryAction(); });
     $('#smart-install-primary')?.addEventListener('click', primaryAction);
     $('#smart-install-close')?.addEventListener('click', closeDialog);

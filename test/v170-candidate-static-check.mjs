@@ -9,9 +9,9 @@ const worker = text('docs/sw.js');
 const version = JSON.parse(text('docs/version.json'));
 const manifest = JSON.parse(text('docs/images/stamps/stamp-manifest.json'));
 
-assert(version.version === '1.7.0', 'formal version changed unexpectedly');
-assert(version.cacheVersion === 'mazu-checkin-v70', 'formal cache key changed unexpectedly');
-assert(worker.includes('const CACHE = "mazu-checkin-v70"'), 'service-worker cache key mismatch');
+assert(version.version === '1.7.1-candidate', 'candidate version changed unexpectedly');
+assert(version.cacheVersion === 'mazu-checkin-v71-candidate', 'candidate cache key changed unexpectedly');
+assert(worker.includes('const CACHE = "mazu-checkin-v71-candidate"'), 'service-worker cache key mismatch');
 assert(index.includes('./images/home-hero-approved.webp'), 'home does not use optimized hero');
 assert(index.includes('./images/experience/experience-stamp-approved.webp'), 'home does not use optimized stamp');
 assert(stylesheet.includes('experience-walk.webp') && stylesheet.includes('experience-photo.webp') && stylesheet.includes('experience-temple.webp'), 'independent experience scenes not referenced');
@@ -33,7 +33,12 @@ assert(text('docs/audio-player.js').includes('提醒的聲音') && text('docs/au
 assert(index.includes('id="achievementAnchor"'), 'achievement render anchor missing');
 assert(index.includes('id="mobileUseCard"'), 'mobile installation render anchor missing');
 assert(index.includes('id="install"'), 'unique Smart Install entry missing');
+assert(index.includes('id="assistantRoot"'), 'pilgrimage assistant render anchor missing');
+assert(index.includes('class="walk-icon"') && !index.includes('● 出去走走'), 'home walking SVG missing');
+assert(index.includes('./assets/nav-memorial-stamp.svg'), 'home memorial icon does not reuse the navigation asset');
+assert(index.indexOf('data-panel="guide"') < index.indexOf('id="install"'), 'home card order must place guide before install');
 assert(text('docs/achievement-ui.js').includes("getElementById('achievementAnchor')"), 'achievement UI does not use its stable anchor');
 assert(text('docs/pilgrimage.js').includes("getElementById('mobileUseCard')"), 'Android install guide does not use its stable anchor');
 assert(text('docs/smart-install.js').includes("$('#mobileUseCard')"), 'Smart Install guide does not use its stable anchor');
-console.log('V1.7.0 candidate static checks: PASS');
+assert(text('docs/smart-install.js').includes("button.hidden = false") && text('docs/smart-install.js').includes("'App 使用說明'"), 'installed App guide card contract missing');
+console.log('V1.7.1 candidate static checks: PASS');

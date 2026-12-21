@@ -35,6 +35,25 @@ body {
   font-size: 18px;
   box-shadow: 0 8px 18px #8c202733;
 }
+.home-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.home-primary .walk-icon,
+.home-card .home-card-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  object-fit: contain;
+}
+.home-primary .walk-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
 .home-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -16,7 +16,7 @@ assert.deepEqual(achievements.calculate(formalTemples, formalTemples.map(item =>
 assert.equal(achievements.calculate(formalTemples, [record('temple_01'), record('temple_01'), { id: 'experience', verified: true }]).formalDone, 1, 'duplicates or experience must not count');
 
 const root = path.resolve('docs');
-const artifacts = path.resolve('test/artifacts/v170-guide-nav');
+const artifacts = path.resolve('test/artifacts/v171-guide-nav');
 fs.mkdirSync(artifacts, { recursive: true });
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((request, response) => {
@@ -34,10 +34,17 @@ const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google
 try {
   for (const width of [320, 360, 375, 390, 412, 430]) {
     const context = await browser.newContext({ viewport: { width, height: 844 } });
+    await context.grantPermissions(['geolocation'], { origin: base });
+    await context.setGeolocation({ latitude: 24.345222, longitude: 120.623583, accuracy: 10 });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base, { waitUntil: 'networkidle' });
+    const duplicateIds = await page.evaluate(() => [...document.querySelectorAll('[id]')].map(node => node.id).filter((id, index, ids) => ids.indexOf(id) !== index));
+    assert.deepEqual(duplicateIds, [], `no duplicate ids at ${width}: ${duplicateIds.join(', ')}`);
+    if (width === 390) {
+      await page.screenshot({ path: path.join(artifacts, 'home-390.png'), fullPage: true });
+    }
     await page.locator('.bottom [data-panel="stamps"]').click();
     await page.waitForSelector('#achievementCard');
     assert.equal(await page.locator('#achievementCard').count(), 1, `one achievement card at ${width}`);
@@ -73,6 +80,17 @@ try {
     assert.ok(nav.every(item => Math.round(item.width) === 24 && Math.round(item.height) === 24), `24px nav icons at ${width}: ${JSON.stringify(nav)}`);
     await page.locator('.bottom [data-panel="assistant"]').click();
     assert.equal(await page.locator('.bottom [data-panel="assistant"]').evaluate(node => node.classList.contains('active')), true, `assistant selection at ${width}`);
+    await page.waitForSelector('#assistantRoot .assistant-card');
+    assert.equal(await page.locator('#assistantRoot').textContent().then(text => text.includes('尚未開始巡禮') && text.includes('等待有效定位')), true, `assistant waiting state at ${width}`);
+    assert.equal(await page.locator('#assistantRoot [data-assistant-start]').count(), 1, `assistant start control at ${width}`);
+    if (width === 390) {
+      await page.locator('#assistantRoot [data-assistant-start]').click();
+      await page.waitForFunction(() => document.getElementById('assistantRoot')?.textContent?.includes('GPS：水平精度'));
+      const assistantText = await page.locator('#assistantRoot').textContent();
+      assert.equal(assistantText.includes('目的地與距離') && assistantText.includes('最近三間宮廟') && assistantText.includes('今日與累積成果'), true, 'assistant full render after valid GPS');
+      assert.equal(await page.locator('#assistantRoot .trend-icon svg').count(), 1, 'assistant distance trend SVG');
+      await page.screenshot({ path: path.join(artifacts, 'assistant-390.png'), fullPage: true });
+    }
     await page.locator('.bottom [data-panel="home"]').click();
     assert.equal(await page.locator('.bottom [data-panel="home"]').evaluate(node => node.classList.contains('active')), true, `home selection at ${width}`);
     const overflow = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, offenders: [...document.querySelectorAll('*')].filter(node => node.getBoundingClientRect().right > innerWidth + 1 || node.getBoundingClientRect().left < -1).slice(0, 8).map(node => ({tag:`${node.tagName}.${node.className}`, rect:[node.getBoundingClientRect().left,node.getBoundingClientRect().right], html:node.outerHTML.slice(0,120)})) }));
@@ -97,7 +115,19 @@ try {
     }
     await context.close();
   }
-  console.log(JSON.stringify({ status: 'PASS', widths: [320, 360, 375, 390, 412, 430], checks: ['achievement-render','achievement-expand-info','achievement-7-21-35-independence','experience-excluded','smart-install-entry-and-guide','android-guide-enhancement','guide-order','existing-flag-reuse','24px-icon-alignment','active-nav-states','no-horizontal-overflow','no-page-errors'] }, null, 2));
+  const installedContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await installedContext.addInitScript(() => {
+    window.matchMedia = query => ({ matches: query === '(display-mode: standalone)', media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+  });
+  const installedPage = await installedContext.newPage();
+  await installedPage.goto(base, { waitUntil: 'networkidle' });
+  assert.equal(await installedPage.locator('#install').isVisible(), true, 'installed App retains the home guide card');
+  assert.equal(await installedPage.locator('#install').textContent(), 'App 使用說明', 'installed App card copy');
+  await installedPage.locator('#install').click();
+  await installedPage.waitForSelector('#guide.panel.active');
+  assert.equal(await installedPage.locator('#mobileUseCard').isVisible(), true, 'installed App card opens mobile use guide');
+  await installedContext.close();
+  console.log(JSON.stringify({ status: 'PASS', widths: [320, 360, 375, 390, 412, 430], checks: ['achievement-render','achievement-expand-info','achievement-7-21-35-independence','experience-excluded','smart-install-entry-and-guide','android-guide-enhancement','guide-order','existing-flag-reuse','24px-icon-alignment','assistant-waiting-state','assistant-valid-gps-full-render','assistant-distance-trend','no-duplicate-ids','active-nav-states','no-horizontal-overflow','no-page-errors'] }, null, 2));
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
