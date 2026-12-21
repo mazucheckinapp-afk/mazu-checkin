@@ -186,7 +186,7 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 體積：Hero 2,324,203→222,834 bytes；體驗章 2,614,678→1,946,408 bytes；分鏡整張 2,706,030 bytes 改為三張情境共 144,016 bytes（54,698／51,854／37,464）。
 - 快取：素材內容已改，候選 cache 由 `mazu-checkin-v67-candidate` 遞增為 `mazu-checkin-v68-candidate`，並核對 `version.json` 與 `sw.js` 一致；正式 v65 未修改。
 - 真機驗收方式：新增 `V1.7.0_CANDIDATE_DEVICE_ACCEPTANCE.md`，規定未來僅可用獨立 HTTPS origin、獨立 cache 和測試-only branch，避免正式 origin／正式 IndexedDB 混用。本次因禁止部署，尚無測試 URL、測試部署 SHA，屬預備而非已可遠端驗收。
-- 已驗證：`node test/v170-candidate-static-check.mjs`、全部核心 JS `node --check`、JSON parse、`git diff --check` 通過；測試包含 35 枚正式章清單、三個 PNG 原檔仍存在、五個優化資產存在、SW 預快取、無手動蓋章文案及儲存照片自動發章靜態契約。Chromium 截圖自動化因本機瀏覽器存取被環境政策拒絕，候選後續的新截圖為 BLOCKED；不得將上輪截圖當成優化後 WebP 的新截圖證據。
+- 已驗證：`node test/v170-candidate-static-check.mjs`、全部核心 JS `node --check`、JSON parse、`git diff --check` 通過；測試包含 35 枚正式章清單、三個 PNG 原檔仍存在、五個優化資產存在、SW 預快取、無手動蓋章文案及儲存照片自動發章靜態契約。隔離 Chrome 訪客模式於 `localhost:4174` 的實際流程驗證已完成，十張 WebP 優化後候選畫面在 `test/artifacts/v170-mobile/`；體驗依序前往廟口、拍照留念、儲存照片並自動獲得體驗章，畫面明示不寫入 GPS、正式打卡或巡禮紀錄。截圖屬桌面 Chromium 證據，非真機驗收。
 - 未驗證：優化後 WebP 的真實 iPhone／Android 解碼、實機網路／離線、安裝升級、GPS、相機、正式打卡、實際備份檔匯入／匯出及所有現地行為均為 NOT RUN。
 
 ## 11. 2026-12-14 V1.5.0 巡禮助手第一階段（本機候選）
