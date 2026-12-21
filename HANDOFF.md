@@ -703,3 +703,10 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 本機 **SIMULATED PASS**：GSA 原生事件優先、GSA 無事件 Chrome 引導、Chrome 取消、Samsung／LINE／Facebook 備援、iPhone 不變、`appinstalled`、320／360／375／390／412／430px 無水平溢出、離線預快取、全部 docs JS syntax、JSON／SW／diff、研究問卷回歸與 35 枚印章無變更。歷史 V1.5.5／V1.5.15 測試含已淘汰的版本、PNG 與 deep-link 斷言，為 **NOT APPLICABLE**，未為其修改產品。
 - 真實 Android Chrome、GSA、Samsung、LINE、Facebook／Instagram、Chrome 未安裝／阻擋 Intent、iPhone Safari、已安裝 PWA 升級與真機離線均為 **NOT RUN**；網站無法可靠判定 Chrome 是否真的開啟或安裝完成。完整矩陣與教師步驟見 `V1.6.7_SMART_INSTALL31_AUDIT.md`。
 - 回滾：建立一般新 commit 回復 V1.6.6 產品 `5f751844d769c46214bd774ba5bd5197d1e07844` 的 Smart Install 內容，並使用新 cache；禁止 force push 或清除 IndexedDB、localStorage、照片、心得或打卡資料。
+
+### V1.6.8 系統資訊與服務介面微調｜正式發布與線上驗證
+
+- 正式基準：V1.6.7／`mazu-checkin-v64`／產品 `0f09f42b650813f4e0f922a46b7b4b14ded3026c`、發布紀錄 `b86b76346dcb5558adefbd3e8d26c8ab62271159`。隔離工作樹：`codex/v1-6-8-system-info-center`；原 `D:\mazu-checkin` 的 70 項既有未提交／未追蹤內容未寫入、未 reset、未 clean、未 stash。
+- 產品 commit：`05c45651b03504819a9e6deb169c0728f3d589c1`；正式識別：V1.6.8／`mazu-checkin-v65`。僅於 `docs/index.html` 的專屬 `.service-link` 加入 `justify-content:center` 及 `text-align:center`，原有 `display:flex`／`align-items:center`、大小、圓角、色彩、字體、三欄兩列、資料屬性與點擊行為均保持不變。
+- 本機 PASS：320／360／375／390／412／430px 六個按鈕、三欄兩列、水平／垂直置中、無文字截斷、無水平溢出與無 page error；全部 docs JS syntax、JSON、Service Worker／版本一致、Smart Install 3.1 模擬回歸、研究問卷回歸及保護檔案無差異。真實 iPhone／Android／已安裝 PWA 升級為 **NOT RUN**。
+- 回滾：建立一般新 commit 回復 V1.6.7 產品 `0f09f42b650813f4e0f922a46b7b4b14ded3026c` 的三個產品檔案，並使用新 cache；不得 force push 或清除使用者資料。

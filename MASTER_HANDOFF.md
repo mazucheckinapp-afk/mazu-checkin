@@ -258,3 +258,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 新增離線預快取的 `docs/images/install-guide-android.svg`；它是紅金色操作示意而非實機截圖。iPhone 流程、PWA Manifest 身分、資料與所有非安裝功能未變。
 - 本機 **SIMULATED PASS**：GSA／Chrome 原生事件、GSA／Samsung／LINE／Facebook 備援、取消、已安裝、iPhone 保護、320–430px、離線、JS／JSON／SW、問卷與 35 枚印章保護。真實 GSA、Android Chrome、Samsung、LINE、Facebook／Instagram、iPhone、已安裝 PWA 升級與真機離線均為 **NOT RUN**；完整矩陣及教師驗收步驟見 `V1.6.7_SMART_INSTALL31_AUDIT.md`。
 - 回滾：以一般新 commit 回復 V1.6.6 產品 `5f751844d769c46214bd774ba5bd5197d1e07844` 的 Smart Install 內容，採新 cache 發布；不得 force push 或清除任何使用者資料。
+
+## 現行正式交接狀態｜V1.6.8 系統資訊與服務介面微調（2026-12-21）
+
+- 正式產品：`05c45651b03504819a9e6deb169c0728f3d589c1`；識別：V1.6.8／`mazu-checkin-v65`。以 V1.6.7／v64／產品 `0f09f42b650813f4e0f922a46b7b4b14ded3026c` 為基準，在隔離 `codex/v1-6-8-system-info-center` 開發；原 `D:\mazu-checkin` 的 70 項既有工作保持原樣。
+- 專屬 `.service-link` 維持 flex、尺寸、顏色、圓角、間距與三欄兩列，只補 `justify-content:center`、`text-align:center`，使使用說明、使用條款、隱私權政策、巡禮安全須知、使用體驗問卷與關於本系統的按鈕內容雙向置中；連結與資料屬性未變。
+- 本機 PASS：320–430px 各寬度的六個按鈕、三欄兩列、雙向置中、文字無截斷、無水平溢出與無 JavaScript error；Smart Install 3.1、研究問卷、版本／快取與受保護功能回歸通過。真實 iPhone／Android／已安裝 PWA 更新為 **NOT RUN**。
+- 回滾：以一般新 commit 回復 V1.6.7 產品 `0f09f42b650813f4e0f922a46b7b4b14ded3026c` 的產品內容，採用新 cache；不得 force push 或清除資料。
