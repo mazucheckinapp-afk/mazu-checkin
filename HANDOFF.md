@@ -168,6 +168,17 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 每次開始新對話先讀本文件，並以實際 Git／部署狀態核對。若文件與現況不一致，先記錄差異，不自行猜測或覆蓋正式版本。每次任務結束更新文件，未驗證事項明確標記。正式發布需另行取得使用者同意。
 
+## 12. 2026-12-21 V1.7.0 全站輕量化與體驗集章（候選，未發布）
+
+- 授權範圍：教師已授權建立隔離候選版本與驗收；未授權 push、測試站部署或正式 Pages 發布。
+- 基線稽核：正式遠端 `origin/main`／目前 Pages 來源 `main:/docs` 為發布紀錄 `6e0cf50c935707c708740fe8f5664ddbd8927580`，正式產品 commit `05c45651b03504819a9e6deb169c0728f3d589c1`，版本 V1.6.8／`mazu-checkin-v65`。原 `D:\mazu-checkin` 停留於 `a595fa6…` 且有既有未提交／未追蹤內容，未寫入、未 reset、未 clean、未 stash。
+- 候選 worktree／branch：`D:\mazu-v170-candidate`／`codex/v1-7-0-lightweight-experience`，由 `origin/main` 的 `6e0cf50…` 建立。候選產品識別為 `1.7.0-candidate`、Service Worker cache `mazu-checkin-v67-candidate`；尚無測試部署 SHA 或公開候選網址，原因是本次明確禁止發布。
+- 修改：保留原有頂部品牌識別列（原 Q 版媽祖圖像、「媽祖智慧打卡」、「手機巡禮版」及排列）；新增首頁定案 Hero、五頁導覽與精簡頁首；原定位區改放巡禮助手；首頁體驗集章入口固定在功能卡最後。新增獨立體驗流程（前往廟口→拍照留念→儲存照片→自動發章），不呼叫 GPS、相機、地圖或正式打卡。體驗章以獨立 localStorage key 保存；備份包裝欄位 `experienceStamp` 保持舊備份相容，僅在匯入有有效獨立章且本機尚未取得時補入。備份／還原 UI 已移至朝聖指南。
+- 素材：使用教師定案 `home-hero-approved.png`、`experience-stamp-approved.png` 及分鏡原圖的 CSS 純照片區裁切；未採用舊分鏡的手動蓋章或錯字章。素材原檔保留於 `D:\mazu-v170-handoff`。
+- 已驗證：`node --check`（experience、pilgrimage、journey-store、sw）、JSON parse、`git diff --check` 均通過。localhost 隔離瀏覽器驗證 390px：五頁可切換、品牌列存在、首頁入口位於最下方、體驗流程完成且章獨立顯示、朝聖指南顯示備份卡、console 無 error。320px 與430px 首頁無水平溢出。未進行實體 iPhone／Android、standalone、GPS、相機／相簿、外部地圖、實際備份檔下載／匯入、離線重載與已安裝 PWA 升級驗證；這些均為 NOT RUN。
+- 回復：候選尚未部署；刪除候選 worktree 前先保留分支／commit 即可。若未來發布後需回復，須以一般新 commit 回到 V1.6.8 產品內容、使用新的 cache key，禁止 force push 或清除 IndexedDB/localStorage。
+- 下一優先：教師檢視候選截圖與實機驗收；明確授權後才能建立正式 V1.7.0 commit、非強制推送與 Pages 發布。
+
 ## 11. 2026-12-14 V1.5.0 巡禮助手第一階段（本機候選）
 
 - 授權範圍：隔離 worktree 的程式實作與本機驗收；未 commit、未 push、未部署。
