@@ -177,6 +177,16 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 未驗證：真實 iPhone／Android、GPS／相機／相簿、已安裝 PWA 升級、真機離線、真實備份檔下載與還原；不得以正式 origin、清除資料或模擬結果宣稱完成。完整報告：`V1.7.0_CANDIDATE_REGRESSION_REPORT.md`。
 - 下一優先：教師檢視候選修復證據與截圖；取得明確授權後，才可建立獨立 HTTPS 測試站進行真機驗收。
 
+## 14. 2026-12-22 V1.7.0 正式發布（已發布）
+
+- 授權：教師明確授權以精簡安全發布模式，從 V1.7.0 候選 `d5697abed3b5be6ae2818e96f3ff00148fb45dbd` 正式發布；不建立額外測試站、不新增功能，並保留真機驗收為後續項目。
+- 發布前核對：`origin/main` 為 V1.6.8 發布紀錄 `6e0cf50c935707c708740fe8f5664ddbd8927580`，正式產品 `05c45651b03504819a9e6deb169c0728f3d589c1`；候選為其 fast-forward 後代。修復前快照 `D:\mazu-v170-snapshots\v170-before-b-plus-20261222-061615` 存在。原 `D:\mazu-checkin` 的 70 項 WIP 維持未寫入。
+- 正式產品 commit：`8da46d005a08b974233c2221743e10a48dc1f22b`，識別 `V1.7.0`／`mazu-checkin-v70`；只將候選 version/cache 標記轉為正式並記錄 V1.7.0 變更。IndexedDB `mazu-pilgrimage` version 2、legacy localStorage 升級、正式打卡、35 枚章、7／21／35 成就、備份還原及體驗章獨立 key 均未改變。
+- 發布：以 non-force fast-forward 推送至 `origin/main`；GitHub Pages 維持 `main:/docs`。Pages workflow `50915095053` 成功，Pages 狀態 `built`。
+- 線上讀回：正式網址首頁、`version.json`、`sw.js`、`experience.css`、成就程式與新 WebP 素材均為 HTTP 200；讀回 `V1.7.0`／`mazu-checkin-v70`，Service Worker cache 一致，Hero SHA-256 與正式產品一致。隔離 390px Chromium 檢查成就三卡、首頁安裝入口、朝聖指南 Android 引導、Hero、體驗入口、旗幟、指南針、無水平溢出及無 page error 均 PASS；驗證時封鎖遙測請求，未清除或寫入使用者資料。
+- 回滾：如教師決定回復 V1.6.8，建立新的普通 commit 將產品檔案還原為 `05c45651b03504819a9e6deb169c0728f3d589c1`，同時使用未曾用過的 Service Worker cache key（例如 `mazu-checkin-v71-rollback`），以 non-force push 發布；不得 reset、force push、clean 或清除 IndexedDB／localStorage／照片／心得。
+- NOT RUN：iPhone／Android 真機 GPS、相機、相簿、PWA 原地升級、真機離線、實際備份還原，等待教師於正式網址實機驗收。
+
 ## 12. 2026-12-21 V1.7.0 全站輕量化與體驗集章（候選，未發布）
 
 - 授權範圍：教師已授權建立隔離候選版本與驗收；未授權 push、測試站部署或正式 Pages 發布。

@@ -272,3 +272,10 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 已精準修復三個 V1.7 版面重構掛載退化：智慧巡禮成就改用 `#achievementAnchor`、Smart Install 恢復唯一 `#install`、Android 安裝引導改用 `#mobileUseCard`。GPS、正式打卡、35 枚章、成就規則、IndexedDB、備份還原、Smart Install 判斷與體驗章資料隔離均未改寫。
 - 防護及證據：新增 `docs/development/REGRESSION-PROTECTION.md`、兩個候選測試；320、360、375、390、412、430px 的隔離 Chromium 實測成就卡、展開、說明、7／21／35 計算、體驗章排除、安裝、導覽、指南與無溢出 PASS。候選 SW cache 為 `mazu-checkin-v70-candidate`，無 push、merge 或部署。
 - 真實 iPhone／Android、GPS／相機／相簿、離線、已安裝 PWA 升級、使用者真實備份／還原仍為 NOT RUN；需後續明確授權的獨立 HTTPS 測試站。完整候選報告：`V1.7.0_CANDIDATE_REGRESSION_REPORT.md`。
+
+## 現行正式交接狀態｜V1.7.0（2026-12-22）
+
+- 正式產品 commit：`8da46d005a08b974233c2221743e10a48dc1f22b`；正式識別：V1.7.0／`mazu-checkin-v70`。由 V1.6.8 發布紀錄 `6e0cf50c935707c708740fe8f5664ddbd8927580` 以 non-force fast-forward 發布至 `origin/main`；GitHub Pages 維持 `main:/docs`。
+- Pages workflow `50915095053` 已成功，公開首頁、版本、Service Worker、體驗 CSS、成就程式與必要 WebP 全部 HTTP 200；公開讀回版本與 cache 正確。隔離 Chromium 390px 驗證 Hero、體驗入口、成就三卡、Smart Install、Android 引導、旗幟／指南針與無水平溢出／page error 均 PASS，且未清除使用者資料。
+- 原正式回復基準：V1.6.8 產品 `05c45651b03504819a9e6deb169c0728f3d589c1`／發布紀錄 `6e0cf50c935707c708740fe8f5664ddbd8927580`；回復僅能以新的普通 commit、新 cache key 與 non-force push，禁止重寫歷史或清除本機資料。
+- iPhone／Android 真機 GPS、相機／相簿、PWA 原地升級、真機離線及實際備份還原仍為 **NOT RUN**，等待教師於正式網址驗收。
