@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="彩色復古指南針">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F4D68B"/><stop offset=".48" stop-color="#C69A45"/><stop offset="1" stop-color="#89602B"/></linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="22" fill="url(#rim)" stroke="#795326" stroke-width="1.2"/>
+  <circle cx="24" cy="24" r="18.5" fill="#FFF5DB" stroke="#8E682F" stroke-width="1.1"/>
+  <g stroke="#8D7046" stroke-width="1.5" stroke-linecap="round">
+    <path d="M24 7.5v4 M24 36.5v4 M7.5 24h4 M36.5 24h4"/>
+    <path d="M12.3 12.3l2 2 M33.7 33.7l2 2 M12.3 35.7l2-2 M33.7 14.3l2-2"/>
+  </g>
+  <g transform="rotate(35 24 24)" stroke-linejoin="round">
+    <path d="M24 9.5 30 24 24 27 18 24Z" fill="#B92E30" stroke="#852321" stroke-width=".7"/>
+    <path d="M24 38.5 18 24 24 21 30 24Z" fill="#315E87" stroke="#234564" stroke-width=".7"/>
+    <path d="M24 9.5 24 24 18 24Z" fill="#E45B4B"/>
+    <path d="M24 38.5 24 24 30 24Z" fill="#648FB1"/>
+  </g>
+  <circle cx="24" cy="24" r="2.6" fill="#E9C16C" stroke="#795326" stroke-width=".9"/>
+</svg>

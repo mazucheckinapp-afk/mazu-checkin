@@ -204,6 +204,14 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 回滾：V1.7.0 產品 `8da46d005a08b974233c2221743e10a48dc1f22b`／發布紀錄 `7b83a8fb7ff79dc334e637f00572a079a64ffb5d`。如需回復，建立新的普通 commit、使用未用過 cache key（例如 `mazu-checkin-v72-rollback`）並 non-force push；禁止重寫 Git 歷史或清除使用者資料。
 - NOT RUN：iPhone／Android 真機 GPS、相機／相簿、PWA 升級、真機離線與實際備份還原，等待教師於正式網址驗收。
 
+## 17. 2026-12-22 V1.7.2 跨裝置首頁與朝聖問卷（候選，未發布）
+
+- 授權：教師授權精準候選修復，不新增無關功能、不發布。隔離 `D:\mazu-v172-candidate`／`codex/v1-7-2-layout-survey` 自 V1.7.1 正式發布紀錄 `aa3fa12efea02f7b31028bfdd63df01de8772a80` 建立；原 `D:\mazu-checkin` 的 70 項 WIP 未寫入。
+- 根因／修復：桌面首頁卡片僅左側顯示是 `.home-cards` 的 620px 上限所致；已使 Hero、主按鈕、四卡與體驗橫卡同寬。已安裝時唯一 `#install` 改為「朝聖問卷」並開啟具焦點回復的對話框；未安裝 Smart Install 全流程不變。A 卷為教師指定 URL，B 卷重用 `researchSurvey.openForm()`，一次性邀請機制未改。
+- SVG：教師提供 `nav-compass-color.svg` 已直接納入 `docs/assets/`，SHA-256 `27C7070DEBADBBDC31571F31FC922EDB0E064835A7F01E3F850C0F7D22430C2E` 與來源一致；24px 彩色靜態顯示並列入候選 SW。
+- 候選識別：`1.7.2-candidate`／`mazu-checkin-v72-candidate`。320／390／430／1280／1440／1920px 實測：邊界、等尺寸四卡、問卷、助手、成就、體驗隔離、無重複 ID／error／溢出均 PASS。真機項目仍 NOT RUN；詳見 `V1.7.2_CANDIDATE_SUMMARY.md`。
+- 下一優先：教師檢視候選截圖與行為；取得明確授權後才可轉正式、push 與 Pages 發布。
+
 ## 12. 2026-12-21 V1.7.0 全站輕量化與體驗集章（候選，未發布）
 
 - 授權範圍：教師已授權建立隔離候選版本與驗收；未授權 push、測試站部署或正式 Pages 發布。

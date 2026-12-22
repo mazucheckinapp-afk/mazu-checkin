@@ -163,7 +163,9 @@
     button.hidden = false;
     button.disabled = pending;
     button.classList.add('is-smart-install');
-    button.textContent = active ? 'App 使用說明' : (deferredPrompt ? '立即安裝媽祖打卡' : '安裝 App');
+    button.innerHTML = active
+      ? '<span aria-hidden="true">📝</span>朝聖問卷'
+      : `<span aria-hidden="true">📱</span>${deferredPrompt ? '立即安裝媽祖打卡' : '安裝 App'}`;
     syncGuide();
     const dialog = $('#smart-install-dialog');
     if (dialog?.open && deferredPrompt && ['welcome', 'chrome-guide', 'guide-android'].includes(currentView)) renderWelcome();
@@ -178,8 +180,7 @@
     $('#install')?.addEventListener('click', () => {
       opener = $('#install');
       if (standalone()) {
-        window.mazuPilgrimage?.selectPanel?.('guide');
-        window.setTimeout(() => $('#mobileUseCard')?.scrollIntoView({ block: 'start' }), 0);
+        window.mazuPilgrimage?.openPilgrimageSurvey?.(opener);
         return;
       }
       primaryAction();

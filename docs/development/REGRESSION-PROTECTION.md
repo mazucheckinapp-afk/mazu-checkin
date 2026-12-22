@@ -21,6 +21,8 @@
 | 首頁安裝卡 | 唯一 `#install.home-card`，位於朝聖指南之後 | 未安裝時啟動既有 Smart Install；standalone 時仍顯示「App 使用說明」並前往 `#mobileUseCard` | 以 `hidden` 移除已安裝 App 的首頁卡片，或另建第二個安裝 id |
 | 朝聖指南順序 | `#guide > .panel-head`、提醒音效、備份、手機使用、系統服務 | 320–430px 實際頁面順序為「朝聖指南→提醒的聲音→備份→手機安裝與使用→系統資訊與服務」 | 以移除功能節點換取版面簡化 |
 | 首頁／巡禮助手導覽 | 首頁 `img[src="./images/flag.jpg"]`；助手 `svg[viewBox="0 0 24 24"]` | 六種寬度下每個圖示盒皆為 24×24，選取狀態與原點擊行為存在 | 重繪旗幟、拉伸來源旗幟、把指南針連到 GPS |
+| 首頁桌面寬度／第四卡 | `.home-hero`、`.home-primary`、`.home-cards` 及 `.home-experience` 同寬；`#install` 為第四卡 | 1280／1440／1920px 共同左右邊界，四卡等寬等高；standalone 改為「朝聖問卷」並開啟對話框 | 對 `.home-cards` 單獨設較小 max-width，或移除唯一 `#install` |
+| 彩色巡禮助手圖示 | `assets/nav-compass-color.svg`，教師提供來源 SHA-256 `27C7070DEBADBBDC31571F31FC922EDB0E064835A7F01E3F850C0F7D22430C2E` | 底欄顯示 24×24 `img.nav-compass`，Service Worker 預快取，無 currentColor／灰階覆蓋 | 自繪、重色、旋轉或改動巡禮助手功能 |
 
 ## 必跑檢查
 

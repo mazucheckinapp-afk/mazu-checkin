@@ -752,14 +752,11 @@
         object-fit: contain;
       }
       .bottom .nav-compass {
-        display: grid;
-        place-items: center;
-      }
-      .bottom .nav-compass svg {
         display: block;
         width: 24px;
         height: 24px;
-        overflow: visible;
+        object-fit: contain;
+        flex: 0 0 24px;
       }
       .bottom button > span {
         font-size: 22px;
@@ -850,6 +847,43 @@
       }
       .info-sheet .info-close {
         margin-top: 18px;
+      }
+      .pilgrimage-survey-dialog {
+        position: relative;
+        width: min(620px, calc(100% - 24px));
+        max-height: calc(100dvh - 24px);
+        overflow: auto;
+      }
+      .pilgrimage-survey-dialog .pilgrimage-survey-close {
+        position: sticky;
+        float: right;
+        top: 0;
+        width: 40px !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 50%;
+        background: #f1e2d8;
+        color: #74463e;
+        font-size: 25px;
+        line-height: 1;
+      }
+      .pilgrimage-survey-link {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        margin: 10px 0 18px;
+        padding: 11px 14px;
+        border: 1px solid #a34740;
+        border-radius: 13px;
+        background: #a34740;
+        color: #fff;
+        font: inherit;
+        font-weight: 800;
+        text-align: center;
+        text-decoration: none;
       }
       @media (max-width: 749px) {
         .service-grid {
@@ -1514,7 +1548,7 @@
     <nav class="bottom" aria-label="主選單">
       <button class="active" data-panel="home"><img class="nav-home-flag" src="./images/flag.jpg" alt="" aria-hidden="true" width="24" height="24">首頁</button
       ><button data-panel="explore"><span>⛩️</span>宮廟探索</button
-      ><button data-panel="assistant"><span class="nav-compass" aria-hidden="true"><svg viewBox="0 0 24 24" role="img" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4.5v1.8M12 17.7v1.8M4.5 12h1.8M17.7 12h1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="m14.9 8.1-1.6 4-4.2 1.8 1.7-4.1 4.2-1.7Z" fill="currentColor"/><circle cx="12" cy="12" r="1.15" fill="#fffefa" stroke="currentColor" stroke-width="1.1"/></svg></span>巡禮助手</button
+      ><button data-panel="assistant"><img class="nav-compass" src="./assets/nav-compass-color.svg" alt="" aria-hidden="true" width="24" height="24">巡禮助手</button
       ><button data-panel="records"><span>📸</span>打卡紀錄</button
       ><button data-panel="stamps"><span>🏮</span>我的紀念章</button>
     </nav>
@@ -1632,6 +1666,30 @@
       <button type="button" class="secondary info-close" id="infoClose">
         關閉並返回安裝說明
       </button>
+    </dialog>
+    <dialog class="sheet info-sheet pilgrimage-survey-dialog" id="pilgrimageSurveyDialog" aria-labelledby="pilgrimageSurveyTitle">
+      <button type="button" class="pilgrimage-survey-close" id="pilgrimageSurveyClose" aria-label="關閉朝聖問卷調查">×</button>
+      <h2 id="pilgrimageSurveyTitle">朝聖問卷調查</h2>
+      <div class="info-body pilgrimage-survey-body">
+        <p>🏮 跟著媽祖走，探索屬於台灣的朝聖文化之路！</p>
+        <p>西班牙有聖雅各之路，日本有熊野古道，而台灣有深厚的媽祖遶境文化。</p>
+        <p>你是否想過，也能像旅行一樣，探索沿途文化、收藏紀念章，記錄每一站的美好回憶？</p>
+        <p>國立佳冬高農師生共同開發的《媽祖智慧打卡》，誠摯邀請您參與智慧巡禮體驗研究！</p>
+        <p>❤️ 無論您是媽祖信眾、文化旅行愛好者，或是對智慧科技與地方文化有興趣的朋友，都歡迎參與！</p>
+        <h3>只需要三個簡單步驟：</h3>
+        <h3>📝 ① 填寫使用前問卷</h3><p>尚未使用 App 的朋友可先填寫。</p>
+        <a class="pilgrimage-survey-link" href="https://docs.google.com/forms/d/e/1FAIpQLScY0vXvS4Zj0bBFa2t8n8nru18t4JxNfGX9WfZKC6t6lojq1g/viewform?usp=header" target="_blank" rel="noopener noreferrer">填寫使用前問卷</a>
+        <h3>🏮 ② 免費體驗「媽祖智慧打卡」</h3>
+        <button type="button" class="pilgrimage-survey-link" id="pilgrimageSurveyExperience">開始免費體驗</button>
+        <h3>❤️ ③ 填寫使用體驗問卷</h3><p>體驗後，可依問卷填答資格直接填寫 App 內既有使用體驗問卷。</p>
+        <button type="button" class="pilgrimage-survey-link" id="pilgrimageSurveyFeedback">填寫使用體驗問卷</button>
+        <p>✅ 無須註冊<br>✅ 完全免費<br>✅ 問卷不要求提供姓名及聯絡資料</p>
+        <p>（填答資格請參閱問卷說明）</p>
+        <p>您的每一份回饋，都是支持學生學習、科技創新與文化傳承的重要力量！</p>
+        <p>讓我們一起探索台灣的文化之美，走出屬於自己的朝聖旅程。</p>
+        <p>✨ 讓科技傳承文化，讓朝聖留下足跡。</p>
+      </div>
+      <button type="button" class="secondary info-close" id="pilgrimageSurveyAcknowledge">我知道了</button>
     </dialog>
     <style>
       .site-visit-count {

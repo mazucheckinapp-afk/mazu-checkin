@@ -16,7 +16,7 @@ assert.deepEqual(achievements.calculate(formalTemples, formalTemples.map(item =>
 assert.equal(achievements.calculate(formalTemples, [record('temple_01'), record('temple_01'), { id: 'experience', verified: true }]).formalDone, 1, 'duplicates or experience must not count');
 
 const root = path.resolve('docs');
-const artifacts = path.resolve('test/artifacts/v171-guide-nav');
+const artifacts = path.resolve('test/artifacts/v172-guide-nav');
 fs.mkdirSync(artifacts, { recursive: true });
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((request, response) => {
@@ -32,7 +32,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const { chromium } = playwright;
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
 try {
-  for (const width of [320, 360, 375, 390, 412, 430]) {
+  for (const width of [320, 390, 430, 1280, 1440, 1920]) {
     const context = await browser.newContext({ viewport: { width, height: 844 } });
     await context.grantPermissions(['geolocation'], { origin: base });
     await context.setGeolocation({ latitude: 24.345222, longitude: 120.623583, accuracy: 10 });
@@ -44,6 +44,17 @@ try {
     assert.deepEqual(duplicateIds, [], `no duplicate ids at ${width}: ${duplicateIds.join(', ')}`);
     if (width === 390) {
       await page.screenshot({ path: path.join(artifacts, 'home-390.png'), fullPage: true });
+    }
+    if (width === 1440) {
+      await page.screenshot({ path: path.join(artifacts, 'home-1440.png'), fullPage: true });
+    }
+    if (width >= 1280) {
+      const homeLayout = await page.locator('.home-hero, .home-primary, .home-cards, .home-experience').evaluateAll(nodes => nodes.map(node => {
+        const box = node.getBoundingClientRect(); return { left: box.left, right: box.right };
+      }));
+      assert.ok(homeLayout.every(box => Math.abs(box.left - homeLayout[0].left) <= 1 && Math.abs(box.right - homeLayout[0].right) <= 1), `desktop home edges at ${width}: ${JSON.stringify(homeLayout)}`);
+      const cards = await page.locator('.home-cards > .home-card:not(.home-experience)').evaluateAll(nodes => nodes.map(node => { const box = node.getBoundingClientRect(); return [box.width, box.height]; }));
+      assert.ok(cards.every(([cardWidth, cardHeight]) => Math.abs(cardWidth - cards[0][0]) <= 1 && Math.abs(cardHeight - cards[0][1]) <= 1), `equal desktop cards at ${width}: ${JSON.stringify(cards)}`);
     }
     await page.locator('.bottom [data-panel="stamps"]').click();
     await page.waitForSelector('#achievementCard');
@@ -76,7 +87,7 @@ try {
       active: node.classList.contains('active'),
     })));
     assert.equal(nav[0].icon, 'IMG', `flag image at ${width}`);
-    assert.equal(nav[2].icon.toLowerCase(), 'svg', `compass SVG at ${width}`);
+    assert.equal(nav[2].icon, 'IMG', `compass SVG image at ${width}`);
     assert.ok(nav.every(item => Math.round(item.width) === 24 && Math.round(item.height) === 24), `24px nav icons at ${width}: ${JSON.stringify(nav)}`);
     await page.locator('.bottom [data-panel="assistant"]').click();
     assert.equal(await page.locator('.bottom [data-panel="assistant"]').evaluate(node => node.classList.contains('active')), true, `assistant selection at ${width}`);
@@ -122,12 +133,17 @@ try {
   const installedPage = await installedContext.newPage();
   await installedPage.goto(base, { waitUntil: 'networkidle' });
   assert.equal(await installedPage.locator('#install').isVisible(), true, 'installed App retains the home guide card');
-  assert.equal(await installedPage.locator('#install').textContent(), 'App 使用說明', 'installed App card copy');
+  assert.equal((await installedPage.locator('#install').textContent()).includes('朝聖問卷'), true, 'installed App card copy');
   await installedPage.locator('#install').click();
-  await installedPage.waitForSelector('#guide.panel.active');
-  assert.equal(await installedPage.locator('#mobileUseCard').isVisible(), true, 'installed App card opens mobile use guide');
+  await installedPage.waitForSelector('#pilgrimageSurveyDialog[open]');
+  assert.equal(await installedPage.locator('#pilgrimageSurveyDialog').evaluate(node => node.scrollHeight >= node.clientHeight), true, 'survey dialog supports scrolling');
+  assert.equal(Math.round(await installedPage.locator('#pilgrimageSurveyClose').evaluate(node => node.getBoundingClientRect().width)), 40, 'survey dialog top close control');
+  assert.equal(await installedPage.locator('#pilgrimageSurveyDialog a').getAttribute('href'), 'https://docs.google.com/forms/d/e/1FAIpQLScY0vXvS4Zj0bBFa2t8n8nru18t4JxNfGX9WfZKC6t6lojq1g/viewform?usp=header', 'pre-use survey link');
+  await installedPage.screenshot({ path: path.join(artifacts, 'survey-390.png'), fullPage: false });
+  await installedPage.locator('#pilgrimageSurveyAcknowledge').click();
+  assert.equal(await installedPage.locator('#home.panel.active').count(), 1, 'survey closes back to home');
   await installedContext.close();
-  console.log(JSON.stringify({ status: 'PASS', widths: [320, 360, 375, 390, 412, 430], checks: ['achievement-render','achievement-expand-info','achievement-7-21-35-independence','experience-excluded','smart-install-entry-and-guide','android-guide-enhancement','guide-order','existing-flag-reuse','24px-icon-alignment','assistant-waiting-state','assistant-valid-gps-full-render','assistant-distance-trend','no-duplicate-ids','active-nav-states','no-horizontal-overflow','no-page-errors'] }, null, 2));
+  console.log(JSON.stringify({ status: 'PASS', widths: [320, 390, 430, 1280, 1440, 1920], checks: ['desktop-home-shared-edges','desktop-four-equal-cards','achievement-render','achievement-expand-info','achievement-7-21-35-independence','experience-excluded','smart-install-entry-and-guide','standalone-survey-card-and-dialog','android-guide-enhancement','guide-order','existing-flag-reuse','24px-icon-alignment','assistant-waiting-state','assistant-valid-gps-full-render','assistant-distance-trend','no-duplicate-ids','active-nav-states','no-horizontal-overflow','no-page-errors'] }, null, 2));
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

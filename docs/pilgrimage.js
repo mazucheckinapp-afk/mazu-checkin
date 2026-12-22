@@ -183,6 +183,7 @@ async function initialize() {
     startTour,
     endTour,
     selectPanel,
+    openPilgrimageSurvey,
     distanceMetres,
     preparePhoto: resizePhoto,
     getState: () => ({
@@ -332,6 +333,29 @@ function openInformation(key) {
     : entry.body;
   $('infoModal').showModal();
 }
+
+function openPilgrimageSurvey(opener = document.activeElement) {
+  const dialog = $('pilgrimageSurveyDialog');
+  if (!dialog || dialog.open) return;
+  const restore = opener instanceof HTMLElement ? opener : null;
+  dialog.addEventListener('close', () => restore?.focus(), { once: true });
+  dialog.showModal();
+  $('pilgrimageSurveyClose')?.focus();
+}
+
+function closePilgrimageSurvey() {
+  const dialog = $('pilgrimageSurveyDialog');
+  if (dialog?.open) dialog.close();
+}
+
+$('pilgrimageSurveyClose')?.addEventListener('click', closePilgrimageSurvey);
+$('pilgrimageSurveyAcknowledge')?.addEventListener('click', closePilgrimageSurvey);
+$('pilgrimageSurveyExperience')?.addEventListener('click', () => {
+  closePilgrimageSurvey();
+  selectPanel('home');
+  window.scrollTo({ top: 0, behavior: 'auto' });
+});
+$('pilgrimageSurveyFeedback')?.addEventListener('click', () => researchSurvey?.openForm?.());
 
 $('infoClose').onclick = () => $('infoModal').close();
 
