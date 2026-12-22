@@ -285,3 +285,9 @@ V1.5.13 以 GoatCounter 官方程式及公開 `TOTAL.json` 顯示全站累積造
 - 正式產品 commit：`6904e65691243d6d4259cf4f80d14a0e1054ce6f`；正式識別：V1.7.1／`mazu-checkin-v71`。由 V1.7.0 發布紀錄 `7b83a8fb7ff79dc334e637f00572a079a64ffb5d` 以 non-force fast-forward 發布至 `origin/main`；GitHub Pages 維持 `main:/docs`，workflow `50919236619` 成功。
 - 公開站驗證版本／cache、首頁步行 SVG、既有朱紅色紀念章 Logo、首頁四卡、安裝入口、成就、體驗與完整巡禮助手均 PASS。助手恢復的根因是 V1.7.0 靜態外殼缺少 `#assistantRoot`，非原有程式或 GPS 演算法遺失。
 - 回滾基準：V1.7.0 產品 `8da46d005a08b974233c2221743e10a48dc1f22b`／發布紀錄 `7b83a8fb7ff79dc334e637f00572a079a64ffb5d`；須以新的普通 commit、新 cache key 與 non-force push 回復，不得清除資料。真機 GPS、相機／相簿、PWA 升級、離線、實際備份還原為 **NOT RUN**。
+
+## 現行正式交接狀態｜V1.7.2（2026-12-22）
+
+- 正式產品 commit：`0e6f44697907d1031be688a1e7c905b5abcfb073`；正式識別：V1.7.2／`mazu-checkin-v72`。由 V1.7.1 發布紀錄 `aa3fa12efea02f7b31028bfdd63df01de8772a80` 以 non-force fast-forward 發布，Pages `main:/docs` workflow `50962001639` 成功。
+- 公開站已驗證彩色教師指南針、首頁四卡／桌面同寬、standalone 朝聖問卷對話框、助手、成就及體驗入口；A 卷使用教師指定網址，B 卷沿用既有一次性邀請與表單入口。資料庫與資料保存均未變。
+- 回滾基準：V1.7.1 產品 `6904e65691243d6d4259cf4f80d14a0e1054ce6f`／發布紀錄 `aa3fa12efea02f7b31028bfdd63df01de8772a80`；用新 commit、新 cache 和 non-force push。真機 GPS、相機／相簿、PWA 升級、離線、實際備份還原為 **NOT RUN**。

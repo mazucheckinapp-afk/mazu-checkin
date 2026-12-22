@@ -212,6 +212,15 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 候選識別：`1.7.2-candidate`／`mazu-checkin-v72-candidate`。320／390／430／1280／1440／1920px 實測：邊界、等尺寸四卡、問卷、助手、成就、體驗隔離、無重複 ID／error／溢出均 PASS。真機項目仍 NOT RUN；詳見 `V1.7.2_CANDIDATE_SUMMARY.md`。
 - 下一優先：教師檢視候選截圖與行為；取得明確授權後才可轉正式、push 與 Pages 發布。
 
+## 18. 2026-12-22 V1.7.2 正式發布（已發布）
+
+- 授權／基準：教師授權由候選 `2933f01f624358a973e8f86ed90ba8dd511fa0a1` 正式發布。發布前 `origin/main` 為 V1.7.1 發布紀錄 `aa3fa12efea02f7b31028bfdd63df01de8772a80`；候選是其 fast-forward 後代，工作樹乾淨。原 `D:\mazu-checkin` 的 70 項 WIP 維持未寫入。
+- 正式產品 commit：`0e6f44697907d1031be688a1e7c905b5abcfb073`，版本 `V1.7.2`／快取 `mazu-checkin-v72`。僅把候選 version/cache 改為正式，IndexedDB `mazu-pilgrimage` v2、照片、心得、35枚章、成就、備份還原與體驗章獨立資料皆不變。
+- 發布／建置：non-force fast-forward 至 `origin/main`；Pages 來源維持 `main:/docs`。workflow `50962001639` 成功、Pages 狀態 `built`。
+- 線上驗證：首頁、version、SW、教師彩色指南針、助手、體驗與 B 卷研究模組均 HTTP 200；讀回 V1.7.2／v72。隔離 390／1440px Chromium 驗證彩色指南針、四卡、朝聖問卷、助手等待／完整 GPS、7／21／35 成就、體驗入口、無溢出／page error PASS；驗證未清除或寫入使用者資料。
+- 回滾：V1.7.1 產品 `6904e65691243d6d4259cf4f80d14a0e1054ce6f`／發布紀錄 `aa3fa12efea02f7b31028bfdd63df01de8772a80`。如需回復，以新的普通 commit、新 cache（例如 `mazu-checkin-v73-rollback`）及 non-force push；禁止重寫歷史或清除資料。
+- NOT RUN：iPhone／Android 真機 GPS、相機／相簿、PWA 升級、真機離線與實際備份還原。
+
 ## 12. 2026-12-21 V1.7.0 全站輕量化與體驗集章（候選，未發布）
 
 - 授權範圍：教師已授權建立隔離候選版本與驗收；未授權 push、測試站部署或正式 Pages 發布。
