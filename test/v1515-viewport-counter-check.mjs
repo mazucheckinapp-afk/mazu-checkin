@@ -12,8 +12,8 @@ const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8'));
 const ridPattern = /^v_[a-f0-9]{32}$/;
 
-assert.equal(version.version, '1.6.3');
-assert.equal(version.cacheVersion, 'mazu-checkin-v60');
+assert.equal(version.version, '1.7.3-candidate');
+assert.equal(version.cacheVersion, 'mazu-checkin-v73-candidate');
 assert.match(source, /VISITOR_STATS_COOLDOWN_MS = 180000/);
 assert.match(source, /IntersectionObserver/);
 assert.match(source, /rootMargin: '0px'/);
@@ -23,8 +23,8 @@ assert.match(source, /document\.addEventListener\('visibilitychange'/);
 assert.match(source, /window\.addEventListener\('online'/);
 assert.match(source, /URLSearchParams\(\{ action: 'inc', rid \}\)/);
 assert.doesNotMatch(source, /setInterval|no-cors|JSON\.stringify/);
-assert.match(sw, /const CACHE = 'mazu-checkin-v60';/);
-assert.match(sw, /'\.\/visitor-counter\.js'/);
+assert.match(sw, /const CACHE = ["']mazu-checkin-v73-candidate["'];/);
+assert.match(sw, /["']\.\/visitor-counter\.js["']/);
 assert.match(index, /id="siteVisitCount"[^>]*hidden/);
 
 const mime = { '.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json' };
@@ -118,14 +118,9 @@ try {
   assert.equal(countByMethod('GET'), 0, 'Hidden statistics region must not GET on initial load');
   assert.match(requests.find(request => request.method === 'POST').contentType, /^application\/x-www-form-urlencoded/);
 
-  await page.locator('[data-panel="guide"]').click();
-  await page.evaluate(() => window.__emitCounterIntersection(false));
-  await page.waitForTimeout(30);
-  assert.equal(countByMethod('GET'), 0, 'Guide panel without visible statistics must not GET');
-
   await page.evaluate(() => window.__emitCounterIntersection(true));
   await page.waitForFunction(() => document.getElementById('siteVisitCount').textContent === '網站累積造訪次數：1,287 次');
-  assert.equal(countByMethod('GET'), 1, 'First visible statistics region must GET once');
+  assert.equal(countByMethod('GET'), 1, 'First visible statistics region must GET once, regardless of the active panel');
   assert.equal(countByMethod('POST'), 1, 'Visibility never adds POST');
 
   for (let i = 0; i < 4; i += 1) await page.evaluate(() => { window.__emitCounterIntersection(false); window.__emitCounterIntersection(true); });

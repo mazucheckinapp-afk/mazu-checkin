@@ -91,16 +91,14 @@
     if (payload?.ok !== true || typeof payload.recorded !== 'boolean' || !isServerCount(payload.count)) throw new Error('Visitor counter write payload invalid');
     return payload;
   };
-  const isGuideVisible = () => document.getElementById('guide')?.classList.contains('active');
   const isForeground = () => document.visibilityState === 'visible';
   const isOnline = () => navigator.onLine !== false;
   const isSentinelVisible = () => {
-    if (!sentinel || !isGuideVisible()) return false;
+    if (!sentinel) return false;
     const rect = sentinel.getBoundingClientRect();
     return rect.bottom > 0 && rect.top < window.innerHeight;
   };
   const canReadStats = () => isForeground()
-    && isGuideVisible()
     && statsVisible
     && isOnline()
     && !statsReadInFlight

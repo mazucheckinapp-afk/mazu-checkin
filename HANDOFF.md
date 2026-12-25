@@ -221,6 +221,14 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 回滾：V1.7.1 產品 `6904e65691243d6d4259cf4f80d14a0e1054ce6f`／發布紀錄 `aa3fa12efea02f7b31028bfdd63df01de8772a80`。如需回復，以新的普通 commit、新 cache（例如 `mazu-checkin-v73-rollback`）及 non-force push；禁止重寫歷史或清除資料。
 - NOT RUN：iPhone／Android 真機 GPS、相機／相簿、PWA 升級、真機離線與實際備份還原。
 
+## 19. 2026-12-26 V1.7.3 紀念護照與累積造訪顯示（候選，未發布）
+
+- 授權：教師授權在 `D:\mazu-v173-candidate`／`codex/v1-7-3-passport-layout` 完成精準候選，不 push、不部署；原 `D:\mazu-checkin` 的 70 項 WIP 未寫入。
+- 基準／正式：候選基準與目前正式發布紀錄均為 `503f0cf5146e960acefffdc40cbbd48bcf60db7e`（V1.7.2 文件記錄），正式產品為 `0e6f44697907d1031be688a1e7c905b5abcfb073`／`mazu-checkin-v72`。候選識別：`1.7.3-candidate`／`mazu-checkin-v73-candidate`；未建立測試部署。
+- 修改：護照摘要以封面、旅程身分、收藏統計、進度、日期、控制六個明確區塊排列；未改 IndexedDB、旅程／歷年收藏計算、照片、心得、紀念章素材或打卡資料。累積造訪統計原本另受 `#guide.active` 限制，然而統計列位於共用頁尾；移除該限制，保留可視、前景、連線、180 秒冷卻、single-flight 與單次 POST 防護。
+- 驗證：隔離模擬 API 證明首頁頁尾可顯示正數、面板切換不新增 POST、冷卻／前景／離線／single-flight 正常；公開 read-only API 回應 `ok:true`、正數 count。V1.7.2 靜態回歸、JS syntax、JSON、Service Worker、diff 皆 PASS；手機 390px 及桌面 1440px 護照完整頁無水平溢出。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v173-passport-mobile.png`、`v173-passport-desktop.png`、`v1515-viewport-counter.png`。
+- NOT RUN：iPhone／Android 真機、已安裝 PWA 升級、真機離線、GPS、相機／相簿與實際備份還原；候選尚未部署，教師須於隔離 HTTPS 真機驗收後才可授權發布。
+
 ## 12. 2026-12-21 V1.7.0 全站輕量化與體驗集章（候選，未發布）
 
 - 授權範圍：教師已授權建立隔離候選版本與驗收；未授權 push、測試站部署或正式 Pages 發布。
