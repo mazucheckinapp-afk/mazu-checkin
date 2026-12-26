@@ -235,6 +235,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 25. V1.7.9 全站巡禮狀態提示（候選）
 
+### V1.7.9 正式發布
+
+- 教師授權必要測試通過後直接發布。候選 `17dd3bae76bc8bc11e8c4a75bf08a03ded498df0`；正式產品 `bb1c1258380a76555900271b44c4c982ad4e0bec`、版本 `1.7.9`／`mazu-checkin-v79`。2026-12-26 14:01:54 台灣時間啟動 non-force 發布；Pages workflow `51906476061` 成功，產品 build 14:02:46 完成。正式首頁、版本、SW 與狀態程式 HTTP 200，版本／cache 及三種標籤文字讀回正確。
+- 模擬 PASS：五種寬度、全站 GPS 狀態與鍵盤返回、定位時效／背景／錯誤／權限拒絕、巡禮結束釋放 formal GPS 與 Wake Lock、單一監看、升級資料及離線資產保留、35 章與助手回歸。權限拒絕會停止 formal GPS 和常亮，但保留巡禮計時與異常標籤直到使用者結束巡禮。未修改資料儲存結構、正式定位規則，原始 WIP 未觸碰。
+- iPhone／Android 真機 GPS、權限拒絕、背景／前景、Wake Lock、PWA 升級及真實裝置資料保留 NOT RUN；下一步教師真機驗收。回滾基準 V1.7.8 產品 `1952a6f70b961af8a4e55849851fb66d7c55c275`／紀錄 `da2400d5b43c278545b2c25f3fca11e7e22149c7`；以一般新 commit 與全新 cache 回復，不得清除資料或 force push。
+
 - 教師授權開發、必要測試通過後直接發布；基準 V1.7.8 紀錄 `da2400d5b43c278545b2c25f3fca11e7e22149c7`、產品 `1952a6f70b961af8a4e55849851fb66d7c55c275`。隔離 `D:\mazu-v179-candidate`／`codex/v1-7-9-pilgrimage-status`；候選 `1.7.9-candidate`／`mazu-checkin-v79-candidate`；原始 WIP 未觸碰。
 - 品牌標籤依正式巡禮、前景、定位監看及有效資料顯示啟動／等待／異常，點擊或鍵盤可返回助手；定位過期以單次到期計時更新，不新增輪詢或 GPS 監看。結束保留現有 owner 限定的 GPS／Wake Lock 釋放；權限遭拒時維持巡禮計時及異常標示，同時釋放 formal GPS 與 Wake Lock，待使用者結束後可重新開始。
 - 隔離模擬 PASS：五種寬度、跨頁與鍵盤返回、單一 watch、手動目的地／計時保留、等待／有效／過期／背景／錯誤／權限拒絕、結束與釋放、reload、V1.7.8 升級後照片／心得／打卡／體驗章與離線圖片、印章排列、GPS 300m／50m；iPhone／Android 真機、背景與已安裝 PWA 實際升級 NOT RUN。截圖 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v179-status-mobile.png`。未修改 IndexedDB、localStorage 鍵值、定位規則或第36枚功能。
