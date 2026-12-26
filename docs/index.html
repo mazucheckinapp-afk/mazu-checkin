@@ -205,6 +205,13 @@
         border-radius: 20px;
         padding: 7px 11px;
       }
+      .tag[data-tour-status] { display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:700; white-space:nowrap; }
+      .tag[data-tour-status]::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; flex:none; }
+      .tag[data-tour-status="active"] { background:#e5f3e7; color:#21643a; }
+      .tag[data-tour-status="waiting"] { background:#fff0de; color:#93410d; }
+      .tag[data-tour-status="error"] { background:#fde8e7; color:#9b2929; }
+      .tag[data-tour-status]:focus-visible { outline:3px solid #923b37; outline-offset:2px; }
+      @media(max-width:360px) { .tag[data-tour-status] { font-size:11px; padding:7px 8px; } }
       .wrap {
         max-width: 1050px;
         margin: auto;

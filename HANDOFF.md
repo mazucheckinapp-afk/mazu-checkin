@@ -233,6 +233,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 24. V1.7.8 宮廟紀念章排版（候選，未發布）
 
+## 25. V1.7.9 全站巡禮狀態提示（候選）
+
+- 教師授權開發、必要測試通過後直接發布；基準 V1.7.8 紀錄 `da2400d5b43c278545b2c25f3fca11e7e22149c7`、產品 `1952a6f70b961af8a4e55849851fb66d7c55c275`。隔離 `D:\mazu-v179-candidate`／`codex/v1-7-9-pilgrimage-status`；候選 `1.7.9-candidate`／`mazu-checkin-v79-candidate`；原始 WIP 未觸碰。
+- 品牌標籤依正式巡禮、前景、定位監看及有效資料顯示啟動／等待／異常，點擊或鍵盤可返回助手；定位過期以單次到期計時更新，不新增輪詢或 GPS 監看。結束保留現有 owner 限定的 GPS／Wake Lock 釋放；權限遭拒時維持巡禮計時及異常標示，同時釋放 formal GPS 與 Wake Lock，待使用者結束後可重新開始。
+- 隔離模擬 PASS：五種寬度、跨頁與鍵盤返回、單一 watch、手動目的地／計時保留、等待／有效／過期／背景／錯誤／權限拒絕、結束與釋放、reload、V1.7.8 升級後照片／心得／打卡／體驗章與離線圖片、印章排列、GPS 300m／50m；iPhone／Android 真機、背景與已安裝 PWA 實際升級 NOT RUN。截圖 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v179-status-mobile.png`。未修改 IndexedDB、localStorage 鍵值、定位規則或第36枚功能。
+
 ### V1.7.8 正式發布
 
 - 教師授權發布候選 `1aea2a80300564b0c8798aa09dd886177860e452`；第36枚相遇紀念章及相關素材與功能暫停，未納入。發布前正式 V1.7.7 紀錄 `361d4f069487b69be7aff0ed22a71a02f8973a7d`、回滾產品 `a1b6aef8a4eb1bd672cd9fe805a96bc8d641a193`。正式產品 `1952a6f70b961af8a4e55849851fb66d7c55c275`，版本 `1.7.8`／`mazu-checkin-v78`。

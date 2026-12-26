@@ -1,5 +1,5 @@
 {
-  "version": "1.7.8",
+  "version": "1.7.9-candidate",
   "updatedAt": "2026-12-26",
   "changes": [
     "整合 35 枚正式宮廟數位印章，依固定 temple ID 對應。",
@@ -56,5 +56,5 @@
     "V1.7.7：優化目的地距離與移動趨勢視覺，並精簡巡禮資料備份與還原入口。",
     "V1.7.8：修正宮廟紀念章卡片圖片與名稱排列，保留圖片長按防護及收藏功能。"
   ],
-  "cacheVersion": "mazu-checkin-v78"
+  "cacheVersion": "mazu-checkin-v79-candidate"
 }

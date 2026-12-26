@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import playwright from 'file:///C:/Users/MiracleMind_Admin/.codex/test36-runner/node_modules/playwright-core/index.js';
+const root=path.resolve('docs');
+const server=http.createServer((req,res)=>{const p=decodeURIComponent(req.url.split('?')[0]);const f=path.resolve(root,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep)||!fs.existsSync(f))return res.writeHead(404).end();res.writeHead(200,{'content-type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml'})[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)});
+await new Promise(resolve=>server.listen(0,'localhost',resolve));
+const browser=await playwright.chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+try{
+ for(const width of [320,375,390,430,1280]){
+  const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'}),page=await context.newPage();
+  await page.addInitScript(()=>{localStorage.setItem('mazu-smart-install-v2-dismissed','1');let ok,fail,hidden=false;window.__watches=0;window.__clears=0;window.__releases=0;Object.defineProperty(document,'hidden',{get:()=>hidden,configurable:true});window.__visibility=value=>{hidden=value;document.dispatchEvent(new Event('visibilitychange'))};Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(success,error){},watchPosition(success,error){ok=success;fail=error;window.__watches++;return window.__watches},clearWatch(){window.__clears++}}});Object.defineProperty(navigator,'wakeLock',{value:{request:async()=>({release:async()=>{window.__releases++},addEventListener(){}})}});window.__fix=(age=0)=>ok?.({coords:{latitude:24.345222,longitude:120.623583,accuracy:10},timestamp:Date.now()-age});window.__error=code=>fail?.({code});});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://localhost:${server.address().port}/`,{waitUntil:'networkidle'});await page.waitForFunction(()=>window.mazuPilgrimage&&window.mazuGpsCoordinator&&window.mazuWakeLock);
+  const tag=page.locator('.tag');assert.equal(await tag.textContent(),'手機巡禮版');await page.locator('.bottom [data-panel=assistant]').click();await page.locator('[data-assistant-start]').click();await page.waitForFunction(()=>window.mazuPilgrimage.getState().touring);
+  assert.equal(await tag.textContent(),'巡禮 GPS 等待中');await page.evaluate(()=>window.__fix());await page.waitForFunction(()=>document.querySelector('.tag').textContent==='巡禮 GPS 啟動中');
+  const headerFits=()=>page.evaluate(()=>{const el=document.querySelector('.tag'),a=document.querySelector('.brand').getBoundingClientRect(),b=el.getBoundingClientRect();return a.right<=b.left&&b.right<=innerWidth&&el.scrollWidth<=el.clientWidth});assert.equal(await headerFits(),true);
+  if(width===390)await page.screenshot({path:'C:/Users/MiracleMind_Admin/.codex/test36-runner/v179-status-mobile.png'});
+  const before=await page.evaluate(()=>({watch:window.__watches,started:mazuPilgrimage.getState().startedAt}));
+  for(const panel of ['home','explore','records','stamps','assistant']){await page.locator(`.bottom [data-panel=${panel}]`).click();assert.equal(await tag.textContent(),'巡禮 GPS 啟動中');}
+  await page.selectOption('#assistantDestination','locked');await page.selectOption('#assistantTemple',{index:1});const target=await page.locator('#assistantTemple').inputValue();
+  await page.locator('.bottom [data-panel=home]').click();await tag.focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#assistant').evaluate(e=>e.classList.contains('active')),true);assert.equal(await page.locator('#assistantTemple').inputValue(),target);
+  assert.deepEqual(await page.evaluate(()=>({watch:window.__watches,started:mazuPilgrimage.getState().startedAt})),before);
+  await page.evaluate(()=>window.__fix(60000));assert.equal(await tag.textContent(),'巡禮 GPS 等待中');if(width===390){await page.evaluate(()=>window.__fix(29500));assert.equal(await tag.textContent(),'巡禮 GPS 啟動中');await page.waitForTimeout(650);assert.equal(await tag.textContent(),'巡禮 GPS 等待中');}await page.evaluate(()=>window.__fix());assert.equal(await tag.textContent(),'巡禮 GPS 啟動中');
+  await page.evaluate(()=>window.__visibility(true));assert.equal(await tag.textContent(),'巡禮 GPS 等待中');await page.evaluate(()=>window.__visibility(false));assert.equal(await tag.textContent(),'巡禮 GPS 等待中');await page.evaluate(()=>window.__fix());assert.equal(await tag.textContent(),'巡禮 GPS 啟動中');
+  await page.evaluate(()=>window.__error(2));assert.equal(await tag.textContent(),'巡禮 GPS 異常');assert.equal(await headerFits(),true);await page.locator('[data-assistant-stop]').click();assert.equal(await tag.textContent(),'手機巡禮版');assert.equal(await page.evaluate(()=>mazuGpsCoordinator.status().owner),null);assert.equal(await page.evaluate(()=>mazuWakeLock.status().owner),null);assert.ok(await page.evaluate(()=>window.__clears>0&&window.__releases>0));
+  await page.locator('[data-assistant-start]').click();await page.evaluate(()=>window.__error(1));assert.equal(await tag.textContent(),'巡禮 GPS 異常');assert.equal(await page.evaluate(()=>mazuGpsCoordinator.status().owner),null);assert.equal(await page.evaluate(()=>mazuWakeLock.status().owner),null);assert.equal(await page.evaluate(()=>mazuPilgrimage.getState().touring),true);await page.locator('[data-assistant-stop]').click();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const header=await page.evaluate(()=>{const el=document.querySelector('.tag'),a=document.querySelector('.brand').getBoundingClientRect(),b=el.getBoundingClientRect();return a.right<=b.left&&b.right<=innerWidth&&el.scrollWidth<=el.clientWidth});assert.equal(header,true);await page.reload({waitUntil:'networkidle'});assert.equal(await tag.textContent(),'手機巡禮版');assert.deepEqual(errors,[]);
+  await context.close();console.log(`${width}px PASS`);
+ }
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

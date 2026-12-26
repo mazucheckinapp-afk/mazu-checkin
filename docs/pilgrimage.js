@@ -78,7 +78,34 @@ let wakeLockRequested = false;
 let gpsState;
 let tourStartedAt = null;
 let stoppedTourElapsedMs = 0;
+let tourStatusFix = null, tourStatusError = false, tourStatusExpiry = null, tourPageHidden = false;
 const debugEvents = [];
+
+function updateTourStatus() {
+  const tag = document.querySelector('.tag');
+  if (!tag) return;
+  if (tourStatusExpiry) { clearTimeout(tourStatusExpiry); tourStatusExpiry = null; }
+  if (!touring) {
+    delete tag.dataset.tourStatus; tag.textContent = '手機巡禮版';
+    tag.removeAttribute('role'); tag.removeAttribute('tabindex'); tag.removeAttribute('aria-label');
+    return;
+  }
+  const coordinator = window.mazuGpsCoordinator?.status();
+  const foreground = !document.hidden && !tourPageHidden;
+  const fixValid = foreground && coordinator?.owner === 'formal' && coordinator?.watching &&
+    tourStatusFix && window.mazuGpsStateMachine?.validPosition(tourStatusFix, Date.now(), gpsRules);
+  const status = foreground && tourStatusError ? 'error' : fixValid ? 'active' : 'waiting';
+  const labels = { active:'巡禮 GPS 啟動中', waiting:'巡禮 GPS 等待中', error:'巡禮 GPS 異常' };
+  tag.dataset.tourStatus = status; tag.textContent = labels[status];
+  tag.setAttribute('role', 'button'); tag.setAttribute('tabindex', '0'); tag.setAttribute('aria-label', `${labels[status]}，返回巡禮助手`);
+  if (fixValid) tourStatusExpiry = setTimeout(updateTourStatus, Math.max(1, tourStatusFix.timestamp + gpsRules.maxLocationAgeMs - Date.now() + 1));
+}
+const tourStatusTag = document.querySelector('.tag');
+tourStatusTag?.addEventListener('click', () => { if (touring) selectPanel('assistant'); });
+tourStatusTag?.addEventListener('keydown', event => { if (touring && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); selectPanel('assistant'); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) tourStatusFix = null; updateTourStatus(); });
+window.addEventListener('pagehide', () => { tourPageHidden = true; tourStatusFix = null; updateTourStatus(); });
+window.addEventListener('pageshow', () => { tourPageHidden = false; updateTourStatus(); });
 
 function isIos() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function isStandalone() { return window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true; }
@@ -421,12 +448,14 @@ function handleWatch(position) {
   if (!touring || document.hidden) return;
   const { coords } = position;
   lastPosition = position;
+  tourStatusFix = position; tourStatusError = false;
   showPosition(coords);
   updateDistanceDisplays();
   const age = Date.now() - position.timestamp;
   if (age < 0 || age > maxLocationAgeMs) {
     $('locationStatus').textContent = '定位資料已超過 30 秒，正在等待新的位置。';
     window.dispatchEvent(new CustomEvent('mazu-location-invalid', { detail: { reason: 'stale', position } }));
+    updateTourStatus();
     addDebugEvent('定位略過', `資料過期 ${Math.round(age / 1000)} 秒`);
     renderDebug();
     return;
@@ -434,12 +463,14 @@ function handleWatch(position) {
   if (!Number.isFinite(coords.accuracy) || coords.accuracy < 0 || coords.accuracy > maxAccuracy) {
     $('locationStatus').textContent = '定位精度不足，正在等待更準確的位置。';
     window.dispatchEvent(new CustomEvent('mazu-location-invalid', { detail: { reason: 'accuracy', position } }));
+    updateTourStatus();
     addDebugEvent('定位略過', `精度 ${Math.round(coords.accuracy)}m（需 ≤ ${maxAccuracy}m）`);
     renderDebug();
     return;
   }
   $('locationStatus').textContent = '巡禮進行中；300 公尺內會提醒，50 公尺內可拍照打卡。';
   window.dispatchEvent(new CustomEvent('mazu-location-update', { detail: { position, valid: true } }));
+  updateTourStatus();
   const eligibleTemples = temples.filter(temple => hasCoordinates(temple) && !records.get(temple.id)?.verified);
   const result = gpsState?.process(position, eligibleTemples) || { reminders: [], closest: null };
   const nearest = result.closest;
@@ -471,24 +502,28 @@ function watchInForeground() {
   const handleError = error => {
     if (!touring || document.hidden) return;
     addDebugEvent('定位錯誤', positionError(error));
+    tourStatusFix = null; tourStatusError = true;
     window.dispatchEvent(new CustomEvent('mazu-location-error', { detail: { message: positionError(error), error } }));
-    if (error.code === 1) { endTour(); return; }
+    if (error.code === 1) { stopWatch(); window.mazuWakeLock?.stop('formal'); }
     $('locationStatus').textContent = positionError(error);
+    updateTourStatus();
     renderDebug();
   };
   const started = window.mazuGpsCoordinator?.start('formal', {
     onPosition: handleWatch, onError: handleError,
     onPreempted: () => { if (touring) endTour(); },
-    onPause: () => { nearby.clear(); renderArrival(); },
-    onResume: () => { addDebugEvent('回到前景', '已透過定位協調器恢復定位監看'); }
+    onPause: () => { tourStatusFix = null; updateTourStatus(); nearby.clear(); renderArrival(); },
+    onResume: () => { updateTourStatus(); addDebugEvent('回到前景', '已透過定位協調器恢復定位監看'); }
   }, locationOptions);
-  if (!started) $('locationStatus').textContent = '目前無法開始定位巡禮。';
+  if (!started) { tourStatusError = true; window.mazuWakeLock?.stop('formal'); $('locationStatus').textContent = '目前無法開始定位巡禮。'; }
+  updateTourStatus();
 }
 
 function endTour() {
   window.mazuAudio?.stop();
   window.mazuWakeLock?.stop('formal');
   touring = false;
+  tourStatusFix = null; tourStatusError = false; updateTourStatus();
   if (tourStartedAt) stoppedTourElapsedMs = Date.now() - tourStartedAt;
   tourStartedAt = null;
   stopWatch();
@@ -530,6 +565,7 @@ async function startTour() {
   }
   try { await enableAudio(); window.mazuAudio?.initialize(); } catch { /* A user gesture was offered; unsupported audio must not block pilgrimage. */ }
   touring = true;
+  tourStatusFix = null; tourStatusError = false; updateTourStatus();
   tourStartedAt = Date.now();
   stoppedTourElapsedMs = 0;
   gpsState?.reset();
