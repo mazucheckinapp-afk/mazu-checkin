@@ -1,5 +1,6 @@
-const CACHE = "mazu-checkin-v81";
-const CACHE_PREFIX = "mazu-checkin-";
+const CACHE = "mazu-checkin-v82-candidate";
+const BUILD_VERSION = "1.7.12-candidate";
+const CORE_HASHES = {"./index.html": "2a011d3088694f52e43aa9d36729f23a454fc7b1264ce53d953759f2dd0b214d", "./update-manager.js": "9f7dafb6accec622a9de568120ccd20aa2ce68d8c448555c3d6c3f145708ccbf", "./pilgrimage.js": "d38b3c355093037e8d012c62bbe935572c4aa113f1169ad9c4e49e525b4c0038", "./journey.css": "a5cde03f87dcba7a1b94e9ed195fbc1c209f0beb3abc125b74596fce08865ed2"};
 const ASSETS = [
   "./",
   "./index.html",
@@ -114,21 +115,36 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+  if (event.data?.type === "GET_VERSION") {
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE);
+      const complete = (await Promise.all(Object.entries(CORE_HASHES).map(async ([path, expected]) => {
+        const response = await cache.match(path);
+        if (!response) return false;
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode((await response.text()).replace(/\r\n/g, "\n")));
+        const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        return actual === expected;
+      }))).every(Boolean);
+      event.ports[0]?.postMessage({ version: BUILD_VERSION, cache: CACHE, coreComplete: complete });
+    })());
+  }
+  if (event.data?.type === "SKIP_WAITING") {
+    event.waitUntil((async () => {
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      // Never activate over another open page: it may contain unsaved work.
+      if (clients.length > 1) {
+        event.ports[0]?.postMessage({ accepted: false, reason: "multiple-windows" });
+        return;
+      }
+      event.ports[0]?.postMessage({ accepted: true });
+      await self.skipWaiting();
+    })());
+  }
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
-          .map((key) => caches.delete(key)),
-      );
-      await self.clients.claim();
-    })(),
-  );
+  // Retain previous caches for pages still running older code and safe recovery.
+  event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener("fetch", (event) => {
@@ -140,16 +156,16 @@ self.addEventListener("fetch", (event) => {
   if (new URL(event.request.url).pathname.endsWith("/version.json")) return;
   if (event.request.mode === "navigate") {
     event.respondWith(
-      caches
-        .match("./index.html")
-        .then((cached) => cached || caches.match("./"))
+      caches.open(CACHE)
+        .then((cache) => cache.match("./index.html"))
+        .then((cached) => cached || caches.open(CACHE).then((cache) => cache.match("./")))
         .then((cached) => cached || fetch(event.request)),
     );
     return;
   }
   event.respondWith(
-    caches
-      .match(event.request)
+    caches.open(CACHE)
+      .then((cache) => cache.match(event.request))
       .then((cached) => cached || fetch(event.request)),
   );
 });

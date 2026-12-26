@@ -913,3 +913,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 - 產品 commit：`05c45651b03504819a9e6deb169c0728f3d589c1`；正式識別：V1.6.8／`mazu-checkin-v65`。僅於 `docs/index.html` 的專屬 `.service-link` 加入 `justify-content:center` 及 `text-align:center`，原有 `display:flex`／`align-items:center`、大小、圓角、色彩、字體、三欄兩列、資料屬性與點擊行為均保持不變。
 - 本機 PASS：320／360／375／390／412／430px 六個按鈕、三欄兩列、水平／垂直置中、無文字截斷、無水平溢出與無 page error；全部 docs JS syntax、JSON、Service Worker／版本一致、Smart Install 3.1 模擬回歸、研究問卷回歸及保護檔案無差異。真實 iPhone／Android／已安裝 PWA 升級為 **NOT RUN**。
 - 回滾：建立一般新 commit 回復 V1.6.7 產品 `0f09f42b650813f4e0f922a46b7b4b14ded3026c` 的三個產品檔案，並使用新 cache；不得 force push 或清除使用者資料。
+
+
+### V1.7.12 PWA 智慧更新機制 2.0｜候選版
+
+- 授權範圍：隔離候選開發與測試；不得 push、部署。正式來源 `main:/docs`，V1.7.11 產品 `987fe2ccbae962bdc02367b35f07a14229eb0c43`、發布紀錄／候選基線 `3f7d7b48bc533f3147db3849f1f51d5c1c709172`。候選 worktree `D:\mazu-v1712-candidate`，分支 `codex/v1-7-12-pwa-update2`；無測試部署或正式部署。
+- 候選識別：`1.7.12-candidate`／`mazu-checkin-v82-candidate`。HTML 與執行中的更新管理程式攜帶版本，worker 以訊息回傳版本、快取及核心檔 SHA-256 完整性；遠端資訊獨立呈現。核心檔異動或正式化時須同步重新計算 `docs/sw.js` 的 `CORE_HASHES`。保留舊快取，不清除使用者資料；多視窗時拒絕強制啟用，提示保存資料及關閉其他頁面。
+- 修改：`docs/index.html`、`docs/update-manager.js`、`docs/sw.js`、`docs/version.json`、`test/v1712-upgrade-check.mjs`、`test/v1712-state-check.mjs` 及版本資訊截圖。未修改 IndexedDB、備份格式或根網域專案。
+- Chromium 隔離測試：V1.7.10／V1.7.11 透過舊版更新提示升級、照片／心得／正式打卡／體驗章／成就保留、聯絡卡、離線及恢復；遠端較新但 worker 更新失敗不誤報、雙視窗拒絕啟用、未儲存文字保留、模擬後續版本升級 PASS。iOS／Android 真機、已安裝 PWA、不同作業系統與所有中斷時機 NOT RUN。
+- 限制：執行舊版程式的頁面在接收候選前仍可能誤報最新；不能由新程式追溯修改。舊版升級依賴瀏覽器實際安裝 worker，且多視窗時舊版提示可能缺少原因。安全復原：先保存未送出的內容，關閉同一 APP 其他視窗，保持連線，重新開啟 APP 並使用更新提示或重新檢查；不得解除安裝或清除網站資料。若仍無法更新需進一步真機診斷。舊快取暫不自動清理，會增加儲存占用。
+- 下一步：教師 iPhone／Android 真機驗證舊版升級、多視窗、前景恢復、資料保留及更新提示；確認後另行授權正式發布。回滾基準 V1.7.11，未建立測試部署 SHA。
