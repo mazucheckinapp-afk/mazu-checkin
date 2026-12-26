@@ -237,6 +237,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 26. V1.7.10 根網域品牌入口及搜尋圖示（發布前）
 
+### V1.7.10 正式發布
+
+- 根入口 repository `mazucheckinapp-afk/mazucheckinapp-afk.github.io` 以 non-force 發布 `cb10d969a84da6b2bb45ad2e49ea4b8bcdf0d36a`；Pages workflow `51935455001` 成功，2026-12-26 18:36:01 台灣時間完成。根首頁、robots.txt 與三種圖示 HTTP 200；JSON-LD、canonical、APP 明確連結及允許檢索已讀回，圖示 hash 與教師素材一致，保留原 README。
+- APP 正式產品 `d1ef10fb285900d1775efacc69b3547af8ed6389`，`1.7.10`／`mazu-checkin-v80`；18:36:27 台灣時間啟動 non-force 發布，workflow `51935607887` 成功、18:37:17 完成。正式首頁、version、SW、三種 favicon、manifest 與 sitemap HTTP 200；讀回版本、cache、APP canonical 及 manifest id／scope／start_url 正確，圖示 hash 與教師素材一致。
+- 本機 PASS：320／390／1280 根入口、JSON-LD／robots／favicon 格式、V1.7.9 五種尺寸狀態回歸與隔離升級資料保留。未更動正式 GPS、Wake Lock、資料儲存、manifest identity，原始 WIP 未觸碰；真機、Search Console 重新檢索提交及 Google 採用新品牌均 NOT RUN。下一步由教師在 Search Console 對根網址及 APP 網址執行網址檢查／要求建立索引；搜尋結果更新由 Google 決定。
+- 回滾 APP 以 V1.7.9 產品 `bb1c1258380a76555900271b44c4c982ad4e0bec` 建普通 commit 並採新 cache；根入口必要回復至 `44b0bddf7bd3deaa440f570eead6826be46fbb68` 的內容亦須一般新 commit；不得 force push 或清除資料。
+
 - 教師授權完成必要檢查後發布。APP 基準 V1.7.9 正式紀錄 `716fa38d8aab6c0accb1b14878d39a0d0abb88b3`、產品 `bb1c1258380a76555900271b44c4c982ad4e0bec`；候選 `D:\mazu-v1710-candidate`／`codex/v1-7-10-seo`。根網域教師已建立 `mazucheckinapp-afk/mazucheckinapp-afk.github.io`，原 Pages `main:/`／`44b0bddf7bd3deaa440f570eead6826be46fbb68`，僅 README；目前帳號有 push。入口 commit `cb10d969a84da6b2bb45ad2e49ea4b8bcdf0d36a`，保留 README，不註冊 Service Worker，不自動轉址。
 - 教師提供的 96／192 PNG 與 ICO 原檔分別放入根入口及 APP `docs/icons/`；APP manifest id／scope／start_url 與安裝圖示未改。根入口有自身 canonical、Website JSON-LD、介紹與正式 APP 連結；robots.txt 允許檢索並指向 APP sitemap。APP 版本 `1.7.10`／`mazu-checkin-v80`；本機 Git 所有 refs 中未見該精確正式 cache key。
 - 本機 PASS：素材格式／尺寸／hash、JSON-LD／canonical／robots、320／390／1280px 根入口、V1.7.9 狀態五種寬度、隔離 V1.7.9 升級後照片／心得／打卡／體驗章及離線圖片保留；未更動 GPS、Wake Lock、資料儲存、manifest 或原始 WIP。真機、Google 實際採用搜尋名稱／圖示、Search Console 提交均 NOT RUN。回滾 APP 以 V1.7.9 產品 `bb1c1258380a76555900271b44c4c982ad4e0bec` 建立普通新 commit 及全新 cache；根入口回復須保留其 README 與歷史，不清除使用者資料。
