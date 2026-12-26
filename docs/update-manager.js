@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const executingVersion = '1.7.12-candidate';
+  const executingVersion = '1.7.12';
   const localVersion = document.querySelector('meta[name="mazu-build-version"]')?.content || null;
   const localCache = document.querySelector('meta[name="mazu-build-cache"]')?.content || null;
   const state = { registration: null, version: null, controller: null, status: '正在確認版本資訊…', lastCheckAt: 0, promptedVersion: null, reloadRequested: false, checkInProgress: false, checkAgain: false, waitReady: false };

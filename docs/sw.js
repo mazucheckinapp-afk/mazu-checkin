@@ -1,6 +1,6 @@
-const CACHE = "mazu-checkin-v82-candidate";
-const BUILD_VERSION = "1.7.12-candidate";
-const CORE_HASHES = {"./index.html": "2a011d3088694f52e43aa9d36729f23a454fc7b1264ce53d953759f2dd0b214d", "./update-manager.js": "9f7dafb6accec622a9de568120ccd20aa2ce68d8c448555c3d6c3f145708ccbf", "./pilgrimage.js": "d38b3c355093037e8d012c62bbe935572c4aa113f1169ad9c4e49e525b4c0038", "./journey.css": "a5cde03f87dcba7a1b94e9ed195fbc1c209f0beb3abc125b74596fce08865ed2"};
+const CACHE = "mazu-checkin-v82";
+const BUILD_VERSION = "1.7.12";
+const CORE_HASHES = {"./index.html": "19ddbc80658302fc3d4a2e79c749c618108db3cfdfa8c20e7a851bc40e299f12", "./update-manager.js": "c54fa17e683a3d4476f7f6badf26279da9ab4b9fbbfedc6f0aa47f37ce06dc0a", "./pilgrimage.js": "d38b3c355093037e8d012c62bbe935572c4aa113f1169ad9c4e49e525b4c0038", "./journey.css": "a5cde03f87dcba7a1b94e9ed195fbc1c209f0beb3abc125b74596fce08865ed2"};
 const ASSETS = [
   "./",
   "./index.html",

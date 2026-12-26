@@ -1,5 +1,5 @@
 {
-  "version": "1.7.12-candidate",
+  "version": "1.7.12",
   "updatedAt": "2026-12-26",
   "changes": [
     "整合 35 枚正式宮廟數位印章，依固定 temple ID 對應。",
@@ -58,7 +58,7 @@
     "V1.7.9：巡禮期間顯示 GPS 狀態，並可由品牌列返回巡禮助手。",
     "V1.7.10：更新搜尋用 Q 版媽祖 Favicon，並維持既有 PWA 安裝身分。",
     "V1.7.11：朝聖指南新增聯絡信箱與合作交流資訊。",
-    "V1.7.12 候選：區分執行版本、發布版本與服務工作者，改善安全更新。"
+    "V1.7.12：區分執行版本、發布版本與服務工作者，改善安全更新。"
   ],
-  "cacheVersion": "mazu-checkin-v82-candidate"
+  "cacheVersion": "mazu-checkin-v82"
 }
