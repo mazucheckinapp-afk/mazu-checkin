@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  // Retained for historical reference; the field-test mode is retired.
+  return;
   const pointId = 'test_point_36_jiadong_tianhou';
   let point, mode = false, state, lastPosition, record, trendEngine, readiness, session = 0, staleTimer = null, previewUrls = [], removedTestPhotos = new Set();
   const testPhotoVersions = new Map([[1, 0], [2, 0]]);

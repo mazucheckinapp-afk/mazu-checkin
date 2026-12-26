@@ -1,4 +1,4 @@
-const CACHE = "mazu-checkin-v76-candidate-2";
+const CACHE = "mazu-checkin-v76";
 const CACHE_PREFIX = "mazu-checkin-";
 const ASSETS = [
   "./",
@@ -18,15 +18,12 @@ const ASSETS = [
   "./version.json",
   "./temple_data.json",
   "./temple_culture.json",
-  "./test_points.json",
   "./gps-state-machine.js",
   "./gps-coordinator.js",
   "./pilgrimage-trend-engine.js",
   "./wake-lock-manager.js",
   "./readiness-status.js",
-  "./test-point-store.js",
   "./qr-code.js",
-  "./test-mode.js",
   "./audio-player.js",
   "./audio/manifest.json",
   "./audio/01-peace-bell.mp3",

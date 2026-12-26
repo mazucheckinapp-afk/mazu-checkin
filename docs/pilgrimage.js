@@ -60,7 +60,6 @@ const hiddenExploreNoteTempleIds = new Set(['temple_14', 'temple_16', 'temple_28
 const recordUrls = [];
 const expandedReflections = new Set();
 let temples = [];
-let testPoints = [];
 let city = '全部';
 let selected;
 let checkinJourneyId;
@@ -161,13 +160,6 @@ async function initialize() {
   const response = await fetch('./temple_data.json');
   if (!response.ok) throw new Error('宮廟資料讀取失敗。');
   temples = await response.json();
-  try {
-    const testResponse = await fetch('./test_points.json');
-    const testData = testResponse.ok ? await testResponse.json() : { points: [] };
-    testPoints = Array.isArray(testData.points) ? testData.points : [];
-  } catch {
-    testPoints = [];
-  }
   gpsState = window.mazuGpsStateMachine?.create?.() || null;
   try {
     database = await openDatabase();
