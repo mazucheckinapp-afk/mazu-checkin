@@ -45,7 +45,7 @@
     if (!dialog.open) dialog.showModal();
     $('#smart-install-close')?.focus();
   }
-  const safariIcon = size => `<svg width="${size}" height="${size}" viewBox="0 0 96 96" role="img" aria-label="Safari 藍色指南針示意圖"><circle cx="48" cy="48" r="46" fill="#e8f4ff" stroke="#a3bdce" stroke-width="2"/><circle cx="48" cy="48" r="38" fill="#1585d8"/><circle cx="48" cy="48" r="33" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="1 5"/><path d="M65 29 54 54 30 67 42 42Z" fill="#fff"/><path d="M65 29 54 54 42 42Z" fill="#e6373f"/><circle cx="48" cy="48" r="3" fill="#fff"/></svg>`;
+  const safariIcon = size => `<svg width="${size}" height="${size}" viewBox="0 0 96 96" role="img" aria-label="Safari 藍色指南針示意圖"><rect x="1" y="1" width="94" height="94" rx="22" fill="#fff" stroke="#e4ded9" stroke-width="2"/><circle cx="48" cy="48" r="38" fill="#1585d8"/><circle cx="48" cy="48" r="33" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="1 5"/><path d="M65 29 54 54 30 67 42 42Z" fill="#fff"/><path d="M65 29 54 54 42 42Z" fill="#e6373f"/><circle cx="48" cy="48" r="3" fill="#fff"/></svg>`;
   async function copyIosUrl() {
     let copied = false;
     try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(FORMAL_URL); copied = true; } } catch (_) {}
@@ -53,7 +53,7 @@
       const input = $('#smart-install-ios-url');
       try { input.focus(); input.select(); input.setSelectionRange(0, input.value.length); copied = document.execCommand('copy'); } catch (_) {}
     }
-    setStatus(copied ? '網址已複製。請回到手機主畫面，找到 Safari，開啟後貼上網址。' : '無法自動複製，請選取下方完整網址並複製。');
+    $('#smart-install-ios-status').textContent = copied ? '✓ 網址已複製！\n請回到手機主畫面，找到 Safari，開啟後貼上網址。' : '無法自動複製，請選取下方完整網址並複製。';
   }
   function launchChromeIntent() {
     const now = Date.now();
@@ -108,7 +108,7 @@
     setPrimary(false);
     if (kind === 'ios') {
       title.textContent = 'iPhone 安裝教學';
-      body.innerHTML = `${iosSafari ? '<p>請在 Safari 點選分享，再選擇「加入主畫面」。</p>' : `<div class="ios-safari-icon">${safariIcon(88)}<strong>Safari</strong></div><p><strong>請使用 Safari 安裝。</strong></p><div class="smart-install-actions"><button type="button" class="smart-install-primary" id="smart-install-open-safari">開啟 Safari</button></div><p>點一下，嘗試直接開啟 Safari。</p><p>如果沒有成功開啟，請使用下方方式。</p><div class="smart-install-actions"><button type="button" class="smart-install-secondary" id="smart-install-copy-ios">複製安裝網址</button></div><label>完整網址<input id="smart-install-ios-url" class="ios-install-url" readonly value="${FORMAL_URL}" aria-label="可手動選取的安裝網址"></label><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><strong>回到手機主畫面</strong></div><div class="smart-install-step"><i>2</i><span><strong>找到 Safari 並開啟</strong>${safariIcon(44)}<small>藍色指南針圖示</small></span></div><div class="smart-install-step"><i>3</i><strong>貼上網址並前往</strong></div><div class="smart-install-step"><i>4</i><strong>點選分享</strong></div><div class="smart-install-step"><i>5</i><strong>加入主畫面</strong></div></div>`}<img class="smart-install-visual" src="./images/install-guide-iphone.webp" alt="媽祖智慧打卡 iPhone 安裝教學：從 LINE 連結以 Safari 開啟，點分享、加入主畫面，最後按加入。">`;
+      body.innerHTML = `${iosSafari ? '<p>請在 Safari 點選分享，再選擇「加入主畫面」。</p>' : `<div class="ios-safari-icon">${safariIcon(88)}<strong>Safari</strong></div><p><strong>請使用 Safari 安裝。</strong></p><div class="smart-install-actions"><button type="button" class="smart-install-primary" id="smart-install-open-safari">開啟 Safari</button></div><p>點一下，嘗試直接開啟 Safari。</p><p>如果沒有成功開啟，請使用下方方式。</p><div class="smart-install-actions"><button type="button" class="smart-install-secondary" id="smart-install-copy-ios">複製安裝網址</button></div><p class="smart-install-status ios-copy-status" id="smart-install-ios-status" role="status" aria-live="polite"></p><label>完整網址<textarea id="smart-install-ios-url" class="ios-install-url" readonly rows="2" aria-label="可手動選取的安裝網址">${FORMAL_URL}</textarea></label><div class="smart-install-steps"><div class="smart-install-step"><i>1</i><strong>回到手機主畫面</strong></div><div class="smart-install-step"><i>2</i><span><strong>找到 Safari 並開啟</strong>${safariIcon(44)}<small>藍色指南針圖示</small></span></div><div class="smart-install-step"><i>3</i><strong>貼上網址並前往</strong></div><div class="smart-install-step"><i>4</i><strong>點選分享</strong></div><div class="smart-install-step"><i>5</i><strong>加入主畫面</strong></div></div>`}<img class="smart-install-visual" src="./images/install-guide-iphone.webp" alt="媽祖智慧打卡 iPhone 安裝教學：從 LINE 連結以 Safari 開啟，點分享、加入主畫面，最後按加入。">`;
       $('#smart-install-open-safari')?.addEventListener('click', () => { window.location.href = 'x-safari-https://mazucheckinapp-afk.github.io/mazu-checkin/'; });
       $('#smart-install-copy-ios')?.addEventListener('click', copyIosUrl);
     } else if (kind === 'android') {
@@ -184,7 +184,7 @@
     if (dialog?.open && deferredPrompt && ['welcome', 'chrome-guide', 'guide-android'].includes(currentView)) renderWelcome();
   }
   function createUi() {
-    document.head.insertAdjacentHTML('beforeend', '<style>.ios-safari-icon{display:grid;justify-items:center;gap:4px;margin:12px auto;color:#923b37}.ios-install-url{box-sizing:border-box;display:block;width:100%;margin:8px 0;padding:10px;border:1px solid #c78b7a;border-radius:10px;font-size:13px;user-select:all}.smart-install-step svg{display:block;margin-top:6px}</style>');
+    document.head.insertAdjacentHTML('beforeend', '<style>.ios-safari-icon{display:grid;justify-items:center;gap:4px;margin:12px auto;color:#923b37}.ios-install-url{box-sizing:border-box;display:block;width:100%;margin:8px 0;padding:10px;border:1px solid #c78b7a;border-radius:10px;font:inherit;font-size:13px;resize:none;overflow-wrap:anywhere;white-space:normal;user-select:text;-webkit-user-select:text}.ios-copy-status{color:#20723d!important;white-space:pre-line}.smart-install-step svg{display:block;margin-top:6px}</style>');
     document.head.insertAdjacentHTML('beforeend', `<style id="smart-install-style">${styles}</style>`);
     document.body.insertAdjacentHTML('beforeend', `<dialog class="smart-install-dialog" id="smart-install-dialog" aria-labelledby="smart-install-title"><section class="smart-install-card"><button class="smart-install-close" id="smart-install-close" type="button" aria-label="關閉安裝說明">×</button><h2 id="smart-install-title">媽祖智慧打卡</h2><div id="smart-install-body"><p>安裝到手機主畫面，巡禮時更容易開啟本站。</p></div><div class="smart-install-actions"><button class="smart-install-primary" id="smart-install-primary" type="button">查看安裝方式</button><button class="smart-install-secondary" id="smart-install-later" type="button">稍後再說</button></div><p class="smart-install-status" id="smart-install-status" role="status" aria-live="polite"></p></section></dialog>`);
     const guideHost = $('#mobileUseCard');
