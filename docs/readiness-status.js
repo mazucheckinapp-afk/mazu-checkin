@@ -40,6 +40,18 @@
     };
     const refresh = () => {
       if (!root) return;
+      if (owner === 'formal') {
+        const audio = window.mazuAudio?.status?.(), wake = window.mazuWakeLock?.status?.();
+        const gpsOK = Boolean(isActive() && window.mazuGpsStateMachine?.validPosition(getPosition?.(), Date.now(), getRules?.()));
+        const wakeOK = Boolean(isActive() && wake?.owner === owner && wake?.held);
+        const audioOK = Boolean(audio && !audio.settings?.muted && audio.settings?.volume > 0 && audio.hasSuccessfulPlayback && audio.lastResult !== 'error');
+        const missing = [!gpsOK && 'GPS 定位', !wakeOK && '螢幕常亮', !audioOK && '聲音提醒'].filter(Boolean);
+        const summary = document.getElementById('assistantReadySummary');
+        if (summary) summary.textContent = !isActive() ? '尚未開始巡禮，等待啟動' : missing.length ? `尚未就緒：${missing.join('、')}` : '全部已就緒';
+        root.innerHTML = `<section class="readiness-compact" aria-live="polite"><div class="readiness-grid"><div><b>📍 GPS 定位</b><small>${escape(locationText())}</small></div><div><b>☀️ 螢幕常亮</b><small>${escape(wakeText())}</small></div><div><b>🔔 聲音提醒</b><small>${escape(audioText())}</small></div></div><button type="button" class="secondary-action" data-readiness-preview="${escape(id)}">🔔 測試提醒音效</button><p class="readiness-tip">巡禮時請保持畫面前景開啟，鎖屏或切換 App 時提醒會暫停。</p></section>`;
+        root.querySelector('[data-readiness-preview]')?.addEventListener('click', async () => { try { await window.mazuAudio?.playPreview?.(); } catch {} });
+        return;
+      }
       root.innerHTML = `<section class="notice readiness-card" aria-live="polite"><h3>✅ 智慧巡禮就緒狀態</h3><p>螢幕常亮：${escape(wakeText())}</p><p>GPS：${escape(locationText())}</p><p>提醒音效：${escape(audioText())}</p><p><strong>整體狀態：${escape(overallText())}</strong></p><button type="button" class="secondary-action" data-readiness-preview="${escape(id)}">🔔 測試提醒音效</button><p class="readiness-tip">💡 巡禮小提醒：巡禮期間請保持本 App 開啟，避免因鎖屏或切換其他 App 而錯過宮廟接近提醒。</p></section>`;
       root.querySelector('[data-readiness-preview]')?.addEventListener('click', async () => {
         try { await window.mazuAudio?.playPreview?.(); } catch { /* Status card shows a rejected playback request. */ }

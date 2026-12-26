@@ -8,6 +8,8 @@
   let mode = 'auto';
   let lastError = '';
   let readiness;
+  let startPending = false;
+  let displayedPositionValid = false;
   const trendEngine = window.mazuTrendEngine?.createTrendEngine();
 
   const formatDistance = value => window.mazuGpsStateMachine?.formatDistance?.(value) || '等待有效定位';
@@ -50,13 +52,14 @@
     ensureUi();
     const root = document.getElementById('assistantRoot'); const s = state();
     if (!root || !s) return;
-    const measured = measurements(s); const auto = measured[0];
+    displayedPositionValid = Boolean(s.lastPosition && valid(s.lastPosition, s.rules));
+    const measured = lastError ? [] : measurements(s); const auto = measured[0];
     if (mode === 'auto' && auto) {
       const current = measured.find(item => item.temple.id === autoTargetId);
       if (!current || auto.distance + 15 < current.distance) { if (autoTargetId !== auto.temple.id) resetTrend(); autoTargetId = auto.temple.id; }
     }
     const target = mode === 'locked' ? s.temples.find(item => item.id === targetId) : s.temples.find(item => item.id === autoTargetId);
-    const distance = target && s.lastPosition && valid(s.lastPosition, s.rules) ? window.mazuPilgrimage.distanceMetres(s.lastPosition.coords, target) : null;
+    const distance = !lastError && target && s.lastPosition && valid(s.lastPosition, s.rules) ? window.mazuPilgrimage.distanceMetres(s.lastPosition.coords, target) : null;
     const accuracy = s.lastPosition?.coords?.accuracy; const age = s.lastPosition ? Math.max(0, Math.round((Date.now() - s.lastPosition.timestamp) / 1000)) : null;
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' });
     const todays = [...s.records.values()].filter(visit => visit.verified && new Date(visit.time).toLocaleDateString('en-CA', { timeZone: 'Asia/Taipei' }) === today);
@@ -65,16 +68,16 @@
     const newStamps = todays.filter(visit => !visit.legacy).length;
     const officialProgress = s.temples.filter(temple => s.records.get(temple.id)?.verified).length;
     const options = s.temples.map(item => `<option value="${escape(item.id)}" ${target?.id === item.id ? 'selected' : ''}>${escape(item.name)}</option>`).join('');
-    const nearby = measured.slice(0, 3).map(item => `<li>${escape(item.temple.name)}｜直線距離 ${formatDistance(item.distance)}</li>`).join('') || '<li>等待有效定位</li>';
+    const nearby = measured.slice(0, 3).map(item => `<li><strong>${escape(item.temple.name)}</strong>｜直線距離 <b>${formatDistance(item.distance)}</b></li>`).join('') || '<li>等待有效定位</li>';
     const map = target ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${target.latitude},${target.longitude}`)}&travelmode=walking` : '#';
-    const currentTrend = !target || !s.lastPosition || !valid(s.lastPosition, s.rules)
+    const currentTrend = lastError || !target || !s.lastPosition || !valid(s.lastPosition, s.rules)
       ? 'waiting' : trendEngine?.expire(Date.now(), s.rules).trend || 'waiting';
     const wake = window.mazuWakeLock?.status();
     const wakeControl = s.touring ? `<p class="assistant-wake"><strong>巡禮螢幕常亮</strong><br><small>保持畫面開啟，可能增加耗電。停止巡禮後自動解除。</small><br><button type="button" class="secondary-action" data-assistant-wake aria-pressed="${wake?.userEnabled ? 'true' : 'false'}">${wake?.userEnabled ? '關閉巡禮螢幕常亮' : '開啟巡禮螢幕常亮'}</button><br><small>${escape(wake?.message || '正在準備螢幕常亮功能。')}</small></p>` : '';
-    root.innerHTML = `<article class="card assistant-card"><p id="assistantClock" class="assistant-clock">${escape(taiwanClock())}</p><h3>${s.touring ? '巡禮進行中' : '尚未開始巡禮'}</h3><p id="assistantElapsed">${s.touring ? `本次巡禮時間：${duration(s.elapsedMs)}` : '開始巡禮後才會啟用前景定位；鎖屏或切換 App 時提醒會暫停。'}</p><button type="button" class="assistant-primary" data-assistant-start>${s.touring ? '停止巡禮' : '開始巡禮'}</button>${wakeControl}<div id="formalReadiness"></div>${lastError ? `<p class="assistant-error">${escape(lastError)} <button type="button" data-assistant-retry>重新嘗試定位</button></p>` : ''}</article><article class="card assistant-card"><h3>目的地與距離</h3><p><strong>${target ? escape(target.name) : '尚未取得最近宮廟'}</strong>｜直線距離 ${formatDistance(distance)}</p><p class="assistant-trend">${trendPresentation(currentTrend)}</p><p class="muted">實心圓點代表宮廟，箭頭代表距離變化趨勢，並非道路導航方向。</p><p>GPS：${Number.isFinite(accuracy) ? `水平精度 ${Math.round(accuracy)}m` : '尚未取得'}｜${age === null ? '尚未更新' : `${age} 秒前更新`}</p><label>目的地模式 <select id="assistantDestination"><option value="auto">自動選擇最近宮廟</option><option value="locked">手動鎖定目的地</option></select></label><label>選擇宮廟 <select id="assistantTemple">${options}</select></label><div class="actions"><a ${target ? `href="${map}" target="_blank" rel="noopener noreferrer"` : ''}>🗺️ 步行導航</a></div></article><article class="card assistant-card"><h3>今日與累積成果</h3><p>今日有效正式打卡：${todayCount} 站｜今日新增印章：${newStamps} 枚</p><p>今日打卡時間：${escape(todayTimes)}</p><p>累積正式巡禮進度：${officialProgress}／${s.temples.length} 站</p><p class="muted">第36測試點不會納入上述正式成果。</p></article><article class="card assistant-card"><h3>最近三間宮廟</h3><ol>${nearby}</ol></article>`;
+    root.innerHTML = `<article class="card assistant-card assistant-intro"><h3><img src="./images/flag.jpg" alt="" width="28" height="28"> 智慧朝聖之路</h3><p id="assistantClock" class="assistant-clock">${escape(taiwanClock())}</p><p>${s.touring ? '巡禮進行中' : '尚未開始巡禮'}｜<span id="assistantElapsed">本次巡禮時間：${duration(s.elapsedMs)}</span></p><button type="button" class="assistant-primary" data-assistant-start ${s.touring ? 'disabled' : ''}>開始巡禮</button><button type="button" class="assistant-stop" data-assistant-stop ${s.touring ? '' : 'disabled'}>結束巡禮</button><p id="assistantReadySummary">尚未開始巡禮，等待啟動</p>${lastError ? `<p class="assistant-error">${escape(lastError)}</p>` : ''}</article><article class="card assistant-card"><h3>我的巡禮目的地</h3><strong class="assistant-target">${target ? escape(target.name) : '等待有效定位'}</strong><strong class="assistant-distance">${formatDistance(distance)}</strong><p class="assistant-trend">${trendPresentation(currentTrend)}</p><p class="muted">趨勢圖示代表距離變化，非道路方向。</p><p>GPS：${Number.isFinite(accuracy) ? `水平精度 ${Math.round(accuracy)}m` : '尚未取得'}｜${age === null ? '尚未更新' : `${age} 秒前更新`}</p><label>目的地模式 <select id="assistantDestination"><option value="auto">自動選擇最近宮廟</option><option value="locked">手動指定目的地</option></select></label><label>指定宮廟 <select id="assistantTemple">${options}</select></label><button type="button" class="secondary-action" data-assistant-select>指定目的地</button><div class="actions"><a ${target && Number.isFinite(distance) ? `href="${map}" target="_blank" rel="noopener noreferrer"` : 'aria-disabled="true"'}>🚶 步行導航</a><button type="button" data-checkin="${escape(target?.id || '')}" ${target && Number.isFinite(distance) && distance <= s.rules.checkinRadius && s.journey?.status === 'active' ? '' : 'disabled'}>📷 拍照打卡</button></div><p class="muted">${!target || !Number.isFinite(distance) ? '等待有效定位，無法打卡。' : s.journey?.status !== 'active' ? '目前旅程為唯讀，無法打卡。' : distance > s.rules.checkinRadius ? '距離須在 50 公尺內才能打卡。' : '可進入拍照打卡，儲存時將再次驗證定位。'}</p></article><article class="card assistant-card"><h3>最近三間宮廟</h3><ol>${nearby}</ol></article><article class="card assistant-card"><h3>智慧巡禮就緒狀態</h3><div id="formalReadiness"></div>${wakeControl}</article><article class="card assistant-card"><h3>今日巡禮成果</h3><div class="assistant-results"><div><b>${todayCount}</b>今日有效打卡站</div><div><b>${newStamps}</b>今日新增印章</div><div><b id="assistantElapsedResult">${duration(s.elapsedMs)}</b>本次巡禮時間</div><div><b>${officialProgress}／${s.temples.length}</b>累積正式進度</div></div><p>今日打卡時間：${escape(todayTimes)}</p><p class="muted">第36測試點不納入正式成果。</p></article>`;
     const readinessHost = document.getElementById('formalReadiness');
     if (readinessHost && window.mazuReadiness) {
-      readiness = window.mazuReadiness.create({ id:'formalReadinessCard', owner:'formal', getPosition:() => state()?.lastPosition, getRules:() => state()?.rules, isActive:() => Boolean(state()?.touring) });
+      readiness = window.mazuReadiness.create({ id:'formalReadinessCard', owner:'formal', getPosition:() => lastError ? null : state()?.lastPosition, getRules:() => state()?.rules, isActive:() => Boolean(state()?.touring) });
       readinessHost.append(readiness.element);
     } else readiness = null;
     const destination = document.getElementById('assistantDestination'); destination.value = mode;
@@ -99,9 +102,14 @@
   window.addEventListener('mazu-panel-change', event => { if (event.detail?.id === 'assistant') render(); });
   document.addEventListener('click', async event => {
     if (event.target.closest('[data-assistant-start]')) {
-      const started = await window.mazuPilgrimage?.startTour?.();
-      if (started) window.mazuPilgrimage.selectPanel('assistant');
+      if (startPending || state()?.touring) return;
+      startPending = true;
+      event.target.closest('[data-assistant-start]').disabled = true;
+      try { const started = await window.mazuPilgrimage?.startTour?.(); if (started) window.mazuPilgrimage.selectPanel('assistant'); else lastError = document.getElementById('locationStatus')?.textContent || '目前無法開始巡禮。'; }
+      finally { startPending = false; render(); }
     }
+    if (event.target.closest('[data-assistant-stop]') && state()?.touring) window.mazuPilgrimage?.endTour?.();
+    if (event.target.closest('[data-assistant-select]')) { mode = 'locked'; targetId = document.getElementById('assistantTemple')?.value || autoTargetId; resetTrend(); render(); }
     if (event.target.closest('[data-assistant-retry]')) {
       lastError = ''; const started = await window.mazuPilgrimage?.startTour?.(); if (started) render();
     }
@@ -123,9 +131,13 @@
   window.setInterval(() => {
     if (!document.getElementById('assistant')?.classList.contains('active')) return;
     const s = state();
+    if (Boolean(s?.lastPosition && valid(s.lastPosition, s.rules)) !== displayedPositionValid) { render(); return; }
     const clock = document.getElementById('assistantClock'); const elapsed = document.getElementById('assistantElapsed');
     if (clock) clock.textContent = taiwanClock();
     if (elapsed && s?.touring) elapsed.textContent = `本次巡禮時間：${duration(s.elapsedMs)}`;
+    const resultElapsed = document.getElementById('assistantElapsedResult');
+    if (resultElapsed && s) resultElapsed.textContent = duration(s.elapsedMs);
+    readiness?.refresh();
   }, 1000);
   ensureUi();
   if (state()) render();

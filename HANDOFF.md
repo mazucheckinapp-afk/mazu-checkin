@@ -227,6 +227,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 21. V1.7.5 跨瀏覽器安裝與圖片防護（候選，未發布）
 
+## 22. V1.7.6 全年齡友善巡禮助手（候選，未發布）
+
+- 教師指定以 V1.7.5 候選 `7ac40d76878d7cfa9af235e16be3ee39c843a3d9` 為基礎；隔離 `D:\mazu-v176-candidate`／`codex/v1-7-6-pilgrimage-assistant`，正式基準仍為 V1.7.4 發布紀錄 `3a5a89e636d3732a36e799e8d2adbb50a10e0c57`。未觸碰原始 WIP、不 push、不部署；測試部署 SHA／網址不存在。候選版本 `1.7.6-candidate`／`mazu-checkin-v76-candidate`。
+- 助手固定五區：智慧朝聖之路（固定開始／結束及同步就緒摘要）、我的巡禮目的地、最近三間宮廟、三卡就緒狀態、今日巡禮成果。採大按鈕、距離與高對比；隱藏舊 GPS 卡及助手中的重複統計但保留共用 DOM 錨點。沿用既有 GPS Coordinator、距離／趨勢引擎、巡禮計時、打卡、常亮及音效；不更動 IndexedDB 或 GPS 規則。
+- 模擬 PASS：320／390／430／1280px 五區、開始／結束、單一監聽、兩處計時、GPS 過期及拒絕、目的地選擇、近距離打卡與步行連結、就緒摘要／卡片、300m 規則、既有 V1.7.5 安裝／圖片防護、隔離 IndexedDB 照片及心得重載。截圖 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v176-assistant-mobile.png`。真機 GPS、權限、相機、聲音、常亮、實際導航、背景／鎖屏、備份還原及既有裝置升級皆 NOT RUN；不宣稱模擬等於實機。下一步教師檢視截圖並安排真機驗收。
+- 回復：保留候選與基礎 commit，可回到 V1.7.5 候選內容進行新候選修訂；不可清除使用者資料。正式發布須另行授權。
+
 - 授權：教師要求修正 LINE 安裝引導及 Android 圖片長按；禁止 push／部署。隔離 `D:\mazu-v175-candidate`、`codex/v1-7-5-cross-platform-protection`，基礎與正式 Pages `3a5a89e636d3732a36e799e8d2adbb50a10e0c57`，正式產品 `afbf305d3f8da2a47d5f833fdcba5f477c06152d`；原始工作目錄 WIP 未觸碰。測試部署 SHA、網址不存在，因本次禁止部署。候選 `1.7.5-candidate`／`mazu-checkin-v75-candidate`；必要回復以正式 V1.7.4 為基準，保留使用者資料。
 - 安裝：V1.7.4 的 Safari 分支會隱藏完整備援，若 LINE 環境落入該分支即可能出現教師所述介面；教師裝置的 UA／實際分支未取得，不能斷言此即唯一根因。非獨立 iPhone 統一提供完整介面，Safari 另顯示直接分享提示；保留使用者主動觸發的 scheme 與複製備援。
 - 圖片：以局部包裝、透明偽元素、圖片 pointer-events none／draggable=false 與指定容器 contextmenu 攔截保護章、封面及指定品牌素材；未採 background-image 或修改素材。使用者照片與生成分享圖卡未納入。模擬 PASS：iOS LINE／Google／Threads／Safari／未知、Android 原生及手動、獨立模式、複製、scheme 請求、指定圖片 hit-test／contextmenu、印章詳情、成就展開、備份入口、JS／SW／diff；資料儲存程式及 GPS 未改。實際分享／下載、滾動縮放真機與 Android 原生選單、LINE／Threads 實際切換 Safari、真機升級仍 NOT RUN；下一步教師真機驗收。防護不能阻止截圖或所有擷取。
