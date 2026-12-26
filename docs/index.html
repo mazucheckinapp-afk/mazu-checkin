@@ -816,6 +816,17 @@
       .service-link span:last-child {
         overflow-wrap: anywhere;
       }
+      .contact-card { margin-top:18px; padding:18px; border:1px solid #ead5bd; border-radius:16px; background:#fffaf3; color:#65463c; }
+      .contact-heading { display:flex; align-items:center; gap:10px; color:#803933; }
+      .contact-heading svg { width:28px; height:28px; flex:none; }
+      .contact-heading h4 { margin:0; font-size:18px; }
+      .contact-subtitle { display:block; font-size:13px; color:#94745d; }
+      .contact-card p { line-height:1.7; margin:10px 0; }
+      .contact-email { overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; }
+      .contact-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .contact-actions a,.contact-actions button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; box-sizing:border-box; padding:10px 14px; border:1px solid #a65a48; border-radius:11px; color:#853c36; background:#fff; font:inherit; font-weight:700; text-decoration:none; }
+      .contact-actions a { background:#923b37; color:#fff; }
+      .contact-status { min-height:1.5em; color:#765548; font-size:14px; }
       .info-sheet {
         max-width: 620px;
         border-radius: 20px;
@@ -1522,6 +1533,14 @@
               ><span>關於本系統</span>
             </button>
           </div>
+          <section class="contact-card" aria-labelledby="contactTitle">
+            <div class="contact-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m3 6 9 7 9-7"></path></svg><div><h4 id="contactTitle">聯絡我們與合作交流</h4><span class="contact-subtitle">Contact &amp; Partnership</span></div></div>
+            <p>歡迎提供使用建議、問題回報，以及宮廟文化、地方餐飲、特色旅宿、伴手禮與智慧觀光等合作交流提案。</p>
+            <p>期待與您攜手，創造更美好的智慧巡禮與地方文化觀光體驗。</p>
+            <p><strong>媽祖智慧打卡｜專題團隊</strong><br><span id="contactEmail" class="contact-email">mazu.checkin.app@gmail.com</span></p>
+            <div class="contact-actions"><a href="mailto:mazu.checkin.app@gmail.com?subject=%E5%AA%BD%E7%A5%96%E6%99%BA%E6%85%A7%E6%89%93%E5%8D%A1%EF%BD%9C%E8%81%AF%E7%B5%A1%E8%88%87%E5%90%88%E4%BD%9C%E4%BA%A4%E6%B5%81">寄送電子郵件</a><button type="button" id="copyContactEmail">複製聯絡信箱</button></div>
+            <p id="contactCopyStatus" class="contact-status" role="status" aria-live="polite"></p>
+          </section>
         </section>
       </section>
       <section id="assistant" class="panel">

@@ -237,6 +237,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 26. V1.7.10 根網域品牌入口及搜尋圖示（發布前）
 
+## 27. V1.7.11 聯絡信箱與產業合作交流（候選，未發布）
+
+- 教師授權僅建立候選，不 push／部署；V1.7.10 基準及正式 Pages 紀錄 `4aea1f00c352ec10f0b0f11294e94807e4d0b53a`、產品 `d1ef10fb285900d1775efacc69b3547af8ed6389`。隔離 worktree `D:\mazu-v1711-candidate`、分支 `codex/v1-7-11-contact-partnership`，版本 `1.7.11-candidate`／`mazu-checkin-v81-candidate`。測試部署 SHA／網址不存在，因明確禁止部署；原始 WIP、根網域 repository 未觸碰。
+- 新增朝聖指南聯絡信箱及產業交流入口，目的為使用者回饋、地方餐旅產業交流與未來商品化可行性評估；現階段尚未建立實際商業合作或收費服務。mailto 僅含收件者與主旨、不自動寄信；複製採 Clipboard 與備援，失敗提示手動選取。AI 協作紀錄：Codex 依教師提供內容實作局部介面及隔離測試，未假定或虛構學生參與情況。
+- 隔離 PASS：320／390／430／1280px 位置、文案、mailto、複製成功／拒絕／備援、指南既有入口；V1.7.10 Service Worker 升級後照片、心得、打卡、體驗章、成就狀態保留及離線聯絡卡；成就引擎、JS／SW、版本／diff。未改 IndexedDB、manifest、GPS、收藏或備份格式。iPhone／Android 郵件程式、剪貼簿及真機 PWA 更新仍 NOT RUN；截圖 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v1711-contact-mobile.png`。下一步教師真機驗收後再決定發布；若將來回滾，使用 V1.7.10 產品 `d1ef10fb285900d1775efacc69b3547af8ed6389`、新 cache 與一般 commit，不清除資料。
+
 ### V1.7.10 正式發布
 
 - 根入口 repository `mazucheckinapp-afk/mazucheckinapp-afk.github.io` 以 non-force 發布 `cb10d969a84da6b2bb45ad2e49ea4b8bcdf0d36a`；Pages workflow `51935455001` 成功，2026-12-26 18:36:01 台灣時間完成。根首頁、robots.txt 與三種圖示 HTTP 200；JSON-LD、canonical、APP 明確連結及允許檢索已讀回，圖示 hash 與教師素材一致，保留原 README。

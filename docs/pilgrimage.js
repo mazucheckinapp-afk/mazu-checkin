@@ -15,6 +15,16 @@ if (memorialNavButton) {
   memorialNavButton.replaceChildren(icon, document.createTextNode('我的紀念章'));
 }
 const surveyButton = document.querySelector('[data-info="feedback"]');
+document.getElementById('copyContactEmail')?.addEventListener('click', async () => {
+  const email = 'mazu.checkin.app@gmail.com', status = document.getElementById('contactCopyStatus');
+  let copied = false;
+  try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(email); copied = true; } } catch (_) {}
+  if (!copied) {
+    const input = document.createElement('textarea'); input.value = email; input.setAttribute('readonly', ''); input.style.cssText = 'position:fixed;left:-9999px'; document.body.append(input);
+    try { input.select(); copied = document.execCommand('copy') === true; } catch (_) {} finally { input.remove(); }
+  }
+  status.textContent = copied ? '聯絡信箱已複製' : '無法自動複製，請手動選取上方信箱。';
+});
 if (surveyButton && researchSurvey?.enabled) {
   surveyButton.dataset.info = 'survey';
   surveyButton.querySelector('span:last-child').textContent = '使用體驗問卷';
