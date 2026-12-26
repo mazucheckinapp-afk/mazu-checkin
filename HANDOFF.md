@@ -225,6 +225,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 20. V1.7.4 圖片防護與 iPhone 智慧安裝（候選，未發布）
 
+### V1.7.4 正式發布
+
+- 教師確認候選畫面並授權三項微調後發布：Safari 示意圖加白色圓角底框、完整網址換行可選取、複製結果移至按鈕下方。正式產品 `afbf305d3f8da2a47d5f833fdcba5f477c06152d`；正式 `1.7.4`／`mazu-checkin-v74`。發布前 main／Pages `b633ef19caf9f5845f3bd895daee0045fab4f683`，V1.7.3 產品回滾基準 `209f8de178ff45a84d918a479ae4e073109f3749`。
+- 2026-12-26 08:21:42 台灣時間啟動 non-force 發布；Pages workflow `51870162375` 成功，產品 build `afbf305d3f8da2a47d5f833fdcba5f477c06152d` 於 08:22:47 完成。首頁、安裝程式與教學圖 HTTP 200；version、SW、Safari scheme 與新提示程式讀回正確。
+- 模擬 PASS：雙圖示、網址換行選取、複製與失敗備援、提示位置、scheme 點擊、Safari／Android／已安裝狀態、圖片防護與印章點擊；JS／SW 語法和 diff PASS。未更動 IndexedDB、GPS 或個人資料程式，原始 WIP 未觸碰。NOT RUN：真機長按、跨 App Safari 開啟、安裝、相機與 GPS、已安裝 PWA 更新與資料保留；下一步教師真機驗收。
+- 回滾以一般新 commit 回復 V1.7.3 產品內容並使用全新 cache key；禁止 force push 或清除使用者資料。
+
 - 教師授權隔離候選，禁止 push、部署；工作樹 `D:\mazu-v174-candidate`、分支 `codex/v1-7-4-image-install-protection`，基礎及正式 Pages `b633ef19caf9f5845f3bd895daee0045fab4f683`，產品 `209f8de178ff45a84d918a479ae4e073109f3749`；未觸碰原始 WIP。測試部署 SHA／網址不存在，因本次禁止部署。候選識別 `1.7.4-candidate`／`mazu-checkin-v74-candidate`；回復可使用正式產品基準並保護既有資料。
 - 修改：指定章、護照封面及品牌圖片局部 CSS 長按選取／拖曳防護；保留照片、分享及互動。iPhone 內建瀏覽器提供自繪 Safari 圖示、使用者點擊觸發實驗性 scheme、複製 HTTPS 網址與始終可見的手動教學；Safari 沿用加入主畫面教學。參考農業識別專案複製與手動網址備援，未修改該專案。
 - 模擬 PASS：iPhone 內建瀏覽器、Safari、Android 手動引導及已安裝狀態；scheme 點擊發出請求、Clipboard 成功／失敗及備援、指定圖片樣式與印章點擊。JS／SW 語法與 diff 檢查 PASS。截圖 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v174-iphone-install.png`。未更改 IndexedDB、GPS、收藏或照片程式；未清除資料。正式分享實際傳送、真實 iOS／Android、跨 App scheme、長按、安裝與 PWA 升級資料保留均 NOT RUN；不得聲稱防止截圖。下一步教師真機驗收。
