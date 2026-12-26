@@ -229,6 +229,11 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 22. V1.7.6 全年齡友善巡禮助手（候選，未發布）
 
+### V1.7.6 候選兩項介面精修
+
+- 教師授權由候選 `0cf57b246b6723b8e6326fa1cf82cbb2d12319a9` 精修首頁四卡置中，及移除體驗完成頁回饋按鈕；未變更問卷共用系統、巡禮助手、GPS、IndexedDB 或個人資料。候選維持 `1.7.6-candidate`，快取更新為 `mazu-checkin-v76-candidate-2`，未 push／部署，原始 WIP 未觸碰。
+- 隔離 Chromium 在 320／390／430／1280px PASS：四卡上下排列與雙向置中、兩欄兩列與點擊、已安裝朝聖問卷對話框、體驗完整流程及獨立章保存、查看紀念章與返回首頁。JS／SW 語法、版本／快取與 diff 檢查 PASS；真機、已安裝 PWA 升級及既有裝置資料保留為 NOT RUN。下一步教師驗收候選結果並視需要安排真機測試。
+
 - 教師指定以 V1.7.5 候選 `7ac40d76878d7cfa9af235e16be3ee39c843a3d9` 為基礎；隔離 `D:\mazu-v176-candidate`／`codex/v1-7-6-pilgrimage-assistant`，正式基準仍為 V1.7.4 發布紀錄 `3a5a89e636d3732a36e799e8d2adbb50a10e0c57`。未觸碰原始 WIP、不 push、不部署；測試部署 SHA／網址不存在。候選版本 `1.7.6-candidate`／`mazu-checkin-v76-candidate`。
 - 助手固定五區：智慧朝聖之路（固定開始／結束及同步就緒摘要）、我的巡禮目的地、最近三間宮廟、三卡就緒狀態、今日巡禮成果。採大按鈕、距離與高對比；隱藏舊 GPS 卡及助手中的重複統計但保留共用 DOM 錨點。沿用既有 GPS Coordinator、距離／趨勢引擎、巡禮計時、打卡、常亮及音效；不更動 IndexedDB 或 GPS 規則。
 - 模擬 PASS：320／390／430／1280px 五區、開始／結束、單一監聽、兩處計時、GPS 過期及拒絕、目的地選擇、近距離打卡與步行連結、就緒摘要／卡片、300m 規則、既有 V1.7.5 安裝／圖片防護、隔離 IndexedDB 照片及心得重載。截圖 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v176-assistant-mobile.png`。真機 GPS、權限、相機、聲音、常亮、實際導航、背景／鎖屏、備份還原及既有裝置升級皆 NOT RUN；不宣稱模擬等於實機。下一步教師檢視截圖並安排真機驗收。
