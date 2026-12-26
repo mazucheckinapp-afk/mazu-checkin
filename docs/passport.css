@@ -3,3 +3,13 @@
 #stamps .passport-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .stamp-card img,.stamp-detail-art,.ceremony-stamp,.passport-cover-image img,#experienceCollection img,.experience-award img,.achievement-summary img,.achievement-detail-card img,.achievement-ceremony img,.brand img,.location-avatar img,.nav-home-flag,.nav-compass,.home-card img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .image-shield{position:relative;display:inline-block;max-width:100%;vertical-align:middle;line-height:0}.image-shield::after{content:"";position:absolute;inset:0;z-index:1;background:transparent;pointer-events:auto}.image-shield img{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.passport-cover-image .image-shield{display:block;width:100%}
+/* Memorial-card layout contract: artwork, name, status and attribution stay vertical. */
+#stampCards{grid-auto-rows:1fr}
+#stampCards .stamp-card{min-width:0;height:100%;box-sizing:border-box}
+#stampCards .stamp-card button[data-open-stamp]{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;min-width:0;height:100%}
+#stampCards .stamp-art{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;padding-top:24px}
+#stampCards .stamp-art .image-shield{flex:none}
+#stampCards .stamp-art img{aspect-ratio:1/1;object-fit:contain}
+#stampCards .stamp-name{display:block;width:100%;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+#stampCards .stamp-card .lock{z-index:2;pointer-events:none}
+@media(max-width:390px){#stampCards .stamp-name{font-size:.85em}}

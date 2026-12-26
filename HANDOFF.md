@@ -231,6 +231,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 23. V1.7.7 智慧巡禮視覺儀表板（未完成、未發布）
 
+## 24. V1.7.8 宮廟紀念章排版（候選，未發布）
+
+- 教師確認以 V1.7.7 正式發布紀錄 `361d4f069487b69be7aff0ed22a71a02f8973a7d` 為基準，隔離 worktree `D:\mazu-v178-candidate`／`codex/v1-7-8-stamp-layout`；不得 push 或部署，原始 WIP 未寫入。正式 Pages 同基準，產品 `a1b6aef8a4eb1bd672cd9fe805a96bc8d641a193`；候選 `1.7.8-candidate`／`mazu-checkin-v78-candidate`，無測試部署 SHA／網址，因本次禁止部署。
+- 根因以 390px 隔離 Chromium 重現：長按防護 `.image-shield` 為 inline-block，卡片內相鄰行內名稱因而與圖章並排，35 張均受影響。卡片增加獨立圖片區及專屬垂直 Flex 契約，鎖頭固定右上並保留防護層；不修改全域防護、素材或資料儲存。
+- 模擬 PASS：320／375／390／430／1280px、35 張垂直排序、雙欄、等尺寸、長名稱及放大文字、圖章正方形、鎖頭不遮擋、圖章點擊與防護 contextmenu、隔離照片／心得／收藏重載；320px 最長名稱可在自身區域換行。JS／SW 語法、版本與 diff PASS。截圖 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v178-stamp-grid.png`。iPhone／Android 真機與已安裝 PWA 更新 NOT RUN；下一步教師真機驗收，發布需另行授權。回復可使用 V1.7.7 產品 `a1b6aef8a4eb1bd672cd9fe805a96bc8d641a193`，不得清除使用者資料。
+
 ### 補充備份介面與測試結果
 
 ### V1.7.7 正式發布
