@@ -1,5 +1,5 @@
 {
-  "version": "1.7.3",
+  "version": "1.7.4-candidate",
   "updatedAt": "2026-12-26",
   "changes": [
     "整合 35 枚正式宮廟數位印章，依固定 temple ID 對應。",
@@ -61,5 +61,5 @@
     "V1.7.2：統一首頁跨裝置卡片寬度，已安裝 App 提供朝聖問卷入口，並採用教師提供的彩色指南針圖示。",
     "V1.7.3：紀念護照六區重排；累積造訪統計在頁尾顯示時可按需讀取。"
   ],
-  "cacheVersion": "mazu-checkin-v73"
+  "cacheVersion": "mazu-checkin-v74-candidate"
 }
