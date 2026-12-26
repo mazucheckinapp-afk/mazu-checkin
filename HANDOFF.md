@@ -223,6 +223,13 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 19. 2026-12-26 V1.7.3 紀念護照與累積造訪顯示（候選，未發布）
 
+### V1.7.3 正式發布
+
+- 教師確認手機及桌面截圖六區排列 PASS，授權正式發布；候選 `032160ba48a4af830e49b2dc3359c0bbc004db6f`。發布前 Pages `main:/docs` 與遠端 main 為 `503f0cf5146e960acefffdc40cbbd48bcf60db7e`；V1.7.2 產品回滾基準 `0e6f44697907d1031be688a1e7c905b5abcfb073`。
+- 正式產品 `209f8de178ff45a84d918a479ae4e073109f3749`，V1.7.3／`mazu-checkin-v73`；2026-12-26 08:04:03 台灣時間啟動發布，non-force push。Pages workflow `51868217162` 成功，build `209f8de178ff45a84d918a479ae4e073109f3749` 於 08:04:50 完成；正式首頁 HTTP 200，version.json 與 sw.js 讀回版本及快取正確。
+- PASS：統計隔離回歸、既有靜態保護、JS 語法與 diff 檢查。未修改 IndexedDB、GPS、照片、心得、打卡、印章及成就規則；未觸碰原始工作目錄 WIP。NOT RUN：真機 GPS／相機／相簿、PWA 升級及資料保留、真機離線及備份還原。下一步：教師在正式網站進行真機驗收。
+- 若需回滾，建立一般新 commit 回復 V1.7.2 產品內容並使用未使用過的 cache key；不得 force push 或清除使用者資料。
+
 - 教師截圖驗收 FAIL 後修正：以候選 `a4512da49ce07f6cd687455d859832f639f95951` 為基礎，將動態護照、啟程章、成就、35 章、控制及歷年收藏依教師指定排序；手機與桌面實際位置、橫向三統計方格及篩選切換 PASS。版本仍為 `1.7.3-candidate`；未 push 或部署。真機驗收待教師執行。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v173-corrected-mobile.png`、`v173-corrected-desktop.png`。計數器與資料儲存邏輯未變更。
 
 - 授權：教師授權在 `D:\mazu-v173-candidate`／`codex/v1-7-3-passport-layout` 完成精準候選，不 push、不部署；原 `D:\mazu-checkin` 的 70 項 WIP 未寫入。
