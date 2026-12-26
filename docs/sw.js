@@ -1,4 +1,4 @@
-const CACHE = "mazu-checkin-v79";
+const CACHE = "mazu-checkin-v80";
 const CACHE_PREFIX = "mazu-checkin-";
 const ASSETS = [
   "./",
@@ -56,9 +56,8 @@ const ASSETS = [
   "./icons/mazu-maskable-512.png",
   "./icons/apple-touch-icon.png",
   "./icons/favicon.ico",
-  "./icons/favicon-16.png",
-  "./icons/favicon-32.png",
-  "./icons/favicon-48.png",
+  "./icons/favicon-96.png",
+  "./icons/favicon-192.png",
   "./assets/nav-memorial-stamp.svg",
   "./assets/nav-compass-color.svg",
   "./images/flag.jpg",

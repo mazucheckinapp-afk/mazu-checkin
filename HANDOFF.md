@@ -235,6 +235,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 25. V1.7.9 全站巡禮狀態提示（候選）
 
+## 26. V1.7.10 根網域品牌入口及搜尋圖示（發布前）
+
+- 教師授權完成必要檢查後發布。APP 基準 V1.7.9 正式紀錄 `716fa38d8aab6c0accb1b14878d39a0d0abb88b3`、產品 `bb1c1258380a76555900271b44c4c982ad4e0bec`；候選 `D:\mazu-v1710-candidate`／`codex/v1-7-10-seo`。根網域教師已建立 `mazucheckinapp-afk/mazucheckinapp-afk.github.io`，原 Pages `main:/`／`44b0bddf7bd3deaa440f570eead6826be46fbb68`，僅 README；目前帳號有 push。入口 commit `cb10d969a84da6b2bb45ad2e49ea4b8bcdf0d36a`，保留 README，不註冊 Service Worker，不自動轉址。
+- 教師提供的 96／192 PNG 與 ICO 原檔分別放入根入口及 APP `docs/icons/`；APP manifest id／scope／start_url 與安裝圖示未改。根入口有自身 canonical、Website JSON-LD、介紹與正式 APP 連結；robots.txt 允許檢索並指向 APP sitemap。APP 版本 `1.7.10`／`mazu-checkin-v80`；本機 Git 所有 refs 中未見該精確正式 cache key。
+- 本機 PASS：素材格式／尺寸／hash、JSON-LD／canonical／robots、320／390／1280px 根入口、V1.7.9 狀態五種寬度、隔離 V1.7.9 升級後照片／心得／打卡／體驗章及離線圖片保留；未更動 GPS、Wake Lock、資料儲存、manifest 或原始 WIP。真機、Google 實際採用搜尋名稱／圖示、Search Console 提交均 NOT RUN。回滾 APP 以 V1.7.9 產品 `bb1c1258380a76555900271b44c4c982ad4e0bec` 建立普通新 commit 及全新 cache；根入口回復須保留其 README 與歷史，不清除使用者資料。
+
 ### V1.7.9 正式發布
 
 - 教師授權必要測試通過後直接發布。候選 `17dd3bae76bc8bc11e8c4a75bf08a03ded498df0`；正式產品 `bb1c1258380a76555900271b44c4c982ad4e0bec`、版本 `1.7.9`／`mazu-checkin-v79`。2026-12-26 14:01:54 台灣時間啟動 non-force 發布；Pages workflow `51906476061` 成功，產品 build 14:02:46 完成。正式首頁、版本、SW 與狀態程式 HTTP 200，版本／cache 及三種標籤文字讀回正確。
