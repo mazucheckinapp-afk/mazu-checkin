@@ -239,6 +239,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 27. V1.7.11 聯絡信箱與產業合作交流（候選，未發布）
 
+### V1.7.11 正式發布
+
+- 教師完成手機截圖視覺驗收並授權發布；候選 `72b15c2494417dd9235290fca2b7ef906fe1dfc3`，正式產品 `987fe2ccbae962bdc02367b35f07a14229eb0c43`，正式 `1.7.11`／`mazu-checkin-v81`。2026-12-26 19:43:13 台灣時間啟動 non-force 發布；Pages workflow `51942791896` 成功，產品 build 19:44:04 完成。
+- 正式網址首頁、版本、SW、聯絡卡片及程式 HTTP 200；版本、cache、郵件地址、預設主旨、無 body 及複製狀態程式讀回正確。模擬 PASS：四種尺寸、複製成功／失敗／備援、V1.7.10 升級後照片／心得／打卡／收藏／成就狀態及離線卡片；資料 schema、GPS、備份格式、manifest 未變，原始 WIP 及根網域 repository 未觸碰。
+- iPhone／Android 原生郵件、剪貼簿、PWA 更新及真實裝置資料保留 NOT RUN；下一步教師於正式站真機驗收。回滾基準 V1.7.10 產品 `d1ef10fb285900d1775efacc69b3547af8ed6389`／紀錄 `4aea1f00c352ec10f0b0f11294e94807e4d0b53a`；使用一般新 commit 與新 cache，禁止 force push 或清除資料。
+
 - 教師授權僅建立候選，不 push／部署；V1.7.10 基準及正式 Pages 紀錄 `4aea1f00c352ec10f0b0f11294e94807e4d0b53a`、產品 `d1ef10fb285900d1775efacc69b3547af8ed6389`。隔離 worktree `D:\mazu-v1711-candidate`、分支 `codex/v1-7-11-contact-partnership`，版本 `1.7.11-candidate`／`mazu-checkin-v81-candidate`。測試部署 SHA／網址不存在，因明確禁止部署；原始 WIP、根網域 repository 未觸碰。
 - 新增朝聖指南聯絡信箱及產業交流入口，目的為使用者回饋、地方餐旅產業交流與未來商品化可行性評估；現階段尚未建立實際商業合作或收費服務。mailto 僅含收件者與主旨、不自動寄信；複製採 Clipboard 與備援，失敗提示手動選取。AI 協作紀錄：Codex 依教師提供內容實作局部介面及隔離測試，未假定或虛構學生參與情況。
 - 隔離 PASS：320／390／430／1280px 位置、文案、mailto、複製成功／拒絕／備援、指南既有入口；V1.7.10 Service Worker 升級後照片、心得、打卡、體驗章、成就狀態保留及離線聯絡卡；成就引擎、JS／SW、版本／diff。未改 IndexedDB、manifest、GPS、收藏或備份格式。iPhone／Android 郵件程式、剪貼簿及真機 PWA 更新仍 NOT RUN；截圖 `C:\Users\MiracleMind_Admin\.codex\test36-runner\v1711-contact-mobile.png`。下一步教師真機驗收後再決定發布；若將來回滾，使用 V1.7.10 產品 `d1ef10fb285900d1775efacc69b3547af8ed6389`、新 cache 與一般 commit，不清除資料。
