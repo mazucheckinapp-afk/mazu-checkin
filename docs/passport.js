@@ -65,11 +65,15 @@
     if (!summary) {
       summary = document.createElement('div');
       summary.id = 'passportSummary';
-      host.before(summary);
+      document.getElementById('experienceCollection').before(summary);
     }
     const settings = preferences();
     const percentage = state.temples.length ? Math.round(stamped.length / state.temples.length * 100) : 0;
     summary.innerHTML = `<section class="passport-zone passport-zone-cover passport-cover-image" aria-label="媽祖智慧打卡數位巡禮護照封面"><img src="./images/passport-cover-mazu-q.webp" alt="媽祖智慧打卡數位巡禮護照封面"></section><section class="passport-zone passport-zone-identity"><p class="journey-cover-meta">${escapeHtml(state.journey?.year || '年度待確認')}｜${escapeHtml(state.journey?.name || '既有巡禮')}<br><small>旅程編號：${escapeHtml(state.journey?.id || '—')}</small></p></section><section class="passport-zone passport-zone-stats"><div class="passport-stats"><div class="passport-stat"><b>${stamped.length}</b><small>已收藏</small></div><div class="passport-stat"><b>${state.temples.length - stamped.length}</b><small>尚未收藏</small></div><div class="passport-stat"><b>${percentage}%</b><small>完成進度</small></div></div></section><section class="passport-zone passport-zone-progress"><div class="passport-progress" role="progressbar" aria-valuenow="${percentage}"><span style="width:${percentage}%"></span></div></section><section class="passport-zone passport-zone-dates"><p class="passport-meta">首次打卡：${date(first)}<br>最近打卡：${date(last)}</p></section><section class="passport-zone passport-zone-controls"><div class="passport-controls"><button type="button" data-passport-filter="all" class="${state.filter === 'all' ? 'active' : ''}">全部</button><button type="button" data-passport-filter="earned" class="${state.filter === 'earned' ? 'active' : ''}">已收藏</button><button type="button" data-passport-filter="locked" class="${state.filter === 'locked' ? 'active' : ''}">未收藏</button><button type="button" data-toggle-sound>${settings.sound ? '🔊 音效開啟' : '🔇 音效關閉'}</button><button type="button" data-toggle-vibration>${settings.vibration ? '📳 震動開啟' : '📳 震動關閉'}</button></div></section>`;
+    let details = document.getElementById('passportDetails');
+    if (!details) { details = document.createElement('div'); details.id = 'passportDetails'; host.after(details); }
+    details.replaceChildren();
+    for (const selector of ['.passport-zone-identity', '.passport-zone-progress', '.passport-zone-dates', '.passport-zone-controls']) details.append(summary.querySelector(selector));
     const visible = state.temples.filter(temple => {
       const earned = validVisit(state.records.get(temple.id));
       return state.filter === 'all' || (state.filter === 'earned' ? earned : !earned);
@@ -81,7 +85,8 @@
       return `<article class="stamp-card ${earned ? 'earned' : 'locked'}"><span class="lock" aria-hidden="true">${earned ? '✓' : '🔒'}</span><button type="button" data-open-stamp="${escapeHtml(temple.id)}" aria-label="查看${escapeHtml(temple.name)}巡禮紀念章"><img src="${escapeHtml(assetFor(temple.id))}" onerror="this.onerror=null;this.src='./images/stamps/placeholder.svg'" alt="${escapeHtml(temple.name)}${earned ? (official ? '巡禮紀念章' : '暫用紀念章') : '未取得紀念章'}"><strong>${escapeHtml(temple.name)}</strong><small>${earned ? `首次取得：${date(visit.time)}` : '尚未取得'}</small>${official ? '<small class="official">巡禮紀念章</small>' : '<small class="temporary">暫用圖稿</small>'}</button></article>`;
     }).join('') || '<div class="empty">此篩選條件沒有印章。</div>';
     document.getElementById('stampCount').textContent = `已收集 ${stamped.length}／${state.temples.length} 枚`;
-    showCertificateControl(summary, stamped.length === state.temples.length && state.temples.length > 0);
+    details.querySelector('.certificate-lock')?.remove();
+    showCertificateControl(details, stamped.length === state.temples.length && state.temples.length > 0);
   }
 
   function dialog(id, className = 'sheet info-sheet') {

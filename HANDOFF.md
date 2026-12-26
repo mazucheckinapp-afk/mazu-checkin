@@ -223,6 +223,8 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 19. 2026-12-26 V1.7.3 紀念護照與累積造訪顯示（候選，未發布）
 
+- 教師截圖驗收 FAIL 後修正：以候選 `a4512da49ce07f6cd687455d859832f639f95951` 為基礎，將動態護照、啟程章、成就、35 章、控制及歷年收藏依教師指定排序；手機與桌面實際位置、橫向三統計方格及篩選切換 PASS。版本仍為 `1.7.3-candidate`；未 push 或部署。真機驗收待教師執行。截圖：`C:\Users\MiracleMind_Admin\.codex\test36-runner\v173-corrected-mobile.png`、`v173-corrected-desktop.png`。計數器與資料儲存邏輯未變更。
+
 - 授權：教師授權在 `D:\mazu-v173-candidate`／`codex/v1-7-3-passport-layout` 完成精準候選，不 push、不部署；原 `D:\mazu-checkin` 的 70 項 WIP 未寫入。
 - 基準／正式：候選基準與目前正式發布紀錄均為 `503f0cf5146e960acefffdc40cbbd48bcf60db7e`（V1.7.2 文件記錄），正式產品為 `0e6f44697907d1031be688a1e7c905b5abcfb073`／`mazu-checkin-v72`。候選識別：`1.7.3-candidate`／`mazu-checkin-v73-candidate`；未建立測試部署。
 - 修改：護照摘要以封面、旅程身分、收藏統計、進度、日期、控制六個明確區塊排列；未改 IndexedDB、旅程／歷年收藏計算、照片、心得、紀念章素材或打卡資料。累積造訪統計原本另受 `#guide.active` 限制，然而統計列位於共用頁尾；移除該限制，保留可視、前景、連線、180 秒冷卻、single-flight 與單次 POST 防護。
