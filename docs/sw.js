@@ -1,4 +1,4 @@
-const CACHE = "mazu-checkin-v74";
+const CACHE = "mazu-checkin-v75-candidate";
 const CACHE_PREFIX = "mazu-checkin-";
 const ASSETS = [
   "./",

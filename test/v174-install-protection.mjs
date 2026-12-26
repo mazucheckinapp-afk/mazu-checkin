@@ -53,18 +53,48 @@ try {
   assert.equal(await page.locator('.passport-cover-image img').evaluate(el => getComputedStyle(el).userSelect), 'none');
   assert.equal(await page.locator('#experienceCollection img').evaluate(el => getComputedStyle(el).userSelect), 'none');
   assert.equal(await page.locator('.achievement-summary img').first().evaluate(el => getComputedStyle(el).userSelect), 'none');
+  for (const selector of ['.passport-cover-image .image-shield', '#experienceCollection .image-shield', '.achievement-summary .image-shield', '.brand .image-shield']) {
+    const item = page.locator(selector).first(); await item.waitFor();
+    assert.equal(await item.locator('img').evaluate(el => getComputedStyle(el).pointerEvents), 'none', selector);
+    assert.equal(await item.evaluate(el => !el.dispatchEvent(new MouseEvent('contextmenu', { bubbles:true, cancelable:true }))), true, selector);
+  }
   assert.equal(await page.locator('#stampCards .stamp-card').count(), 35);
+  const shield = page.locator('.stamp-card .image-shield').first();
+  await shield.waitFor();
+  await shield.scrollIntoViewIfNeeded();
+  assert.equal(await shield.locator('img').evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+  assert.equal(await shield.locator('img').getAttribute('draggable'), 'false');
+  assert.equal(await shield.evaluate(el => getComputedStyle(el, '::after').pointerEvents), 'auto');
+  assert.equal(await shield.evaluate(el => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2) === el; }), true);
+  assert.equal(await shield.evaluate(el => !el.dispatchEvent(new MouseEvent('contextmenu', { bubbles:true, cancelable:true }))), true);
+  assert.equal(await page.evaluate(() => { const el=document.createElement('img'); el.src='data:image/png;base64,AA=='; el.className='user-photo-test'; document.body.append(el); return el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true})); }), true);
   await page.locator('.stamp-card button').first().click();
   assert.ok(await page.locator('#stampDetailModal').evaluate(el => el.open));
+  await page.locator('#stampDetailModal [data-close-passport-dialog]').click();
+  await page.locator('[data-achievement-toggle]').first().click();
+  assert.equal(await page.locator('.achievement-detail-card').count(), 3);
+  await page.locator('.bottom [data-panel=home]').click();
+  await page.locator('[data-panel=guide]').first().click();
+  await page.waitForSelector('#guideBackupHost [data-backup-all]');
+  assert.equal(await page.locator('#guideBackupHost [data-backup-all]').isVisible(), true);
+  assert.equal(await page.evaluate(() => document.querySelector('meta[name="viewport"]').content.includes('user-scalable=no')), false);
   await context.close();
   const safari = await browser.newContext({ userAgent:ios }); const sp = await safari.newPage();
   await sp.addInitScript(() => localStorage.setItem('mazu-smart-install-v2-dismissed', '1'));
   await sp.goto(url, { waitUntil:'networkidle' });
   if (await sp.locator('#smart-install-dialog').evaluate(el => el.open)) await sp.locator('#smart-install-close').click();
   await sp.locator('#install').click();
-  assert.equal(await sp.locator('#smart-install-open-safari').count(), 0);
+  assert.equal(await sp.locator('#smart-install-open-safari').count(), 1);
   assert.ok(await sp.locator('img[src="./images/install-guide-iphone.webp"]').count());
   await safari.close();
+  for (const suffix of [' GSA/320', ' Threads/300', ' FBAN/FBIOS', ' Instagram 300', '']) {
+    const c = await browser.newContext({ userAgent: suffix ? ios + suffix : 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' });
+    const p = await c.newPage(); await p.addInitScript(() => localStorage.setItem('mazu-smart-install-v2-dismissed','1'));
+    await p.goto(url,{waitUntil:'networkidle'}); await p.locator('#install').click();
+    assert.equal(await p.locator('#smart-install-copy-ios').count(),1, suffix);
+    assert.equal(await p.locator('#smart-install-open-safari').count(),1, suffix);
+    await c.close();
+  }
   const android = await browser.newContext({ userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36' });
   const ap = await android.newPage(); await ap.addInitScript(() => localStorage.setItem('mazu-smart-install-v2-dismissed', '1')); await ap.goto(url, { waitUntil:'networkidle' });
   if (await ap.locator('#smart-install-dialog').evaluate(el => el.open)) await ap.locator('#smart-install-close').click();
@@ -72,5 +102,12 @@ try {
   await ap.locator('#smart-install-close').click(); await ap.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
   assert.equal(await ap.locator('#smart-install-guide').isHidden(), true); assert.match(await ap.locator('#install').textContent(), /朝聖問卷/);
   await android.close();
+  const native = await browser.newContext({ userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36' });
+  const np = await native.newPage(); await np.addInitScript(() => localStorage.setItem('mazu-smart-install-v2-dismissed','1')); await np.goto(url,{waitUntil:'networkidle'});
+  await np.evaluate(() => { window.nativePrompted = false; const e = new Event('beforeinstallprompt',{cancelable:true}); Object.defineProperties(e,{prompt:{value:async()=>{window.nativePrompted=true}},userChoice:{value:Promise.resolve({outcome:'accepted'})}}); window.dispatchEvent(e); });
+  await np.locator('#install').click(); await np.waitForFunction(() => window.nativePrompted); await native.close();
+  const standalone = await browser.newContext({ userAgent:ios }); const pp = await standalone.newPage();
+  await pp.addInitScript(() => { localStorage.setItem('mazu-smart-install-v2-dismissed','1'); Object.defineProperty(navigator,'standalone',{value:true}); });
+  await pp.goto(url,{waitUntil:'networkidle'}); assert.equal(await pp.locator('#smart-install-guide').isHidden(),true); assert.match(await pp.locator('#install').textContent(),/朝聖問卷/); await standalone.close();
   console.log('PASS simulated iOS guide, copy success/failure/fallback, Safari context, protected stamp click');
 } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }

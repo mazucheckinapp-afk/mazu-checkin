@@ -206,6 +206,23 @@
     if (button.dataset.passportRecord) document.dispatchEvent(new CustomEvent('mazu-passport-record', { detail: button.dataset.passportRecord }));
     if (button.hasAttribute('data-close-passport-dialog')) button.closest('dialog')?.close();
   });
+  // Protect only project artwork, never user photos or generated share images.
+  const protectedArtwork = 'img[src*="/stamps/temple_"], img[src*="/achievements/achievement_"], img[src*="experience-stamp-approved"], img[src*="passport-cover-mazu-q"], .brand img, .location-avatar img, img.nav-home-flag, img.nav-compass, .home-card img';
+  function shieldArtwork() {
+    document.querySelectorAll(protectedArtwork).forEach(img => {
+      if (img.parentElement?.classList.contains('image-shield')) return;
+      const shield = document.createElement('span');
+      shield.className = 'image-shield';
+      img.before(shield);
+      shield.append(img);
+      img.draggable = false;
+    });
+  }
+  document.addEventListener('contextmenu', event => {
+    if (event.target.closest?.('.image-shield')) event.preventDefault();
+  });
+  new MutationObserver(shieldArtwork).observe(document.body, { childList: true, subtree: true });
+  shieldArtwork();
   fetch('./images/stamps/stamp-manifest.json', { cache: 'no-store' }).then(response => response.ok ? response.json() : null).then(manifest => {
     if (manifest) state.manifest = manifest;
     document.dispatchEvent(new Event('mazu-passport-ready'));

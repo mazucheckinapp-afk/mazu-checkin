@@ -225,6 +225,12 @@ Safari 開啟測試站 → iPhone 測試 → 啟用提醒音效 → 測試音效
 
 ## 20. V1.7.4 圖片防護與 iPhone 智慧安裝（候選，未發布）
 
+## 21. V1.7.5 跨瀏覽器安裝與圖片防護（候選，未發布）
+
+- 授權：教師要求修正 LINE 安裝引導及 Android 圖片長按；禁止 push／部署。隔離 `D:\mazu-v175-candidate`、`codex/v1-7-5-cross-platform-protection`，基礎與正式 Pages `3a5a89e636d3732a36e799e8d2adbb50a10e0c57`，正式產品 `afbf305d3f8da2a47d5f833fdcba5f477c06152d`；原始工作目錄 WIP 未觸碰。測試部署 SHA、網址不存在，因本次禁止部署。候選 `1.7.5-candidate`／`mazu-checkin-v75-candidate`；必要回復以正式 V1.7.4 為基準，保留使用者資料。
+- 安裝：V1.7.4 的 Safari 分支會隱藏完整備援，若 LINE 環境落入該分支即可能出現教師所述介面；教師裝置的 UA／實際分支未取得，不能斷言此即唯一根因。非獨立 iPhone 統一提供完整介面，Safari 另顯示直接分享提示；保留使用者主動觸發的 scheme 與複製備援。
+- 圖片：以局部包裝、透明偽元素、圖片 pointer-events none／draggable=false 與指定容器 contextmenu 攔截保護章、封面及指定品牌素材；未採 background-image 或修改素材。使用者照片與生成分享圖卡未納入。模擬 PASS：iOS LINE／Google／Threads／Safari／未知、Android 原生及手動、獨立模式、複製、scheme 請求、指定圖片 hit-test／contextmenu、印章詳情、成就展開、備份入口、JS／SW／diff；資料儲存程式及 GPS 未改。實際分享／下載、滾動縮放真機與 Android 原生選單、LINE／Threads 實際切換 Safari、真機升級仍 NOT RUN；下一步教師真機驗收。防護不能阻止截圖或所有擷取。
+
 ### V1.7.4 正式發布
 
 - 教師確認候選畫面並授權三項微調後發布：Safari 示意圖加白色圓角底框、完整網址換行可選取、複製結果移至按鈕下方。正式產品 `afbf305d3f8da2a47d5f833fdcba5f477c06152d`；正式 `1.7.4`／`mazu-checkin-v74`。發布前 main／Pages `b633ef19caf9f5845f3bd895daee0045fab4f683`，V1.7.3 產品回滾基準 `209f8de178ff45a84d918a479ae4e073109f3749`。
