@@ -1,5 +1,5 @@
 {
-  "version": "1.7.6",
+  "version": "1.7.7-candidate",
   "updatedAt": "2026-12-26",
   "changes": [
     "整合 35 枚正式宮廟數位印章，依固定 temple ID 對應。",
@@ -54,5 +54,5 @@
     "V1.7.3：紀念護照六區重排；累積造訪統計在頁尾顯示時可按需讀取。",
     "V1.7.6：巡禮助手以五區呈現巡禮控制、目的地、附近宮廟、就緒狀態與今日成果；停用專題實地測試區。"
   ],
-  "cacheVersion": "mazu-checkin-v76"
+  "cacheVersion": "mazu-checkin-v77-candidate"
 }
