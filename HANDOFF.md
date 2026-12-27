@@ -1,5 +1,10 @@
 # 媽祖遶境打卡系統｜開發交接主文件
 
+### V1.7.13 正式發布與線上驗證
+
+- 正式產品 `dd459ae0f46da65d5f8615043b8ac2dd5e3e6373`，由 `53dca51f3166c3cd4e1c4e43fde2c81f868c5797` non-force fast-forward 推送至 `main`；正式版本 `1.7.13`／`mazu-checkin-v83`。GitHub Pages `main:/docs` workflow `52180092452` 成功，完成時間 2026-12-28 06:19:40 台灣時間。
+- 線上 PASS：`version.json`、`sw.js`、`index.html`、`update-manager.js`、`pilgrimage.js`、`journey.css` 均 HTTP 200；版本及 cache 正確，SW 所列四核心 SHA-256 與線上內容相符。教師回報真機 8/8 PASS 見下方；原始 worktree WIP 及使用者資料未觸碰。AIAKOS AI Skills Library 補充成果同見下方，未新建技能庫。
+
 ## V1.7.13 智慧安全更新｜正式發布準備與教師驗收
 
 - 教師正式授權發布；候選 `22b5b901539a5a69140e8a1b4f1f435e25e51acb`，基準 V1.7.12 產品 `fa4441a5eadb029385eacaac57f911f22912c5f3`、發布紀錄 `53dca51f3166c3cd4e1c4e43fde2c81f868c5797`。正式識別 `1.7.13`／`mazu-checkin-v83`。原 worktree WIP 保留；此候選未部署獨立測試站。
