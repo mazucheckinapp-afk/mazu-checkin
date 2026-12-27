@@ -1,9 +1,20 @@
 (() => {
   'use strict';
-  const executingVersion = '1.7.12';
+  const executingVersion = '1.7.13-candidate';
   const localVersion = document.querySelector('meta[name="mazu-build-version"]')?.content || null;
   const localCache = document.querySelector('meta[name="mazu-build-cache"]')?.content || null;
   const state = { registration: null, version: null, controller: null, status: '正在確認版本資訊…', lastCheckAt: 0, promptedVersion: null, reloadRequested: false, checkInProgress: false, checkAgain: false, waitReady: false };
+  const promptKey = 'mazu-update-prompted-v1';
+  const promptIdentity = version => JSON.stringify([version.version, version.cacheVersion]);
+  function rememberedPrompt() { try { return sessionStorage.getItem(promptKey); } catch { return null; } }
+  function rememberPrompt(value) { try { sessionStorage.setItem(promptKey, value); } catch { /* Storage may be unavailable. */ } }
+  function isNewer(candidate, current) {
+    const parse = value => /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(value || '');
+    const a = parse(candidate), b = parse(current);
+    if (!a || !b) return false;
+    for (let i = 1; i <= 3; i++) { const difference = Number(a[i]) - Number(b[i]); if (difference) return difference > 0; }
+    return Boolean(b[4] && !a[4]);
+  }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function render() {
     const fields = { updateStatus: state.status, updateLocal: localVersion ? `V${localVersion}` : '尚未確認', updateRemote: state.version ? `V${state.version.version}` : '尚未確認', updateController: state.controller ? `V${state.controller.version}（${state.controller.cache}）` : '尚未確認', updatePromptStatus: state.status };
@@ -25,12 +36,12 @@
     });
   }
   function showUpdatePrompt() {
-    if (!state.waitReady || !state.registration?.waiting || !state.version || state.promptedVersion === state.version.version || isBusy() || document.querySelector('dialog[open]')) return;
+    if (!state.waitReady || !state.registration?.waiting || !state.version || state.promptedVersion === promptIdentity(state.version) || rememberedPrompt() === promptIdentity(state.version) || isBusy() || document.querySelector('dialog[open]')) return;
     let dialog = document.getElementById('updateModal');
     if (!dialog) { dialog = document.createElement('dialog'); dialog.id='updateModal'; dialog.className='sheet info-sheet'; dialog.setAttribute('aria-labelledby','updateTitle'); document.body.append(dialog); }
     const changes = (state.version.changes || []).map(c => `<li>${esc(c)}</li>`).join('');
     dialog.innerHTML = `<h2 id="updateTitle">發現新版本</h2><div class="info-body"><p>新版本：v${esc(state.version.version)}</p><h3>更新內容</h3><ul>${changes}</ul><p>請先儲存正在填寫的資料，更新不會清除本機紀錄。</p><p id="updatePromptStatus" role="status">${esc(state.status)}</p></div><button type="button" data-apply-update>立即更新</button><button type="button" class="secondary" data-later-update>稍後更新</button>`;
-    state.promptedVersion = state.version.version; dialog.showModal();
+    dialog.showModal(); state.promptedVersion = promptIdentity(state.version); rememberPrompt(state.promptedVersion);
   }
   async function checkForUpdate({manual=false}={}) {
     if (state.checkInProgress) { if (manual) state.checkAgain=true; return; }
@@ -46,14 +57,14 @@
       await state.registration.update();
       state.controller=await queryWorker(navigator.serviceWorker.controller,'GET_VERSION');
       const pending=await queryWorker(state.registration.waiting,'GET_VERSION');
-      state.waitReady=Boolean(pending?.coreComplete && pending.version===remote.version && pending.cache===remote.cacheVersion);
+      state.waitReady=Boolean(executingVersion===localVersion && state.controller?.version===localVersion && state.controller?.cache===localCache && state.controller?.coreComplete && pending?.coreComplete && pending.version===remote.version && pending.cache===remote.cacheVersion && isNewer(pending.version, localVersion));
       const match = executingVersion===localVersion && state.controller?.version===localVersion && state.controller?.cache===localCache && state.controller?.coreComplete && remote.version===localVersion && remote.cacheVersion===localCache;
-      if (match && !state.registration.waiting && !state.registration.installing) status('目前已是最新版本');
+      if (match) status('目前已是最新版本');
       else if (state.waitReady) { status('發現新版本'); showUpdatePrompt(); }
       else if (state.registration.waiting) status('更新尚未完成，請稍後重試');
       else if (state.registration.installing) status('正在準備更新');
       else status('更新尚未完成，請稍後重試');
-    } catch { state.version=null; status('無法確認最新版本，請檢查網路連線'); }
+    } catch { state.version=null; state.waitReady=false; status('無法確認最新版本，請檢查網路連線'); }
     finally { state.checkInProgress=false; render(); if (state.checkAgain) { state.checkAgain=false; setTimeout(() => checkForUpdate({manual:true}), 0); } }
   }
   function observe(registration) {

@@ -1,5 +1,13 @@
 # 媽祖遶境打卡系統｜開發交接主文件
 
+## 2026-12-26 V1.7.13 Android 智慧安全更新修正（候選，未發布）
+
+- 教師授權僅在隔離候選修正及測試，不得 push、部署或發布。正式 Pages `main:/docs` build `53dca51f3166c3cd4e1c4e43fde2c81f868c5797`，產品 `fa4441a5eadb029385eacaac57f911f22912c5f3`，V1.7.12／`mazu-checkin-v82`；隔離 `D:\mazu-v1713-candidate`／`codex/v1-7-13-android-update` 由發布紀錄建立。原 `D:\mazu-checkin` 位於 `a595fa6` 且有既存 WIP，未寫入。功能移植 SHA 無，基於正式版直接修改；測試部署 SHA／網址無，本次禁止部署。正式回復基準為上述 V1.7.12 產品，未執行回復。
+- 根因證據：V1.7.12 `waitReady` 僅核對 waiting worker 與遠端版本一致，沒有確保比執行中版本新；`promptedVersion` 僅存在頁面記憶體，reload 後消失。以本機 Chromium 對 V1.7.12 模擬相同版本但 worker bytes 不同，已重現錯誤更新視窗。Chrome 的下拉重新整理可能引起 reload，但尚未證明教師真機上手勢與上述情境的因果關係。
+- 修改 `docs/update-manager.js`：驗證執行頁、控制 worker、核心檔及 waiting worker，僅在遠端與 waiting 一致且確為較新版本時提示；以分頁 sessionStorage 保存已提示版本與快取識別，reload／前背景不反覆提示，保留關於系統的手動更新按鈕。儲存不可用時退回單頁記憶體，跨 reload 去重無法保證。版本、HTML 識別及 SW 核心雜湊同步更新至 `1.7.13-candidate`／`mazu-checkin-v83-candidate`；無需修改滾動 CSS。更新機制的既有多視窗與資料保護保留。
+- 隔離 Chromium 自動化 `node test/v1713-update-check.mjs` PASS：Android／iPhone UA 與手機視窗模擬，正常滾動、最新版 reload、同版本 waiting、新版本、稍後後 reload／前背景事件、手動更新、更新完成不再提示；模擬 V1.7.12→候選及候選→後續版的照片 Blob、心得、打卡、體驗章與成就標記保留。JS 語法及 diff 檢查 PASS。滑動使用 Chromium wheel 模擬，並非 Android 原生下拉手勢或 Safari 引擎。
+- NOT RUN：教師 Android 真機下拉／滾動與已安裝 PWA、iPhone Safari／PWA 真機、實機資料與備份還原；待教師驗收。舊版 V1.7.12 執行中的程式在升級前仍可能顯示舊提示。未變更 IndexedDB schema、既有 localStorage 資料、GPS、紀念章或備份還原。下一步等待教師驗收及另行發布授權。
+
 - 文件版本：v1.2
 - 更新日期：2026-12-12
 - 狀態：v1.4.0 已正式發布並完成線上資產驗證；iPhone 實機功能與鎖屏背景定位仍待老師現地驗證。
