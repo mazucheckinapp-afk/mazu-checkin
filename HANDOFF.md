@@ -1,5 +1,14 @@
 # 媽祖遶境打卡系統｜開發交接主文件
 
+## V1.7.13 智慧安全更新｜正式發布準備與教師驗收
+
+- 教師正式授權發布；候選 `22b5b901539a5a69140e8a1b4f1f435e25e51acb`，基準 V1.7.12 產品 `fa4441a5eadb029385eacaac57f911f22912c5f3`、發布紀錄 `53dca51f3166c3cd4e1c4e43fde2c81f868c5797`。正式識別 `1.7.13`／`mazu-checkin-v83`。原 worktree WIP 保留；此候選未部署獨立測試站。
+- 教師回報真機驗收 **8/8 PASS**：Android 下拉至少 10 次無錯誤提示、下拉重新整理不重複提示、關閉 App 重開正常、iPhone 更新正常、確有新版提示、稍後更新後可手動更新、完成更新後不再顯示同版提示、照片／心得／宮廟紀念章／成就完整保留。
+- 根因及修正：V1.7.12 判斷 waiting worker 與遠端一致但未確認版本較新，且提示去重只在頁面記憶體，reload 後重置；隔離 Chromium 已重現同版 waiting 誤提示。候選核對執行頁／控制 worker／核心完整性及待更新版本，僅對已驗證較新版本顯示，使用 sessionStorage 同分頁跨 reload 去重並保留手動更新；下拉為可能的 reload 觸發，真機的確切因果未獨立證明。sessionStorage 不可用時跨 reload 去重不保證；舊版程式升級前不受新邏輯保護。
+- 官方參考：Chrome 下拉重新整理與 overscroll https://developer.chrome.com/blog/overscroll-behavior ；MDN updatefound https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/updatefound_event 、waiting https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/waiting 、controllerchange https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/controllerchange_event 及 visibilitychange https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event 。
+- 發布前局部 PASS：`node test/v1713-update-check.mjs` 的 Android／iPhone UA 模擬、同版 waiting、延後後 reload／手動更新、後續版本及 V1.7.12 升級資料保留；版本一致性、四核心 SHA-256、JS 語法與 diff。正式化只改版本、描述、雜湊及相應測試期望，驗收功能邏輯未改。
+- AIAKOS AI Skills Library「PWA 智慧安全更新機制」技能補充成果：版本／cache／控制中與 waiting worker 分別確認、相同版本抑制、跨 reload 分頁去重、手動更新與多視窗資料保護；此處僅記錄成果，未建立新技能庫。正式回滾以 V1.7.12 產品作基準，使用新 commit 與未使用 cache，不清除資料。
+
 ## 2026-12-26 V1.7.13 Android 智慧安全更新修正（候選，未發布）
 
 - 教師授權僅在隔離候選修正及測試，不得 push、部署或發布。正式 Pages `main:/docs` build `53dca51f3166c3cd4e1c4e43fde2c81f868c5797`，產品 `fa4441a5eadb029385eacaac57f911f22912c5f3`，V1.7.12／`mazu-checkin-v82`；隔離 `D:\mazu-v1713-candidate`／`codex/v1-7-13-android-update` 由發布紀錄建立。原 `D:\mazu-checkin` 位於 `a595fa6` 且有既存 WIP，未寫入。功能移植 SHA 無，基於正式版直接修改；測試部署 SHA／網址無，本次禁止部署。正式回復基準為上述 V1.7.12 產品，未執行回復。

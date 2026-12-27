@@ -15,9 +15,9 @@ function content(name) {
   if (name === 'version.json') {
     const v = JSON.parse(data); v.version = '1.7.14-test'; v.cacheVersion = 'mazu-checkin-v84-test'; return Buffer.from(JSON.stringify(v));
   }
-  if (name === 'index.html' || name === 'update-manager.js') return Buffer.from(data.toString().replaceAll('1.7.13-candidate', '1.7.14-test').replaceAll('mazu-checkin-v83-candidate', 'mazu-checkin-v84-test'));
+  if (name === 'index.html' || name === 'update-manager.js') return Buffer.from(data.toString().replaceAll('1.7.13', '1.7.14-test').replaceAll('mazu-checkin-v83', 'mazu-checkin-v84-test'));
   if (name === 'sw.js') {
-    let text = data.toString().replaceAll('1.7.13-candidate', '1.7.14-test').replaceAll('mazu-checkin-v83-candidate', 'mazu-checkin-v84-test');
+    let text = data.toString().replaceAll('1.7.13', '1.7.14-test').replaceAll('mazu-checkin-v83', 'mazu-checkin-v84-test');
     const hashes = {};
     for (const f of ['index.html', 'update-manager.js', 'pilgrimage.js', 'journey.css']) hashes['./' + f] = crypto.createHash('sha256').update(content(f).toString().replace(/\r\n/g, '\n')).digest('hex');
     return Buffer.from(text.replace(/const CORE_HASHES = .*?;/, 'const CORE_HASHES = ' + JSON.stringify(hashes) + ';'));
@@ -87,7 +87,7 @@ try {
   await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
   await page.waitForSelector('#updateModal[open]', {timeout:30000});
   await page.locator('#updateModal [data-apply-update]').click();
-  await page.waitForFunction(() => document.querySelector('meta[name=mazu-build-version]')?.content === '1.7.13-candidate', {timeout:30000});
+  await page.waitForFunction(() => document.querySelector('meta[name=mazu-build-version]')?.content === '1.7.13', {timeout:30000});
   await page.waitForFunction(() => mazuUpdate.getState().status === '目前已是最新版本', {timeout:30000});
   const oldData = await page.evaluate(async () => {const j=await mazuJourneys.active(), v=(await mazuJourneys.visits(j.id)).find(x=>x.id==='temple_01');return {reflection:v.reflection,photo:await v.photos[0].text(),verified:v.verified,stamp:JSON.parse(localStorage.getItem('mazu-experience-stamp-v1')).awarded};});
   assert.deepEqual(oldData, {reflection:'舊版心得',photo:'舊版照片',verified:true,stamp:true});

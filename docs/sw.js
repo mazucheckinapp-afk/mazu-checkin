@@ -1,6 +1,6 @@
-const CACHE = "mazu-checkin-v83-candidate";
-const BUILD_VERSION = "1.7.13-candidate";
-const CORE_HASHES = {"./index.html":"d048837e58ed0b685816e7100a2df804e79a048dac4c5f1a9ac7c65fc254b76f","./update-manager.js":"a1b797753bd0ce36f74bc6eb89e8dd3e4e67c3f2757eefb9626b14c675a4b6bb","./pilgrimage.js":"d38b3c355093037e8d012c62bbe935572c4aa113f1169ad9c4e49e525b4c0038","./journey.css":"a5cde03f87dcba7a1b94e9ed195fbc1c209f0beb3abc125b74596fce08865ed2"};
+const CACHE = "mazu-checkin-v83";
+const BUILD_VERSION = "1.7.13";
+const CORE_HASHES = {"./index.html":"8730a6cb68e7d5968f010360d8150225f317f05eefa5fe5af8db8fe942f9f4fb","./update-manager.js":"6c2396e5ba0f7dba39f0a8b52cd1260008ebccdb8d57c47516f7e4e423c2a0c5","./pilgrimage.js":"d38b3c355093037e8d012c62bbe935572c4aa113f1169ad9c4e49e525b4c0038","./journey.css":"a5cde03f87dcba7a1b94e9ed195fbc1c209f0beb3abc125b74596fce08865ed2"};
 const ASSETS = [
   "./",
   "./index.html",
