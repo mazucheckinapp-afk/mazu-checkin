@@ -1,47 +1,936 @@
 (() => {
-  const DB = 'mazu-pilgrimage', VERSION = 2, BACKUP_FORMAT = 'mazu-pilgrimage-backup', BACKUP_VERSION = 2;
+  const DB = 'mazu-pilgrimage';
+  const VERSION = 2;
+  const BACKUP_FORMAT = 'mazu-pilgrimage-backup';
+  const BACKUP_VERSION = 3;
+  const STORY_KIND = 'pilgrimage-story';
+  const STORY_SCHEMA_VERSION = 1;
+  const STORY_PREFIX = 'pilgrimage-story:';
+  const ANNUAL_ARCHIVE_PREFIX = 'annual-archive:';
+  const ANNUAL_SETTINGS_KEY = 'annual-archive-settings';
+  const ANNUAL_CLOCK_KEY = 'annual-archive-clock';
+  const ANNUAL_HOLD_KEY = 'annual-baseline-hold';
+  function validateBaselineHold(row) {
+    if (!isObject(row) || row.key!==ANNUAL_HOLD_KEY || !validStoryYear(row.year) || typeof row.confirmedAt!=='string' || !Number.isFinite(Date.parse(row.confirmedAt)) || Object.keys(row).some(key=>!['key','year','confirmedAt'].includes(key))) throw new Error('年度基準保護資料格式不正確。');
+    return row;
+  }
+  const STORY_MOODS = {
+    departure: new Set(['期待', '興奮', '好奇', '平靜', '祈願', '其他']),
+    encounter: new Set(['感恩', '喜悅', '感動', '不捨', '成長', '其他'])
+  };
   let db;
+
   const clone = value => JSON.parse(JSON.stringify(value));
   const id = () => `journey-${Date.now()}-${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
   const tx = (stores, mode, work) => new Promise((resolve, reject) => {
-    const transaction = db.transaction(stores, mode); let result;
+    const transaction = db.transaction(stores, mode);
+    let result;
     try { result = work(transaction); } catch (error) { transaction.abort(); reject(error); return; }
-    transaction.oncomplete = () => resolve(result); transaction.onerror = () => reject(transaction.error || new Error('資料交易失敗。')); transaction.onabort = () => reject(transaction.error || new Error('資料交易已回復。'));
+    transaction.oncomplete = () => resolve(result);
+    transaction.onerror = () => reject(transaction.error || new Error('資料交易失敗。'));
+    transaction.onabort = () => reject(transaction.error || new Error('資料交易已回復。'));
   });
-  const request = action => new Promise((resolve, reject) => { action.onsuccess = () => resolve(action.result); action.onerror = () => reject(action.error); });
+  const request = action => new Promise((resolve, reject) => {
+    action.onsuccess = () => resolve(action.result);
+    action.onerror = () => reject(action.error);
+  });
   const getAll = store => request(store.getAll());
   const get = (store, key) => request(store.get(key));
-  const sameYear = visits => { const years = [...new Set(visits.map(v => new Date(v.time).getFullYear()).filter(Number.isFinite))]; return years.length === 1 ? years[0] : null; };
-  const stable = value => JSON.stringify(value, (key, item) => item && typeof item === 'object' && !Array.isArray(item) ? Object.keys(item).sort().reduce((out, name) => (out[name] = item[name], out), {}) : item);
+  const sameYear = visits => {
+    const years = [...new Set(visits.map(v => new Date(v.time).getFullYear()).filter(Number.isFinite))];
+    return years.length === 1 ? years[0] : null;
+  };
+  const stable = value => JSON.stringify(value, (key, item) => {
+    // Blob contents are immutable. Type and size let transaction-time
+    // comparisons detect the normal cross-tab photo replacement case without
+    // serialising personal photos into a comparison string.
+    if (typeof Blob !== 'undefined' && item instanceof Blob) return { __mazuBlob: [item.type, item.size] };
+    return item && typeof item === 'object' && !Array.isArray(item)
+      ? Object.keys(item).sort().reduce((out, name) => (out[name] = item[name], out), {}) : item;
+  });
   const valid = visit => Boolean(visit?.verified && !visit.deleted);
   const isObject = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
   const text = (value, max = 5000) => typeof value === 'string' && value.length <= max;
   const imageData = value => typeof value === 'string' && /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value);
-  const blobToDataUrl = blob => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('照片無法加入備份。')); reader.readAsDataURL(blob); });
-  const dataUrlToBlob = async value => { if (!imageData(value)) throw new Error('備份含有不合法的照片資料。'); const response = await fetch(value); return response.blob(); };
-  function buildJourney(temples, options = {}) { const now = new Date().toISOString(); return { id: id(), year: options.year ?? new Date().getFullYear(), name: options.name || `${options.year ?? new Date().getFullYear()} 年巡禮`, createdAt: now, firstCheckinAt: null, lastCheckinAt: null, completedAt: null, archivedAt: null, status: 'active', templeSnapshot: clone(temples), templeDataVersion: options.templeDataVersion || 'current', targetCount: temples.length, certificate: null, schemaVersion: 1 }; }
-  async function open() { if (db) return db; db = await new Promise((resolve, reject) => { const openRequest = indexedDB.open(DB, VERSION); openRequest.onupgradeneeded = () => { const database = openRequest.result; if (!database.objectStoreNames.contains('visits')) database.createObjectStore('visits', { keyPath: 'id' }); if (!database.objectStoreNames.contains('journeys')) database.createObjectStore('journeys', { keyPath: 'id' }); if (!database.objectStoreNames.contains('journeyVisits')) { const store = database.createObjectStore('journeyVisits', { keyPath: 'key' }); store.createIndex('journeyId', 'journeyId', { unique: false }); } if (!database.objectStoreNames.contains('journeyCertificates')) database.createObjectStore('journeyCertificates', { keyPath: 'journeyId' }); if (!database.objectStoreNames.contains('journeyMeta')) database.createObjectStore('journeyMeta', { keyPath: 'key' }); }; openRequest.onsuccess = () => resolve(openRequest.result); openRequest.onerror = () => reject(openRequest.error); }); return db; }
-  async function initialize(temples) { await open(); const journeys = await tx(['journeys'], 'readonly', t => getAll(t.objectStore('journeys'))); if (journeys.length) return ensureSingleActive(temples); const legacy = await tx(['visits'], 'readonly', t => getAll(t.objectStore('visits'))); let browserLegacy = {}; try { browserLegacy = JSON.parse(localStorage.getItem('mazu_demo_checkins_v2') || '{}'); } catch {} const retained = [...legacy.filter(v => !v.deleted), ...Object.entries(browserLegacy).filter(([,v]) => v).map(([entryId,v]) => ({ id: entryId, ...v, legacy: true }))]; const deduped = [...new Map(retained.map(v => [v.id, v])).values()]; const year = sameYear(deduped); const journey = buildJourney(temples, { year, name: year ? `${year} 年既有巡禮` : '既有巡禮（年度待確認）', templeDataVersion: 'legacy-v1' }); if (deduped.length) { const times = deduped.map(v => v.time).filter(Boolean).sort(); journey.firstCheckinAt = times[0] || null; journey.lastCheckinAt = times[times.length - 1] || null; } await tx(['journeys','journeyVisits','journeyMeta'], 'readwrite', t => { t.objectStore('journeys').put(journey); deduped.forEach(v => t.objectStore('journeyVisits').put({ ...v, key: `${journey.id}:${v.id}`, journeyId: journey.id, templeId: v.id, migratedFrom: 'legacy-v1' })); t.objectStore('journeyMeta').put({ key: 'migration-v2', completedAt: new Date().toISOString(), sourceCount: deduped.length }); }); return journey; }
-  const list = async () => (await tx(['journeys'], 'readonly', t => getAll(t.objectStore('journeys')))).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
-  async function ensureSingleActive(temples) { const current = (await list()).find(j => j.status === 'active'); if (current) return current; const next = buildJourney(temples); await tx(['journeys'], 'readwrite', t => t.objectStore('journeys').put(next)); return next; }
-  const active = async () => (await list()).find(j => j.status === 'active');
-  const visits = async journeyId => (await tx(['journeyVisits'], 'readonly', t => getAll(t.objectStore('journeyVisits')))).filter(v => v.journeyId === journeyId && !v.deleted);
+  const blobToDataUrl = blob => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('照片無法加入備份。'));
+    reader.readAsDataURL(blob);
+  });
+  const dataUrlToBlob = async value => {
+    if (!imageData(value)) throw new Error('備份含有不合法的照片資料。');
+    const response = await fetch(value);
+    return response.blob();
+  };
+  const taiwanYear = () => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', year: 'numeric' }).format(new Date()));
+  const validStoryYear = year => Number.isInteger(year) && year >= 1900 && year <= 9999;
+  const storyKey = year => `${STORY_PREFIX}${year}`;
+  const annualArchiveKey = year => `${ANNUAL_ARCHIVE_PREFIX}${year}`;
+  function validateAnnualMarker(row) {
+    if (!isObject(row) || !validStoryYear(row.year) || row.schemaVersion !== 1 || !['annual-deleted','annual-recreated'].includes(row.kind) || row.key !== `${row.kind}:${row.year}` || typeof row.deletedAt !== 'string' || !Number.isFinite(Date.parse(row.deletedAt))) throw new Error('年度刪除紀錄格式不正確。');
+    const allowed = row.kind === 'annual-recreated' ? ['key','kind','schemaVersion','year','deletedAt','recreatedAt'] : ['key','kind','schemaVersion','year','deletedAt'];
+    if (Object.keys(row).some(key => !allowed.includes(key)) || (row.kind === 'annual-recreated' && (typeof row.recreatedAt !== 'string' || !Number.isFinite(Date.parse(row.recreatedAt))))) throw new Error('年度刪除紀錄包含無法處理的資料。');
+    return row;
+  }
+  const annualMetaRow = row => row?.kind === STORY_KIND && typeof row.key === 'string' && row.key.startsWith(STORY_PREFIX) ||
+    row?.kind === 'annual-archive' || typeof row?.key === 'string' && row.key.startsWith(ANNUAL_ARCHIVE_PREFIX) ||
+    typeof row?.key === 'string' && (row.key.startsWith('annual-deleted:') || row.key.startsWith('annual-recreated:')) ||
+    row?.key === ANNUAL_SETTINGS_KEY || row?.key === ANNUAL_CLOCK_KEY || row?.key === ANNUAL_HOLD_KEY;
+  const validStorySide = side => Object.prototype.hasOwnProperty.call(STORY_MOODS, side);
+  const isImageBlob = value => value instanceof Blob && /^image\/(?:jpeg|png|webp)$/i.test(value.type || '') && value.size > 0 && value.size <= 12 * 1024 * 1024;
+  const defaultTransform = () => ({ x: 0, y: 0, scale: 1 });
+  const newRevision = () => crypto.randomUUID();
+  // A blank is recognised only when explicitly created by this application and
+  // contains no unknown fields, sides or other personal content.
+  const systemBlankStory = row => Boolean(row && row.systemBlank === true &&
+    row.kind === STORY_KIND && row.schemaVersion === STORY_SCHEMA_VERSION &&
+    validStoryYear(row.year) && row.key === storyKey(row.year) &&
+    row.departure === null && row.encounter === null &&
+    Object.keys(row).every(key => ['key','kind','schemaVersion','year','createdAt','updatedAt','departure','encounter','systemBlank','revision'].includes(key)));
+  const bounded = (value, min, max, fallback) => Number.isFinite(value) && value >= min && value <= max ? value : fallback;
+  const normalizeTransform = value => ({ x: bounded(value?.x, -80, 80, 0), y: bounded(value?.y, -80, 80, 0), scale: bounded(value?.scale, 0.01, 4, 1) });
+  const hasSmallCrop = row => [row?.departure?.transform, row?.encounter?.transform, row?.stampTransform, row?.story?.departure?.transform, row?.story?.encounter?.transform].some(value => Number.isFinite(value?.scale) && value.scale < 1);
+
+  function normalizeStorySide(side, value) {
+    if (value == null) return null;
+    if (!validStorySide(side) || !isObject(value)) throw new Error('朝聖故事資料格式不正確。');
+    const mood = value.mood == null ? '' : value.mood;
+    const reflection = value.reflection == null ? '' : value.reflection;
+    if (!text(mood, 16) || (mood && !STORY_MOODS[side].has(mood))) throw new Error('朝聖故事心情資料不正確。');
+    if (!text(reflection, 1000)) throw new Error('朝聖故事心得資料不正確。');
+    if (value.photo != null && !isImageBlob(value.photo)) throw new Error('朝聖故事照片資料不正確。');
+    return { photo: value.photo || null, mood, reflection, transform: normalizeTransform(value.transform), updatedAt: text(value.updatedAt, 80) ? value.updatedAt : new Date().toISOString() };
+  }
+
+  function normalizeStory(value) {
+    if (!isObject(value) || value.kind !== STORY_KIND || value.schemaVersion !== STORY_SCHEMA_VERSION || !validStoryYear(value.year) || value.key !== storyKey(value.year) || !text(value.createdAt, 80) || !text(value.updatedAt, 80)) {
+      throw new Error('朝聖故事資料格式不正確。');
+    }
+    return {
+      key: value.key,
+      kind: STORY_KIND,
+      schemaVersion: STORY_SCHEMA_VERSION,
+      year: value.year,
+      createdAt: value.createdAt,
+      updatedAt: value.updatedAt,
+      departure: normalizeStorySide('departure', value.departure),
+      encounter: normalizeStorySide('encounter', value.encounter)
+    };
+  }
+
+  const hasStoryContent = side => Boolean(side && (side.photo || side.mood || side.reflection));
+  const makeStory = year => {
+    const now = new Date().toISOString();
+    return { key: storyKey(year), kind: STORY_KIND, schemaVersion: STORY_SCHEMA_VERSION, year, createdAt: now, updatedAt: now, departure: null, encounter: null };
+  };
+
+  function buildJourney(temples, options = {}) {
+    const now = new Date().toISOString();
+    return { id: id(), year: options.year ?? new Date().getFullYear(), name: options.name || `${options.year ?? new Date().getFullYear()} 年巡禮`, createdAt: now, firstCheckinAt: null, lastCheckinAt: null, completedAt: null, archivedAt: null, status: 'active', templeSnapshot: clone(temples), templeDataVersion: options.templeDataVersion || 'current', targetCount: temples.length, certificate: null, schemaVersion: 1 };
+  }
+
+  async function open() {
+    if (db) return db;
+    db = await new Promise((resolve, reject) => {
+      const openRequest = indexedDB.open(DB, VERSION);
+      openRequest.onupgradeneeded = () => {
+        const database = openRequest.result;
+        if (!database.objectStoreNames.contains('visits')) database.createObjectStore('visits', { keyPath: 'id' });
+        if (!database.objectStoreNames.contains('journeys')) database.createObjectStore('journeys', { keyPath: 'id' });
+        if (!database.objectStoreNames.contains('journeyVisits')) {
+          const store = database.createObjectStore('journeyVisits', { keyPath: 'key' });
+          store.createIndex('journeyId', 'journeyId', { unique: false });
+        }
+        if (!database.objectStoreNames.contains('journeyCertificates')) database.createObjectStore('journeyCertificates', { keyPath: 'journeyId' });
+        // V1.8 reuses this existing v2 store; no destructive database upgrade is needed.
+        if (!database.objectStoreNames.contains('journeyMeta')) database.createObjectStore('journeyMeta', { keyPath: 'key' });
+      };
+      openRequest.onsuccess = () => resolve(openRequest.result);
+      openRequest.onerror = () => reject(openRequest.error);
+    });
+    return db;
+  }
+
+  async function initialize(temples) {
+    await open();
+    const journeys = await tx(['journeys'], 'readonly', t => getAll(t.objectStore('journeys')));
+    if (journeys.length) return ensureSingleActive(temples);
+    const legacy = await tx(['visits'], 'readonly', t => getAll(t.objectStore('visits')));
+    let browserLegacy = {};
+    try { browserLegacy = JSON.parse(localStorage.getItem('mazu_demo_checkins_v2') || '{}'); } catch {}
+    const retained = [...legacy.filter(v => !v.deleted), ...Object.entries(browserLegacy).filter(([, value]) => value).map(([entryId, value]) => ({ id: entryId, ...value, legacy: true }))];
+    const deduped = [...new Map(retained.map(v => [v.id, v])).values()];
+    const year = sameYear(deduped);
+    const journey = buildJourney(temples, { year, name: year ? `${year} 年既有巡禮` : '既有巡禮（年度待確認）', templeDataVersion: 'legacy-v1' });
+    if (deduped.length) {
+      const times = deduped.map(v => v.time).filter(Boolean).sort();
+      journey.firstCheckinAt = times[0] || null;
+      journey.lastCheckinAt = times[times.length - 1] || null;
+    }
+    await tx(['journeys', 'journeyVisits', 'journeyMeta'], 'readwrite', t => {
+      t.objectStore('journeys').put(journey);
+      deduped.forEach(v => t.objectStore('journeyVisits').put({ ...v, key: `${journey.id}:${v.id}`, journeyId: journey.id, templeId: v.id, migratedFrom: 'legacy-v1' }));
+      t.objectStore('journeyMeta').put({ key: 'migration-v2', completedAt: new Date().toISOString(), sourceCount: deduped.length });
+    });
+    return journey;
+  }
+
+  const list = async () => (await tx(['journeys'], 'readonly', t => getAll(t.objectStore('journeys')))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  async function ensureSingleActive(temples) {
+    const current = (await list()).find(journey => journey.status === 'active');
+    if (current) return current;
+    const next = buildJourney(temples);
+    await tx(['journeys'], 'readwrite', t => t.objectStore('journeys').put(next));
+    return next;
+  }
+  const active = async () => (await list()).find(journey => journey.status === 'active');
+  const visits = async journeyId => (await tx(['journeyVisits'], 'readonly', t => getAll(t.objectStore('journeyVisits')))).filter(visit => visit.journeyId === journeyId && !visit.deleted);
   const certificates = async () => tx(['journeyCertificates'], 'readonly', t => getAll(t.objectStore('journeyCertificates')));
-  async function saveVisit(journey, visit) { const entry = { ...visit, key: `${journey.id}:${visit.id}`, journeyId: journey.id, templeId: visit.id }; await tx(['journeyVisits','journeys'], 'readwrite', t => { t.objectStore('journeyVisits').put(entry); t.objectStore('journeys').put({ ...journey, firstCheckinAt: journey.firstCheckinAt || visit.time, lastCheckinAt: visit.time }); }); return entry; }
-  async function removeVisit(journeyId, templeId) { await tx(['journeyVisits'], 'readwrite', t => t.objectStore('journeyVisits').put({ key: `${journeyId}:${templeId}`, journeyId, templeId, id: templeId, deleted: true })); }
-  async function archiveAndCreate(current, options) { const next = buildJourney(options.temples, options); await tx(['journeys'], 'readwrite', t => { t.objectStore('journeys').put({ ...current, status: 'archived', archivedAt: new Date().toISOString(), completedAt: options.completedAt || current.completedAt || null }); t.objectStore('journeys').put(next); }); return next; }
-  async function saveCertificate(journey, certificate) { if (!journey?.id || !isObject(certificate)) throw new Error('無法儲存紀念證書。'); const entry = { journeyId: journey.id, createdAt: new Date().toISOString(), ...clone(certificate) }; await tx(['journeys','journeyCertificates'], 'readwrite', t => { t.objectStore('journeyCertificates').put(entry); t.objectStore('journeys').put({ ...journey, certificate: { createdAt: entry.createdAt, name: entry.name || '' } }); }); return entry; }
-  async function deleteArchivedJourney(journeyId) { const journey = await tx(['journeys'], 'readonly', t => get(t.objectStore('journeys'), journeyId)); if (!journey) throw new Error('找不到指定旅程。'); if (journey.status !== 'archived') throw new Error('僅能刪除已封存的歷史旅程。'); await tx(['journeys','journeyVisits','journeyCertificates'], 'readwrite', t => { const index = t.objectStore('journeyVisits').index('journeyId'); const cursor = index.openCursor(IDBKeyRange.only(journeyId)); cursor.onsuccess = event => { const row = event.target.result; if (row) { row.delete(); row.continue(); } }; t.objectStore('journeyCertificates').delete(journeyId); t.objectStore('journeys').delete(journeyId); }); }
-  async function backup(journeyId) { const journeys = journeyId ? [(await tx(['journeys'], 'readonly', t => get(t.objectStore('journeys'), journeyId)))] : await list(); const kept = journeys.filter(Boolean), ids = new Set(kept.map(j => j.id)); const allVisits = await tx(['journeyVisits'], 'readonly', t => getAll(t.objectStore('journeyVisits'))); const exportedVisits = await Promise.all(allVisits.filter(v => ids.has(v.journeyId)).map(async v => ({ ...clone(v), photos: await Promise.all((v.photos || []).map(blob => blobToDataUrl(blob))) }))); const allCertificates = await certificates(); return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), type: journeyId ? 'journey' : 'full', database: DB, journeys: kept, visits: exportedVisits, certificates: allCertificates.filter(c => ids.has(c.journeyId)) }; }
-  async function normalizeBackup(raw) { if (!isObject(raw) || raw.format !== BACKUP_FORMAT || ![1, BACKUP_VERSION].includes(raw.version) || !Array.isArray(raw.journeys) || !Array.isArray(raw.visits)) throw new Error('備份格式不相容或內容損毀。'); const journeyIds = new Set(); const journeys = raw.journeys.map(j => { if (!isObject(j) || !text(j.id, 120) || journeyIds.has(j.id) || !Array.isArray(j.templeSnapshot) || !Number.isInteger(j.targetCount) || j.targetCount < 0 || !text(j.name, 80)) throw new Error('旅程資料格式不正確。'); journeyIds.add(j.id); return clone(j); }); const visitKeys = new Set(); const journeyVisits = await Promise.all(raw.visits.map(async v => { if (!isObject(v) || !text(v.journeyId, 120) || !journeyIds.has(v.journeyId) || !text(v.id, 120) || !text(v.templeId || v.id, 120) || (v.photos && !Array.isArray(v.photos))) throw new Error('打卡資料格式不正確。'); const key = `${v.journeyId}:${v.id}`; if (visitKeys.has(key)) throw new Error('備份含有重複打卡資料。'); visitKeys.add(key); const copy = clone(v); copy.key = key; copy.templeId = copy.templeId || copy.id; copy.verified = Boolean(copy.verified); copy.photos = await Promise.all((v.photos || []).map(dataUrlToBlob)); return copy; })); const certificateRows = Array.isArray(raw.certificates) ? raw.certificates : []; const certs = certificateRows.map(c => { if (!isObject(c) || !text(c.journeyId, 120) || !journeyIds.has(c.journeyId) || (c.imageDataUrl && !imageData(c.imageDataUrl))) throw new Error('紀念證書資料格式不正確。'); return clone(c); }); return { version: raw.version, type: raw.type === 'journey' ? 'journey' : 'full', exportedAt: text(raw.exportedAt, 80) ? raw.exportedAt : null, journeys, visits: journeyVisits, certificates: certs }; }
-  async function inspectBackup(raw) { const backupData = await normalizeBackup(raw); const existingJourneys = await list(); const existingVisits = await tx(['journeyVisits'], 'readonly', t => getAll(t.objectStore('journeyVisits'))); const existingCerts = await certificates(); const byId = new Map(existingJourneys.map(j => [j.id, j])); const visitByKey = new Map(existingVisits.map(v => [v.key, v])); const certById = new Map(existingCerts.map(c => [c.journeyId, c])); let duplicates = 0, conflicts = 0, addedJourneys = 0, addedVisits = 0, addedCertificates = 0; const importJourneyIds = new Set(); for (const journey of backupData.journeys) { const existing = byId.get(journey.id); if (existing) { if (stable(existing) === stable(journey)) duplicates++; else conflicts++; } else { addedJourneys++; importJourneyIds.add(journey.id); } }
-    for (const visit of backupData.visits) { if (!importJourneyIds.has(visit.journeyId)) continue; const existing = visitByKey.get(visit.key); if (existing) { if (stable(existing) === stable(visit)) duplicates++; else conflicts++; } else addedVisits++; }
-    for (const certificate of backupData.certificates) { if (!importJourneyIds.has(certificate.journeyId)) continue; const existing = certById.get(certificate.journeyId); if (existing) { if (stable(existing) === stable(certificate)) duplicates++; else conflicts++; } else addedCertificates++; }
+
+  async function saveVisit(journey, visit) {
+    const entry = { ...visit, key: `${journey.id}:${visit.id}`, journeyId: journey.id, templeId: visit.id };
+    await tx(['journeyVisits', 'journeys', 'journeyMeta'], 'readwrite', t => {
+      const clock=t.objectStore('journeyMeta').get(ANNUAL_CLOCK_KEY);
+      const previous=t.objectStore('journeyVisits').get(entry.key);
+      let remaining=2;
+      const ready=()=>{
+        if (--remaining) return;
+        const recordedYear=window.mazuAnnualArchivePolicy?.taiwanYear(visit.time);
+        const deviceTime=new Date();
+        const deviceYear=window.mazuAnnualArchivePolicy?.taiwanYear(deviceTime);
+        const write=unanchored=>{
+          if (previous.result?.annualTimeUncertain === true || unanchored || clock.result && (!validStoryYear(clock.result.highestYear) || !recordedYear || !deviceYear || deviceYear !== clock.result.highestYear || recordedYear > clock.result.highestYear)) entry.annualTimeUncertain=true;
+          if (validStoryYear(previous.result?.annualAssignedYear) && previous.result.time === visit.time && entry.annualTimeUncertain !== true) entry.annualAssignedYear=previous.result.annualAssignedYear;
+          else if (previous.result?.annualAssignedYear != null) { delete entry.annualAssignedYear; entry.annualTimeUncertain=true; }
+          t.objectStore('journeyVisits').put(entry);
+          t.objectStore('journeys').put({ ...journey, firstCheckinAt: journey.firstCheckinAt || visit.time, lastCheckinAt: visit.time });
+        };
+        if (clock.result || !window.mazuAnnualArchiveStore?.testGate) { write(false); return; }
+        const rows=t.objectStore('journeyMeta').getAll(), allVisits=t.objectStore('journeyVisits').getAll(); let left=2;
+        const finish=()=>{if (--left) return; write(rows.result.some(row=>row?.kind===STORY_KIND && validStoryYear(row.year) && row.year<deviceYear) || allVisits.result.some(row=>{const y=window.mazuAnnualArchivePolicy?.taiwanYear(row.time);return row?.verified===true && !row.deleted && y && y<deviceYear;}));};
+        rows.onsuccess=finish; allVisits.onsuccess=finish;
+      };
+      clock.onsuccess=ready; previous.onsuccess=ready;
+    });
+    return entry;
+  }
+  async function removeVisit(journeyId, templeId) {
+    await tx(['journeyVisits'], 'readwrite', t => t.objectStore('journeyVisits').put({ key: `${journeyId}:${templeId}`, journeyId, templeId, id: templeId, deleted: true }));
+  }
+  async function archiveAndCreate(current, options) {
+    const next = buildJourney(options.temples, options);
+    await tx(['journeys'], 'readwrite', t => {
+      t.objectStore('journeys').put({ ...current, status: 'archived', archivedAt: new Date().toISOString(), completedAt: options.completedAt || current.completedAt || null });
+      t.objectStore('journeys').put(next);
+    });
+    return next;
+  }
+  async function saveCertificate(journey, certificate) {
+    if (!journey?.id || !isObject(certificate)) throw new Error('無法儲存紀念證書。');
+    const entry = { journeyId: journey.id, createdAt: new Date().toISOString(), ...clone(certificate) };
+    await tx(['journeys', 'journeyCertificates'], 'readwrite', t => {
+      t.objectStore('journeyCertificates').put(entry);
+      t.objectStore('journeys').put({ ...journey, certificate: { createdAt: entry.createdAt, name: entry.name || '' } });
+    });
+    return entry;
+  }
+  async function deleteArchivedJourney(journeyId) {
+    const journey = await tx(['journeys'], 'readonly', t => get(t.objectStore('journeys'), journeyId));
+    if (!journey) throw new Error('找不到指定旅程。');
+    if (journey.status !== 'archived') throw new Error('僅能刪除已封存的歷史旅程。');
+    await tx(['journeys', 'journeyVisits', 'journeyCertificates'], 'readwrite', t => {
+      const index = t.objectStore('journeyVisits').index('journeyId');
+      const cursor = index.openCursor(IDBKeyRange.only(journeyId));
+      cursor.onsuccess = event => { const row = event.target.result; if (row) { row.delete(); row.continue(); } };
+      t.objectStore('journeyCertificates').delete(journeyId);
+      t.objectStore('journeys').delete(journeyId);
+    });
+  }
+
+  async function getPilgrimageStory(year = taiwanYear()) {
+    if (!validStoryYear(year)) throw new Error('朝聖故事年度不正確。');
+    const row = await tx(['journeyMeta'], 'readonly', t => get(t.objectStore('journeyMeta'), storyKey(year)));
+    return row ? normalizeStory(row) : null;
+  }
+  async function ensurePilgrimageStory(year = taiwanYear()) {
+    if (!validStoryYear(year)) throw new Error('朝聖故事年度不正確。');
+    let result;
+    await tx(['journeyMeta', 'journeyVisits'], 'readwrite', t => {
+      const store = t.objectStore('journeyMeta');
+      const req = store.get(storyKey(year));
+      const deleted = store.get(`annual-deleted:${year}`);
+      const clock = store.get(ANNUAL_CLOCK_KEY);
+      const rows = store.getAll(), visits = t.objectStore('journeyVisits').getAll();
+      let remaining = 5;
+      const ready = () => {
+        if (--remaining) return;
+        try {
+          // A deletion marker, including a malformed one, must fail closed.
+          // Explicit recreation is a separate transaction, not initialization.
+          if (deleted.result !== undefined) { result = null; return; }
+          if (clock.result && (!validStoryYear(clock.result.highestYear) || year > clock.result.highestYear)) { result = null; return; }
+          if (!clock.result && window.mazuAnnualArchiveStore?.testGate && (rows.result.some(row=>row?.kind===STORY_KIND && validStoryYear(row.year) && row.year<year) || visits.result.some(row=>{const y=window.mazuAnnualArchivePolicy?.taiwanYear(row.time);return row?.verified===true && !row.deleted && y && y<year;}))) { result = null; return; }
+          if (req.result) result = normalizeStory(req.result);
+          else { const row = { ...makeStory(year), systemBlank: true, revision: newRevision() }; store.add(row); result = normalizeStory(row); }
+        } catch { t.abort(); }
+      };
+      req.onsuccess = ready;
+      deleted.onsuccess = ready;
+      clock.onsuccess = ready;
+      rows.onsuccess = ready;
+      visits.onsuccess = ready;
+    });
+    return result;
+  }
+  // Assign an opaque revision to pre-existing story rows without changing their
+  // contents, so the import transaction can detect writes since its preview.
+  async function readStoryRowsWithRevisions() {
+    const rows = [];
+    await tx(['journeyMeta'], 'readwrite', t => {
+      const store = t.objectStore('journeyMeta');
+      const cursor = store.openCursor();
+      cursor.onsuccess = event => {
+        const entry = event.target.result;
+        if (!entry) return;
+        let row = entry.value;
+        if (row?.kind === STORY_KIND && typeof row.key === 'string' && row.key.startsWith(STORY_PREFIX)) {
+          if (!text(row.revision, 100) || !row.revision) { row = { ...row, revision: newRevision() }; entry.update(row); }
+          rows.push(row);
+        }
+        entry.continue();
+      };
+    });
+    return rows;
+  }
+  async function listPilgrimageStories() {
+    const rows = await tx(['journeyMeta'], 'readonly', t => getAll(t.objectStore('journeyMeta')));
+    return rows.filter(row => row?.kind === STORY_KIND && typeof row.key === 'string' && row.key.startsWith(STORY_PREFIX)).map(row => {
+      const allowed = ['key','kind','schemaVersion','year','createdAt','updatedAt','departure','encounter','systemBlank','revision'];
+      const sideAllowed = ['photo','mood','reflection','transform','updatedAt'];
+      if (Object.keys(row).some(key => !allowed.includes(key)) || ['departure','encounter'].some(side => row[side] && Object.keys(row[side]).some(key => !sideAllowed.includes(key)))) {
+        throw new Error('年度故事包含此版本無法完整備份的資料，已停止備份以保護內容。');
+      }
+      return normalizeStory(row);
+    }).sort((a, b) => b.year - a.year);
+  }
+  async function savePilgrimageStorySide(year, side, value) {
+    if (!validStoryYear(year) || !validStorySide(side)) throw new Error('朝聖故事資料不正確。');
+    const normalizedSide = normalizeStorySide(side, value);
+    const key = storyKey(year);
+    let next;
+    await tx(['journeyMeta', 'journeyVisits'], 'readwrite', t => {
+      const store = t.objectStore('journeyMeta');
+      const read = store.get(key);
+      const archive = store.get(annualArchiveKey(year));
+      const deleted = store.get(`annual-deleted:${year}`);
+      const clock = store.get(ANNUAL_CLOCK_KEY);
+      const rows = store.getAll(), visits=t.objectStore('journeyVisits').getAll();
+      let remaining = 6;
+      const ready = () => {
+        if (--remaining) return;
+        try {
+          if (deleted.result !== undefined) throw new Error('年度紀念冊已刪除。');
+          if (clock.result && (!validStoryYear(clock.result.highestYear) || year > clock.result.highestYear)) throw new Error('新年度尚待確認。');
+          if (!clock.result && window.mazuAnnualArchiveStore?.testGate && (rows.result.some(row=>row?.kind===STORY_KIND && validStoryYear(row.year) && row.year<year) || visits.result.some(row=>{const y=window.mazuAnnualArchivePolicy?.taiwanYear(row.time);return row?.verified===true && !row.deleted && y && y<year;}))) throw new Error('既有年度基準尚未確認。');
+          if (archive.result && (!window.mazuAnnualArchiveStore?.editingTestGate() || archive.result.status !== 'unsealed' || read.result?.userUnsealed !== true)) throw new Error('年度資料仍為封存狀態或尚未開放編輯。');
+          if (!archive.result && read.result?.userUnsealed === true) throw new Error('年度封存資料不一致。');
+          const base = read.result ? { ...normalizeStory(read.result), ...read.result } : makeStory(year);
+          const preservedSide = read.result?.[side] ? { ...read.result[side], ...normalizedSide } : normalizedSide;
+          next = { ...base, systemBlank: false, [side]: preservedSide, updatedAt: new Date().toISOString(), revision: newRevision() };
+          store.put(next);
+        } catch { t.abort(); }
+      };
+      read.onsuccess = ready;
+      archive.onsuccess = ready;
+      deleted.onsuccess = ready;
+      clock.onsuccess = ready;
+      rows.onsuccess = ready;
+      visits.onsuccess = ready;
+    });
+    window.dispatchEvent(new CustomEvent('mazu-pilgrimage-story-changed', { detail: { year } }));
+    return next;
+  }
+  async function deletePilgrimageStorySide(year, side) {
+    if (!validStoryYear(year) || !validStorySide(side)) throw new Error('朝聖故事資料不正確。');
+    const key = storyKey(year);
+    let next = null;
+    await tx(['journeyMeta'], 'readwrite', t => {
+      const store = t.objectStore('journeyMeta');
+      const read = store.get(key);
+      const archive = store.get(annualArchiveKey(year));
+      const deleted = store.get(`annual-deleted:${year}`);
+      let remaining = 3;
+      const ready = () => {
+        if (--remaining) return;
+        try {
+          if (deleted.result !== undefined) throw new Error('年度紀念冊已刪除。');
+          if (archive.result && (!window.mazuAnnualArchiveStore?.editingTestGate() || archive.result.status !== 'unsealed' || read.result?.userUnsealed !== true)) throw new Error('年度資料仍為封存狀態或尚未開放編輯。');
+          if (!archive.result && read.result?.userUnsealed === true) throw new Error('年度封存資料不一致。');
+          if (!read.result) return;
+          const base = { ...normalizeStory(read.result), ...read.result };
+          const current = base[side];
+          if (!current?.photo) { next = base; return; }
+          next = { ...base, [side]: { ...current, photo: null, transform: defaultTransform(), updatedAt: new Date().toISOString() }, updatedAt: new Date().toISOString(), revision: newRevision() };
+          // Keep other/unknown fields; they can contain newer personal data.
+          store.put(next);
+        } catch { t.abort(); }
+      };
+      read.onsuccess = ready;
+      archive.onsuccess = ready;
+      deleted.onsuccess = ready;
+    });
+    window.dispatchEvent(new CustomEvent('mazu-pilgrimage-story-changed', { detail: { year } }));
+    return next;
+  }
+
+  async function exportStorySide(side) {
+    if (!side) return null;
+    return { mood: side.mood, reflection: side.reflection, transform: { ...side.transform }, updatedAt: side.updatedAt, photo: side.photo ? await blobToDataUrl(side.photo) : null };
+  }
+  async function exportStory(story) {
+    return { key: story.key, kind: STORY_KIND, schemaVersion: STORY_SCHEMA_VERSION, year: story.year, createdAt: story.createdAt, updatedAt: story.updatedAt, departure: await exportStorySide(story.departure), encounter: await exportStorySide(story.encounter) };
+  }
+  async function normalizeBackupStorySide(side, value) {
+    if (value == null) return null;
+    if (!isObject(value)) throw new Error('朝聖故事資料格式不正確。');
+    const copy = { ...value };
+    if (copy.photo != null) copy.photo = await dataUrlToBlob(copy.photo);
+    return normalizeStorySide(side, copy);
+  }
+  async function normalizeBackupStory(value) {
+    if (!isObject(value) || value.kind !== STORY_KIND || value.schemaVersion !== STORY_SCHEMA_VERSION || !validStoryYear(value.year) || value.key !== storyKey(value.year) || !text(value.createdAt, 80) || !text(value.updatedAt, 80)) {
+      throw new Error('朝聖故事資料格式不正確。');
+    }
+    return { key: value.key, kind: STORY_KIND, schemaVersion: STORY_SCHEMA_VERSION, year: value.year, createdAt: value.createdAt, updatedAt: value.updatedAt, departure: await normalizeBackupStorySide('departure', value.departure), encounter: await normalizeBackupStorySide('encounter', value.encounter) };
+  }
+
+  async function backup(journeyId) {
+    // Read the guard and all backup sources under one transaction so an
+    // overlapping archive write cannot produce a misleading partial backup.
+    const [allJourneys, allVisits, allCertificates, allMeta] = await tx(
+      ['journeys', 'journeyVisits', 'journeyCertificates', 'journeyMeta'], 'readonly',
+      t => Promise.all(['journeys', 'journeyVisits', 'journeyCertificates', 'journeyMeta'].map(name => getAll(t.objectStore(name))))
+    );
+    const uncertainVisits = allVisits.some(row => row?.annualTimeUncertain === true || row?.annualAssignedYear != null);
+    if (allVisits.some(row=>(row?.annualTimeUncertain !== undefined && typeof row.annualTimeUncertain !== 'boolean') || row?.annualAssignedYear != null && (!validStoryYear(row.annualAssignedYear) || row.annualTimeUncertain !== false))) throw new Error('年度確認資料不正確，未產生備份。');
+    const smallCrop = allMeta.some(row => (row?.kind === STORY_KIND || row?.kind === 'annual-archive') && hasSmallCrop(row));
+    const annualPresent = !journeyId && (smallCrop || uncertainVisits || allMeta.some(row => row?.kind === 'annual-archive' || (row?.kind === STORY_KIND && Object.prototype.hasOwnProperty.call(row, 'stampTransform')) || (typeof row?.key === 'string' && (row.key.startsWith('annual-archive:') || row.key.startsWith('annual-deleted:') || row.key.startsWith('annual-recreated:'))) || row?.key === 'annual-archive-clock' || row?.key === 'annual-archive-settings' || row?.key === ANNUAL_HOLD_KEY));
+    const annualExportTest = true;
+    if (annualPresent && !annualExportTest) {
+      throw new Error('年度封存資料尚未納入完整備份，此次未產生備份檔，請保留此裝置資料。');
+    }
+    const journeys = journeyId ? allJourneys.filter(journey => journey.id === journeyId) : allJourneys;
+    const kept = journeys.filter(Boolean);
+    const ids = new Set(kept.map(journey => journey.id));
+    if (journeyId && allVisits.some(row=>ids.has(row.journeyId) && (row.annualTimeUncertain === true || row.annualAssignedYear != null))) throw new Error('此旅程包含年度待釐清資料，請使用完整資料備份。');
+    const exportedVisits = await Promise.all(allVisits.filter(visit => ids.has(visit.journeyId)).map(async visit => ({ ...clone(visit), photos: await Promise.all((visit.photos || []).map(blobToDataUrl)) })));
+    const full = !journeyId;
+    const storyRows = allMeta.filter(row => row?.kind === STORY_KIND && typeof row.key === 'string' && row.key.startsWith(STORY_PREFIX));
+    const allowed = ['key','kind','schemaVersion','year','createdAt','updatedAt','departure','encounter','systemBlank','revision'];
+    const sideAllowed = ['photo','mood','reflection','transform','updatedAt'];
+    const safeStories = storyRows.map(row => {
+      if (annualPresent && annualExportTest) return normalizeStory(row);
+      if (Object.keys(row).some(key => !allowed.includes(key)) || ['departure','encounter'].some(side => row[side] && Object.keys(row[side]).some(key => !sideAllowed.includes(key)))) throw new Error('年度故事包含此版本無法完整備份的資料，已停止備份以保護內容。');
+      return normalizeStory(row);
+    });
+    const pilgrimageStories = full ? await Promise.all(safeStories.map(exportStory)) : [];
+    if (annualPresent && annualExportTest) {
+      const codec = window.mazuAnnualBackupCodec;
+      if (!codec) throw new Error('年度備份模組無法載入，未產生備份檔。');
+      const archives = allMeta.filter(row => row?.kind === 'annual-archive' || (typeof row?.key === 'string' && row.key.startsWith('annual-archive:')));
+      const setting = allMeta.find(row => row?.key === 'annual-archive-settings');
+      const clock = allMeta.find(row => row?.key === 'annual-archive-clock');
+      const annualData = {
+        schemaVersion: 1,
+        stories: await Promise.all(storyRows.map(codec.encodeStory)),
+        archives: await Promise.all(archives.map(codec.encodeArchive)),
+        settings: setting ? codec.validateSettings(setting) : null,
+        clock: clock ? codec.validateClock(clock) : null
+      };
+      const markers = allMeta.filter(row => typeof row?.key === 'string' && (row.key.startsWith('annual-deleted:') || row.key.startsWith('annual-recreated:'))).map(validateAnnualMarker);
+      if (markers.length) annualData.markers = markers;
+      if (uncertainVisits) annualData.uncertainVisitSemantics = 1;
+      const hold=allMeta.find(row=>row.key===ANNUAL_HOLD_KEY);
+      if (hold) {
+        annualData.baselineHold=validateBaselineHold(hold);
+        if (!clock || clock.highestYear < hold.year) throw new Error('年度基準保護資料不一致。');
+      }
+      // Verify our own output before exposing a download, including unknown fields.
+      await Promise.all(annualData.stories.map(codec.decodeStory));
+      await Promise.all(annualData.archives.map(codec.decodeArchive));
+      return { format: BACKUP_FORMAT, version: smallCrop ? 6 : uncertainVisits || hold ? 5 : 4, exportedAt: new Date().toISOString(), type: 'full', database: DB, journeys: kept, visits: exportedVisits, certificates: allCertificates.filter(certificate => ids.has(certificate.journeyId)), pilgrimageStories, annualData };
+    }
+    return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: new Date().toISOString(), type: journeyId ? 'journey' : 'full', database: DB, journeys: kept, visits: exportedVisits, certificates: allCertificates.filter(certificate => ids.has(certificate.journeyId)), pilgrimageStories };
+  }
+
+  async function normalizeBackup(raw) {
+    const v4Allowed = true;
+    if (!isObject(raw) || raw.format !== BACKUP_FORMAT || ![1, 2, BACKUP_VERSION, ...(v4Allowed ? [4,5,6] : [])].includes(raw.version) || !Array.isArray(raw.journeys) || !Array.isArray(raw.visits)) throw new Error('備份格式不相容或內容損毀。');
+    const journeyIds = new Set();
+    const journeys = raw.journeys.map(journey => {
+      if (!isObject(journey) || !text(journey.id, 120) || journeyIds.has(journey.id) || !Array.isArray(journey.templeSnapshot) || !Number.isInteger(journey.targetCount) || journey.targetCount < 0 || !text(journey.name, 80)) throw new Error('旅程資料格式不正確。');
+      journeyIds.add(journey.id);
+      return clone(journey);
+    });
+    const visitKeys = new Set();
+    const visits = await Promise.all(raw.visits.map(async visit => {
+      if (!isObject(visit) || !text(visit.journeyId, 120) || !journeyIds.has(visit.journeyId) || !text(visit.id, 120) || !text(visit.templeId || visit.id, 120) || (visit.photos && !Array.isArray(visit.photos))) throw new Error('打卡資料格式不正確。');
+      const key = `${visit.journeyId}:${visit.id}`;
+      if (visitKeys.has(key)) throw new Error('備份含有重複打卡資料。');
+      visitKeys.add(key);
+      const copy = clone(visit);
+      copy.key = key;
+      copy.templeId = copy.templeId || copy.id;
+      copy.verified = Boolean(copy.verified);
+      copy.photos = await Promise.all((visit.photos || []).map(dataUrlToBlob));
+      return copy;
+    }));
+    if (![4,5,6].includes(raw.version) && visits.some(row=>row.annualTimeUncertain === true || row.annualAssignedYear != null)) throw new Error('此備份缺少年度待釐清相容標記，已停止還原。');
+    if (visits.some(row=>(row.annualTimeUncertain !== undefined && typeof row.annualTimeUncertain !== 'boolean') || row.annualAssignedYear != null && (!validStoryYear(row.annualAssignedYear) || row.annualTimeUncertain !== false))) throw new Error('年度確認資料不正確，已停止還原。');
+    const certificates = (Array.isArray(raw.certificates) ? raw.certificates : []).map(certificate => {
+      if (!isObject(certificate) || !text(certificate.journeyId, 120) || !journeyIds.has(certificate.journeyId) || (certificate.imageDataUrl && !imageData(certificate.imageDataUrl))) throw new Error('紀念證書資料格式不正確。');
+      return clone(certificate);
+    });
+    const storyRows = raw.type === 'journey' || !Array.isArray(raw.pilgrimageStories) ? [] : raw.pilgrimageStories;
+    if (raw.version !== 6 && storyRows.some(hasSmallCrop)) throw new Error('備份包含需要新版格式的照片構圖，已停止還原。');
+    const storyKeys = new Set();
+    let pilgrimageStories = await Promise.all(storyRows.map(async story => {
+      const normalized = await normalizeBackupStory(story);
+      if (storyKeys.has(normalized.key)) throw new Error('備份含有重複朝聖故事資料。');
+      storyKeys.add(normalized.key);
+      return normalized;
+    }));
+    let annualData = null;
+    if ([4,5,6].includes(raw.version)) {
+      const codec = window.mazuAnnualBackupCodec, annual = raw.annualData;
+      if (raw.type !== 'full' || !codec || !isObject(annual) || annual.schemaVersion !== 1 || !Array.isArray(annual.stories) || !Array.isArray(annual.archives) || !Object.prototype.hasOwnProperty.call(annual, 'settings') || !Object.prototype.hasOwnProperty.call(annual, 'clock')) throw new Error('年度備份資料格式不正確。');
+      if (Object.keys(annual).some(key => !['archives','clock','schemaVersion','settings','stories','markers','uncertainVisitSemantics','baselineHold'].includes(key)) || (annual.markers !== undefined && !Array.isArray(annual.markers)) || (annual.uncertainVisitSemantics !== undefined && annual.uncertainVisitSemantics !== 1)) throw new Error('年度備份包含無法還原的欄位。');
+      if (annual.baselineHold && (!annual.clock || annual.clock.highestYear < validateBaselineHold(annual.baselineHold).year)) throw new Error('年度基準保護資料不一致。');
+      if (visits.some(row=>row.annualTimeUncertain === true || row.annualAssignedYear != null) && annual.uncertainVisitSemantics !== 1) throw new Error('備份缺少年度待釐清相容標記。');
+      const stories = await Promise.all(annual.stories.map(codec.decodeStory));
+      const archives = await Promise.all(annual.archives.map(codec.decodeArchive));
+      if (raw.version !== 6 && [...stories,...archives].some(hasSmallCrop)) throw new Error('備份包含需要新版格式的照片構圖，已停止還原。');
+      const markers = (annual.markers || []).map(validateAnnualMarker);
+      const keys = new Set();
+      for (const row of [...stories, ...archives, ...markers]) {
+        if (keys.has(row.key)) throw new Error('年度備份包含重複資料。');
+        keys.add(row.key);
+      }
+      const projection = new Map(pilgrimageStories.map(story => [story.key, story]));
+      if (projection.size !== stories.length) throw new Error('年度紀錄與備份摘要不一致。');
+      for (const story of stories) {
+        const summary = projection.get(story.key);
+        if (!summary || stable(await storyComparable(normalizeStory(story))) !== stable(await storyComparable(summary))) throw new Error('年度紀錄與備份摘要不一致。');
+      }
+      const policy = window.mazuAnnualArchivePolicy;
+      if (!policy) throw new Error('年度規則尚未載入。');
+      for (const archive of archives) {
+        if (archive.visits.some(v => !Array.isArray(v.photos) || v.photos.some(photo => !(photo instanceof Blob) || !/^image\/(jpeg|png|webp)$/i.test(photo.type)))) throw new Error('年度快照打卡照片格式不正確。');
+        const annualVisits = policy.annualVisits(archive.visits, archive.year);
+        const actualIds = [...new Set(annualVisits.map(v => v.templeId || v.id))].sort();
+        const savedIds = [...archive.formalTempleIds].sort();
+        if (annualVisits.length !== archive.visits.length || stable(actualIds) !== stable(savedIds)) throw new Error('年度快照打卡資料不一致。');
+      }
+      const storiesByYear = new Map(stories.map(story => [story.year, story]));
+      const archivesByYear = new Map(archives.map(archive => [archive.year, archive]));
+      for (const marker of markers) {
+        if (marker.kind === 'annual-deleted' && (storiesByYear.has(marker.year) || archivesByYear.has(marker.year))) throw new Error('備份年度刪除紀錄與資料不一致。');
+        if (marker.kind === 'annual-recreated' && !storiesByYear.has(marker.year) && !markers.some(row => row.kind === 'annual-deleted' && row.year === marker.year)) throw new Error('備份年度重建紀錄缺少草稿。');
+      }
+      for (const [year, archive] of archivesByYear) assertAnnualBundle(year, storiesByYear.get(year), archive, '備份');
+      for (const [year, story] of storiesByYear) {
+        if (!archivesByYear.has(year)) assertAnnualBundle(year, story, null, '備份');
+      }
+      pilgrimageStories = stories;
+      annualData = { archives, markers, settings: annual.settings == null ? null : codec.validateSettings(annual.settings), clock: annual.clock == null ? null : codec.validateClock(annual.clock), baselineHold:annual.baselineHold == null ? null : validateBaselineHold(annual.baselineHold) };
+    }
+    return { version: raw.version, type: raw.type === 'journey' ? 'journey' : 'full', exportedAt: text(raw.exportedAt, 80) ? raw.exportedAt : null, journeys, visits, certificates, pilgrimageStories, annualData };
+  }
+
+  async function storyComparable(value, depth = 0) {
+    if (value instanceof Blob) return { blob: await blobToDataUrl(value) };
+    if (Array.isArray(value)) return Promise.all(value.map(item => storyComparable(item, depth + 1)));
+    if (value && typeof value === 'object') {
+      const out = {};
+      for (const key of Object.keys(value).sort()) {
+        if (depth === 0 && (key === 'revision' || key === 'systemBlank')) continue;
+        out[key] = await storyComparable(value[key], depth + 1);
+      }
+      return out;
+    }
+    return value;
+  }
+
+  async function recordComparable(value) {
+    if (value instanceof Blob) return { blob: await blobToDataUrl(value) };
+    if (Array.isArray(value)) return Promise.all(value.map(recordComparable));
+    if (value && typeof value === 'object') {
+      const out = {};
+      for (const key of Object.keys(value).sort()) out[key] = await recordComparable(value[key]);
+      return out;
+    }
+    return value;
+  }
+  const sameStory = async (left, right) => stable(await storyComparable(left)) === stable(await storyComparable(right));
+  const sameRecord = async (left, right) => stable(await recordComparable(left)) === stable(await recordComparable(right));
+
+  async function unknownFieldsPreserved(local, incoming, known) {
+    if (!local) return true;
+    for (const key of Object.keys(local)) {
+      if (known.includes(key)) continue;
+      if (!incoming || !Object.prototype.hasOwnProperty.call(incoming, key) || !await sameRecord(local[key], incoming[key])) return false;
+    }
+    return true;
+  }
+
+  async function safeAnnualReplacement(localStory, incomingStory, localArchive, incomingArchive) {
+    const storyKeys = ['key', 'kind', 'schemaVersion', 'year', 'createdAt', 'updatedAt', 'departure', 'encounter', 'systemBlank', 'revision', 'status', 'userUnsealed', 'stampTransform'];
+    const archiveKeys = ['key', 'kind', 'schemaVersion', 'year', 'status', 'firstArchivedAt', 'lastArchivedAt', 'archiveMethod', 'story', 'stampTransform', 'visits', 'formalTempleIds', 'lifetimeAchievements'];
+    const sideKeys = ['photo', 'mood', 'reflection', 'transform', 'updatedAt'];
+    if (!await unknownFieldsPreserved(localStory, incomingStory, storyKeys) || !await unknownFieldsPreserved(localArchive, incomingArchive, archiveKeys)) return false;
+    for (const side of ['departure', 'encounter']) {
+      if (!await unknownFieldsPreserved(localStory?.[side], incomingStory?.[side], sideKeys) ||
+          !await unknownFieldsPreserved(localArchive?.story?.[side], incomingArchive?.story?.[side], sideKeys)) return false;
+      if (!await unknownFieldsPreserved(localStory?.[side]?.transform, incomingStory?.[side]?.transform, ['x', 'y', 'scale']) ||
+          !await unknownFieldsPreserved(localArchive?.story?.[side]?.transform, incomingArchive?.story?.[side]?.transform, ['x', 'y', 'scale'])) return false;
+    }
+    if (!await unknownFieldsPreserved(localArchive?.story, incomingArchive?.story, ['departure', 'encounter']) ||
+        !await unknownFieldsPreserved(localStory?.stampTransform, incomingStory?.stampTransform, ['x', 'y', 'scale']) ||
+        !await unknownFieldsPreserved(localArchive?.stampTransform, incomingArchive?.stampTransform, ['x', 'y', 'scale'])) return false;
+    const visitKeys = ['key', 'journeyId', 'templeId', 'id', 'photos', 'reflection', 'time', 'verified', 'deleted', 'migratedFrom','annualTimeUncertain','annualAssignedYear'];
+    for (const visit of localArchive?.visits || []) {
+      const matching = incomingArchive?.visits?.find(row => row.key === visit.key);
+      if (!await unknownFieldsPreserved(visit, matching, visitKeys)) return false;
+    }
+    for (const achievement of localArchive?.lifetimeAchievements || []) {
+      const matching = incomingArchive?.lifetimeAchievements?.find(row => row.id === achievement.id);
+      if (!await unknownFieldsPreserved(achievement, matching, ['id', 'current', 'unlocked'])) return false;
+    }
+    return true;
+  }
+
+  function assertAnnualBundle(year, story, archive, source) {
+    if (!archive) {
+      if (story?.userUnsealed === true) throw new Error(`${source}${year} 年解除封存標記缺少對應快照，已拒絕還原。`);
+      return;
+    }
+    if (!story) throw new Error(`${source}${year} 年快照缺少對應年度紀錄，已拒絕還原。`);
+    const markedUnsealed = story.userUnsealed === true;
+    if ((archive.status === 'unsealed') !== markedUnsealed) {
+      throw new Error(`${source}${year} 年封存狀態與解除封存標記不一致，已拒絕還原。`);
+    }
+  }
+
+  function annualGlobalDecision(incoming, existing, label) {
+    if (!incoming) return { status: 'absent' };
+    if (!existing) return { status: 'add', key: incoming.key };
+    if (stable(existing) === stable(incoming)) return { status: 'duplicate', key: incoming.key };
+    // The product has no teacher-approved merge or replacement semantics for
+    // these global controls. Keeping one silently could make the restored
+    // archive chronology misleading, so reject the whole restore instead.
+    throw new Error(`本機${label}與備份不同，尚無安全合併規則，已取消還原。`);
+  }
+
+  async function annualRestoreDecisions(data, storyByKey, metaByKey) {
+    const storiesByYear = new Map(data.pilgrimageStories.map(story => [story.year, story]));
+    const archivesByYear = new Map(data.annualData.archives.map(archive => [archive.year, archive]));
+    for (const [year, archive] of archivesByYear) assertAnnualBundle(year, storiesByYear.get(year), archive, '備份');
+    for (const [year, story] of storiesByYear) {
+      if (!archivesByYear.has(year)) assertAnnualBundle(year, story, null, '備份');
+    }
+
+    const years = [...new Set([...storiesByYear.keys(), ...archivesByYear.keys()])].sort((a, b) => a - b);
+    const decisions = [];
+    for (const year of years) {
+      const story = storiesByYear.get(year);
+      const archive = archivesByYear.get(year) || null;
+      const key = storyKey(year);
+      const archiveKey = annualArchiveKey(year);
+      const existingStory = storyByKey.get(key) || null;
+      const existingArchive = metaByKey.get(archiveKey) || null;
+      const deleted = metaByKey.get(`annual-deleted:${year}`) || null;
+      const recreated = metaByKey.get(`annual-recreated:${year}`) || null;
+      if (deleted) validateAnnualMarker(deleted);
+      if (recreated) validateAnnualMarker(recreated);
+      if (existingArchive || existingStory?.userUnsealed === true) assertAnnualBundle(year, existingStory, existingArchive, '本機');
+      if (!archive && existingArchive) throw new Error(`備份${year} 年缺少既有快照，無法安全混合年度資料，已取消還原。`);
+
+      let status;
+      if (deleted) status = 'conflict';
+      else if (!existingStory && !existingArchive) status = 'add';
+      else if (systemBlankStory(existingStory) && !existingArchive && !recreated) status = 'blank';
+      else {
+        const storyMatches = Boolean(existingStory) && await sameStory(existingStory, story);
+        const archiveMatches = archive ? Boolean(existingArchive) && await sameRecord(existingArchive, archive) : !existingArchive;
+        status = storyMatches && archiveMatches ? 'duplicate' : 'conflict';
+      }
+      decisions.push({
+        year, status, storyKey: key, archiveKey: archive ? archiveKey : null,
+        hasArchive: Boolean(archive), storyExists: Boolean(existingStory), archiveExists: Boolean(existingArchive), deleted: Boolean(deleted), recreated: Boolean(recreated),
+        replaceSafe: status !== 'conflict' || await safeAnnualReplacement(existingStory, story, existingArchive, archive)
+      });
+    }
+    return {
+      decisions,
+      settings: annualGlobalDecision(data.annualData.settings, metaByKey.get(ANNUAL_SETTINGS_KEY), '年度設定'),
+      clock: annualGlobalDecision(data.annualData.clock, metaByKey.get(ANNUAL_CLOCK_KEY), '年度高水位'),
+      hold: annualGlobalDecision(data.annualData.baselineHold, metaByKey.get(ANNUAL_HOLD_KEY), '年度基準保護')
+    };
+  }
+
+  async function inspectBackup(raw) {
+    const backupData = await normalizeBackup(raw);
+    // Existing story rows receive an opaque revision before previewing.  This
+    // does not change their personal content, and lets legacy imports retain
+    // their existing optimistic-concurrency protection.
+    await readStoryRowsWithRevisions();
+    const [journeyRows, existingVisits, existingCerts, metaRows] = await tx(
+      ['journeys', 'journeyVisits', 'journeyCertificates', 'journeyMeta'], 'readonly',
+      t => Promise.all(['journeys', 'journeyVisits', 'journeyCertificates', 'journeyMeta'].map(name => getAll(t.objectStore(name))))
+    );
+    const localMarkers = metaRows.filter(row => typeof row?.key === 'string' && (row.key.startsWith('annual-deleted:') || row.key.startsWith('annual-recreated:'))).map(validateAnnualMarker);
+    const existingJourneys = [...journeyRows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const existingStories = metaRows.filter(row => row?.kind === STORY_KIND && typeof row.key === 'string' && row.key.startsWith(STORY_PREFIX));
+    const byId = new Map(existingJourneys.map(journey => [journey.id, journey]));
+    const visitByKey = new Map(existingVisits.map(visit => [visit.key, visit]));
+    const certById = new Map(existingCerts.map(certificate => [certificate.journeyId, certificate]));
+    const storyByKey = new Map(existingStories.map(story => [story.key, story]));
+    const metaByKey = new Map(metaRows.map(row => [row.key, row]));
+    let duplicates = 0, conflicts = 0, addedJourneys = 0, addedVisits = 0, addedCertificates = 0, addedStories = 0;
+    const importJourneyIds = new Set();
+    for (const journey of backupData.journeys) {
+      const existing = byId.get(journey.id);
+      if (existing) { if (stable(existing) === stable(journey)) duplicates++; else conflicts++; }
+      else { addedJourneys++; importJourneyIds.add(journey.id); }
+    }
+    for (const visit of backupData.visits) {
+      if (!importJourneyIds.has(visit.journeyId)) continue;
+      const existing = visitByKey.get(visit.key);
+      if (existing) { if (stable(existing) === stable(visit)) duplicates++; else conflicts++; } else addedVisits++;
+    }
+    for (const certificate of backupData.certificates) {
+      if (!importJourneyIds.has(certificate.journeyId)) continue;
+      const existing = certById.get(certificate.journeyId);
+      if (existing) { if (stable(existing) === stable(certificate)) duplicates++; else conflicts++; } else addedCertificates++;
+    }
+    const storyDecisions = [];
+    let annualDecisions = [], annualSettingsDecision = null, annualClockDecision = null, annualHoldDecision = null, addedArchives = 0;
+    const markerAdditions = [];
+    if ([4,5,6].includes(backupData.version)) {
+      const annual = await annualRestoreDecisions(backupData, storyByKey, metaByKey);
+      annualDecisions = annual.decisions;
+      annualSettingsDecision = annual.settings;
+      annualClockDecision = annual.clock;
+      annualHoldDecision = annual.hold;
+      for (const marker of backupData.annualData.markers) {
+        const local = metaByKey.get(marker.key);
+        const opposing = metaByKey.get(`${marker.kind === 'annual-deleted' ? 'annual-recreated' : 'annual-deleted'}:${marker.year}`);
+        if (local && stable(local) !== stable(marker)) throw new Error(`本機 ${marker.year} 年刪除紀錄與備份不同，已停止還原。`);
+        if (opposing && !backupData.annualData.markers.some(row => row.key === opposing.key && stable(row) === stable(opposing))) throw new Error(`本機 ${marker.year} 年刪除狀態與備份不同，已停止還原。`);
+        if (!local) {
+          const existingStory = storyByKey.get(storyKey(marker.year));
+          const existingArchive = metaByKey.get(annualArchiveKey(marker.year));
+          if (marker.kind === 'annual-deleted' && (existingArchive || (existingStory && !systemBlankStory(existingStory)))) throw new Error(`本機 ${marker.year} 年已有資料，不能自動套用刪除紀錄。`);
+          markerAdditions.push({ row:marker, clearBlank: marker.kind === 'annual-deleted' && Boolean(existingStory) });
+        }
+      }
+      for (const decision of annualDecisions) {
+        if (decision.status === 'conflict') conflicts++;
+        else if (decision.status === 'duplicate') duplicates++;
+        else {
+          if (!decision.storyExists || decision.status === 'blank') addedStories++;
+          if (decision.hasArchive && !decision.archiveExists) addedArchives++;
+        }
+      }
+      for (const decision of [annualSettingsDecision, annualClockDecision, annualHoldDecision]) {
+        if (decision.status === 'duplicate') duplicates++;
+      }
+    } else {
+      for (const story of backupData.pilgrimageStories) {
+        const existing = storyByKey.get(story.key);
+        let status = 'add';
+        const deleted = metaByKey.get(`annual-deleted:${story.year}`);
+        const recreated = metaByKey.get(`annual-recreated:${story.year}`);
+        if (deleted || recreated) {
+          status = 'conflict';
+        } else if (metaByKey.has(annualArchiveKey(story.year)) || existing?.userUnsealed === true) {
+          // An older format cannot represent the related annual snapshot or
+          // unseal marker. Never replace that linked draft with its projection.
+          status = 'protected';
+        } else if (existing) {
+          if (systemBlankStory(existing)) status = 'blank';
+          else if (await sameStory(existing, story)) status = 'duplicate';
+          else status = 'conflict';
+        }
+        if (status === 'conflict' || status === 'protected') conflicts++;
+        else if (status === 'duplicate') duplicates++;
+        else addedStories++;
+        storyDecisions.push({ key: story.key, year: story.year, status, revision: existing?.revision || null, deleted: Boolean(deleted), recreated: Boolean(recreated), markerBaseline: stable(deleted || null), recreatedBaseline: stable(recreated || null), replaceSafe: status !== 'conflict' || (!existing?.stampTransform && await safeAnnualReplacement(existing, story, null, null)) });
+      }
+    }
     const localHasRecords = existingVisits.some(valid) || existingCerts.length > 0;
     const onlyBlankActive = existingJourneys.length === 1 && existingJourneys[0].status === 'active' && !localHasRecords;
-    return { backup: backupData, existingJourneyCount: existingJourneys.length, duplicates, conflicts, addedJourneys, addedVisits, addedCertificates, photoCount: backupData.visits.reduce((n, v) => n + (Array.isArray(v.photos) ? v.photos.length : 0), 0), allowRestoreActive: onlyBlankActive && backupData.journeys.some(j => j.status === 'active') };
+    const storyPhotoCount = backupData.pilgrimageStories.reduce((count, story) => count + Number(Boolean(story.departure?.photo)) + Number(Boolean(story.encounter?.photo)), 0);
+    return {
+      backup: backupData, storyDecisions, annualDecisions, annualSettingsDecision, annualClockDecision, annualHoldDecision, markerAdditions,
+      existingJourneyCount: existingJourneys.length,
+      v4Baseline: [4,5,6].includes(backupData.version) ? [journeyRows, existingVisits, existingCerts, metaRows.filter(annualMetaRow)] : null,
+      v4ActiveJourneyId: [4,5,6].includes(backupData.version) ? existingJourneys.find(journey => journey.status === 'active')?.id || null : null,
+      duplicates, conflicts, addedJourneys, addedVisits, addedCertificates, addedStories, addedArchives,
+      photoCount: backupData.visits.reduce((count, visit) => count + (Array.isArray(visit.photos) ? visit.photos.length : 0), 0),
+      storyPhotoCount, allowRestoreActive: onlyBlankActive && backupData.journeys.some(journey => journey.status === 'active')
+    };
   }
-  async function importBackup(preview, options = {}) { if (!preview?.backup) throw new Error('請先驗證備份檔。'); const data = preview.backup; const currentJourneys = await list(); const existingIds = new Set(currentJourneys.map(j => j.id)); const currentActive = currentJourneys.find(j => j.status === 'active'); const additions = data.journeys.filter(j => !existingIds.has(j.id)).map(j => { const row = clone(j); if (row.status === 'active' && (!options.restoreActive || !preview.allowRestoreActive)) { row.status = 'archived'; row.archivedAt = row.archivedAt || new Date().toISOString(); } return row; }); const ids = new Set(additions.map(j => j.id)); const visitRows = data.visits.filter(v => ids.has(v.journeyId)); const certRows = data.certificates.filter(c => ids.has(c.journeyId)); await tx(['journeys','journeyVisits','journeyCertificates'], 'readwrite', t => { const journeysStore = t.objectStore('journeys'), visitsStore = t.objectStore('journeyVisits'), certStore = t.objectStore('journeyCertificates'); if (options.restoreActive && preview.allowRestoreActive && currentActive) journeysStore.put({ ...currentActive, status: 'archived', archivedAt: new Date().toISOString() }); additions.forEach(j => journeysStore.add(j)); visitRows.forEach(v => visitsStore.add(v)); certRows.forEach(c => certStore.add(c)); }); return { journeys: additions.length, visits: visitRows.length, certificates: certRows.length, conflicts: preview.conflicts, duplicates: preview.duplicates };
+
+  async function importBackup(preview, options = {}) {
+    if (!preview?.backup) throw new Error('請先驗證備份檔。');
+    const data = preview.backup;
+    const annualTest = [4,5,6].includes(data.version);
+    if (annualTest && !(true)) throw new Error('年度測試備份還原尚未開放。');
+    const currentJourneys = await list();
+    const existingIds = new Set(currentJourneys.map(journey => journey.id));
+    const currentActive = currentJourneys.find(journey => journey.status === 'active');
+    const additions = data.journeys.filter(journey => !existingIds.has(journey.id)).map(journey => {
+      const row = clone(journey);
+      if (row.status === 'active' && (!options.restoreActive || !preview.allowRestoreActive)) { row.status = 'archived'; row.archivedAt = row.archivedAt || new Date().toISOString(); }
+      return row;
+    });
+    const ids = new Set(additions.map(journey => journey.id));
+    const visitRows = data.visits.filter(visit => ids.has(visit.journeyId));
+    const certRows = data.certificates.filter(certificate => ids.has(certificate.journeyId));
+    const decisions = new Map((preview.storyDecisions || []).map(item => [item.key, item]));
+    const approved = new Set(Array.isArray(options.replaceStoryKeys) ? options.replaceStoryKeys : []);
+    if ([...approved].some(key => decisions.get(key)?.status !== 'conflict' || !decisions.get(key)?.replaceSafe)) throw new Error('故事取代可能遺失未知欄位，已停止還原。');
+    const annualDecisions = new Map((preview.annualDecisions || []).map(item => [item.year, item]));
+    const approvedAnnualYears = new Set(Array.isArray(options.replaceAnnualYears) ? options.replaceAnnualYears : []);
+    if (annualTest && [...approvedAnnualYears].some(year => annualDecisions.get(year)?.status !== 'conflict' || !annualDecisions.get(year)?.replaceSafe)) throw new Error('年度取代可能遺失未知欄位，已停止還原。');
+    const storyRows = data.type === 'full' ? data.pilgrimageStories : [];
+    const annualStories = new Map(data.pilgrimageStories.map(story => [story.year, story]));
+    const annualArchives = new Map((data.annualData?.archives || []).map(archive => [archive.year, archive]));
+    let importedStories = 0, importedArchives = 0;
+    await tx(['journeys', 'journeyVisits', 'journeyCertificates', 'journeyMeta'], 'readwrite', t => {
+      const journeysStore = t.objectStore('journeys');
+      const visitsStore = t.objectStore('journeyVisits');
+      const certStore = t.objectStore('journeyCertificates');
+      const metaStore = t.objectStore('journeyMeta');
+      const clockRead = metaStore.get(ANNUAL_CLOCK_KEY);
+      let writesStarted = false;
+      const write = () => {
+        if (writesStarted) return;
+        const now = new Date();
+        const currentYear = window.mazuAnnualArchivePolicy?.taiwanYear(now);
+        if (clockRead.result && (!validStoryYear(clockRead.result.highestYear) || !currentYear || currentYear !== clockRead.result.highestYear)) throw new Error('裝置年度尚待確認，暫停還原。');
+        if (annualTest && data.annualData.clock && currentYear && data.annualData.clock.highestYear > currentYear) throw new Error('備份高水位超過裝置年度，暫停還原。');
+        writesStarted = true;
+        if (options.restoreActive && preview.allowRestoreActive && currentActive) {
+          journeysStore.put({ ...currentActive, status: 'archived', archivedAt: new Date().toISOString() });
+        }
+        additions.forEach(journey => journeysStore.add(journey));
+        visitRows.forEach(visit => visitsStore.add(visit));
+        certRows.forEach(certificate => certStore.add(certificate));
+        if (annualTest) {
+          for (const decision of annualDecisions.values()) {
+            const story = annualStories.get(decision.year);
+            const archive = annualArchives.get(decision.year) || null;
+            if (!story || Boolean(archive) !== decision.hasArchive) throw new Error('年度還原預覽與備份內容不一致。');
+            const replace = decision.status === 'conflict' && approvedAnnualYears.has(decision.year);
+            const restoreBlank = decision.status === 'blank';
+            const addStory = decision.status === 'add' && !decision.storyExists;
+            if (replace || restoreBlank || addStory) {
+              // Use the decoded raw row so fields this candidate does not own
+              // survive an explicit full-year replacement intact.
+              metaStore.put({ ...story, revision: newRevision() });
+              if (replace && decision.deleted) metaStore.delete(`annual-deleted:${decision.year}`);
+              importedStories++;
+            }
+            const addArchive = decision.hasArchive && decision.status === 'add' && !decision.archiveExists;
+            if (archive && (replace || restoreBlank || addArchive)) {
+              if (decision.archiveExists) metaStore.put(archive);
+              else metaStore.add(archive);
+              importedArchives++;
+            }
+          }
+          for (const item of preview.markerAdditions || []) {
+            if (item.clearBlank) metaStore.delete(storyKey(item.row.year));
+            metaStore.add(item.row);
+          }
+          if (preview.annualSettingsDecision?.status === 'add') metaStore.add(data.annualData.settings);
+          if (preview.annualClockDecision?.status === 'add') metaStore.add(data.annualData.clock);
+          if (preview.annualHoldDecision?.status === 'add') metaStore.add(data.annualData.baselineHold);
+          return;
+        }
+        storyRows.forEach(story => {
+          const decision = decisions.get(story.key);
+          if (!decision || decision.status === 'protected' || decision.status === 'duplicate' || (decision.status === 'conflict' && !approved.has(story.key))) return;
+          const read = metaStore.get(story.key);
+          const archiveRead = metaStore.get(annualArchiveKey(story.year));
+          const deletedRead = metaStore.get(`annual-deleted:${story.year}`);
+          const recreatedRead = metaStore.get(`annual-recreated:${story.year}`);
+          let remainingReads = 4;
+          const checkStory = () => {
+            if (--remainingReads) return;
+            const current = read.result;
+            if (archiveRead.result || stable(deletedRead.result || null) !== decision.markerBaseline || stable(recreatedRead.result || null) !== decision.recreatedBaseline || current?.userUnsealed === true) { t.abort(); return; }
+            // Recheck inside this transaction. A newly created system blank is
+            // safe; any changed personal record aborts the entire import.
+            const safe = (decision.status === 'add' && (!current || systemBlankStory(current))) ||
+              (decision.status === 'blank' && systemBlankStory(current) && current.revision === decision.revision) ||
+              (decision.status === 'conflict' && approved.has(story.key) && (current?.revision || null) === decision.revision);
+            if (!safe) { t.abort(); return; }
+            metaStore.put({ ...story, revision: newRevision() });
+            if (decision.deleted) metaStore.delete(`annual-deleted:${story.year}`);
+            importedStories++;
+          };
+          read.onsuccess = checkStory;
+          archiveRead.onsuccess = checkStory;
+          deletedRead.onsuccess = checkStory;
+          recreatedRead.onsuccess = checkStory;
+        });
+      };
+      if (!annualTest) { clockRead.onsuccess = () => { try { write(); } catch { t.abort(); } }; return; }
+
+      // Read all affected stores before queuing any write.  The transaction
+      // lock makes this an atomic confirmation-time recheck: another tab that
+      // changed data after preview either appears below and aborts this import,
+      // or waits until this complete transaction has finished.
+      const journeysRead = journeysStore.getAll();
+      const visitsRead = visitsStore.getAll();
+      const certsRead = certStore.getAll();
+      const metaRead = metaStore.getAll();
+      let remaining = 4;
+      const recheck = () => {
+        if (--remaining) return;
+        try {
+          if (!Array.isArray(preview.v4Baseline)) { t.abort(); return; }
+          const current = [journeysRead.result, visitsRead.result, certsRead.result, metaRead.result.filter(annualMetaRow)];
+          // Blob size/type alone cannot detect a same-size photo replacement.
+          // Keep the IDB transaction alive while comparing exact Blob bytes;
+          // only its request callback may queue the final writes.
+          let finished = false, unchanged = false;
+          Promise.all([recordComparable(current), recordComparable(preview.v4Baseline)])
+            .then(([now, baseline]) => { unchanged = stable(now) === stable(baseline); finished = true; })
+            .catch(() => { finished = true; });
+          const keepAlive = () => {
+            const request = metaStore.get('__mazu_restore_keepalive__');
+            request.onsuccess = () => {
+              if (!finished) { keepAlive(); return; }
+              if (!unchanged) { t.abort(); return; }
+              try { write(); } catch { t.abort(); }
+            };
+          };
+          keepAlive();
+        } catch { t.abort(); }
+      };
+      [journeysRead, visitsRead, certsRead, metaRead].forEach(read => { read.onsuccess = recheck; });
+    });
+    if (importedStories) window.dispatchEvent(new CustomEvent('mazu-pilgrimage-story-changed', { detail: { restored: true } }));
+    return { journeys: additions.length, visits: visitRows.length, certificates: certRows.length, stories: importedStories, archives: importedArchives, conflicts: preview.conflicts, duplicates: preview.duplicates };
   }
-  window.mazuJourneys = { open, initialize, list, active, visits, saveVisit, removeVisit, archiveAndCreate, deleteArchivedJourney, backup, inspectBackup, importBackup, saveCertificate, buildJourney };
+
+  window.mazuJourneys = {
+    open, initialize, list, active, visits, saveVisit, removeVisit, archiveAndCreate, deleteArchivedJourney,
+    backup, inspectBackup, importBackup, saveCertificate, buildJourney,
+    taiwanYear, getPilgrimageStory, ensurePilgrimageStory, listPilgrimageStories, savePilgrimageStorySide, deletePilgrimageStorySide
+  };
 })();

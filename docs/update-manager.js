@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const executingVersion = '1.7.13';
+  const executingVersion = '1.8.0';
   const localVersion = document.querySelector('meta[name="mazu-build-version"]')?.content || null;
   const localCache = document.querySelector('meta[name="mazu-build-cache"]')?.content || null;
   const state = { registration: null, version: null, controller: null, status: '正在確認版本資訊…', lastCheckAt: 0, promptedVersion: null, reloadRequested: false, checkInProgress: false, checkAgain: false, waitReady: false };
@@ -13,7 +13,18 @@
     const a = parse(candidate), b = parse(current);
     if (!a || !b) return false;
     for (let i = 1; i <= 3; i++) { const difference = Number(a[i]) - Number(b[i]); if (difference) return difference > 0; }
-    return Boolean(b[4] && !a[4]);
+    if (!a[4] || !b[4]) return Boolean(b[4] && !a[4]);
+    const x=a[4].split('.'), y=b[4].split('.');
+    for (let i=0; i<Math.max(x.length,y.length); i++) {
+      if (x[i] === undefined) return false;
+      if (y[i] === undefined) return true;
+      if (x[i] === y[i]) continue;
+      const xn=/^\d+$/.test(x[i]), yn=/^\d+$/.test(y[i]);
+      if (xn && yn) return BigInt(x[i]) > BigInt(y[i]);
+      if (xn !== yn) return !xn;
+      return x[i] > y[i];
+    }
+    return false;
   }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function render() {

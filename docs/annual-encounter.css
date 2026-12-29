@@ -1,0 +1,19 @@
+.annual-encounter { margin: 24px auto; padding: 20px; max-width: 560px; text-align: center; border: 1px solid #e3c99e; border-radius: 18px; background: #fffaf0; color: #69301e; }
+.annual-encounter select, .annual-encounter button, .encounter-dialog button { min-height: 44px; margin: 5px; padding: 8px 14px; border: 1px solid #a85a35; border-radius: 10px; background: #fff8e9; color: #6f261c; font-size: 1rem; cursor: pointer; }
+.annual-encounter button:disabled, .encounter-dialog button:disabled { opacity: .5; cursor: not-allowed; }
+.annual-encounter img, .annual-encounter canvas { display: block; width: min(100%, 310px); height: auto; margin: 12px auto; }
+.annual-encounter-story { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border-radius: 12px; padding: 14px; }
+.encounter-dialog { width: min(92vw, 460px); max-height: 90vh; overflow: auto; box-sizing: border-box; border: 2px solid #ad7445; border-radius: 18px; background: #fffaf0; color: #69301e; }
+.encounter-dialog::backdrop { background: #250e0bb3; }
+.encounter-dialog canvas { display: block; width: min(100%, 350px); height: auto; margin: auto; touch-action: none; border-radius: 50%; background: #ead8bd; }
+.encounter-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+[data-annual-year], [data-encounter-year] { min-height: 44px; padding: 8px 36px 8px 14px; border: 1px solid #a85a35; border-radius: 10px; background-color: #fff8e9; color: #6f261c; font: inherit; }
+#annualAlbumManagement { padding: 18px; border: 1px solid #ecd5c9; border-radius: 14px; background: #fffdf9; box-shadow: 0 4px 12px #673c2409; }
+#annualAlbumManagement [hidden] { display: none !important; }
+#annualAlbumManagement .annual-management-group { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid #ecd5c9; }
+#annualAlbumManagement h4, #annualAlbumManagement p { margin: 0; }
+#annualAlbumManagement label { display: grid; gap: 6px; font-weight: 700; }
+#annualAlbumManagement select, #annualAlbumManagement input, #annualAlbumManagement button { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px; border: 1px solid #a85a35; border-radius: 10px; font: inherit; }
+#annualAlbumManagement select, #annualAlbumManagement input { color: #6f261c; background: #fff8e9; }
+#annualAlbumManagement [data-uncertain-fields] { display: grid; gap: 10px; }
+#annualRollover button { min-height: 44px; margin: 5px 6px 5px 0; padding: 8px 14px; border: 1px solid #a85a35; border-radius: 10px; background: #fff8e9; color: #6f261c; font: inherit; }

@@ -10,6 +10,28 @@
   let readiness;
   let startPending = false;
   let displayedPositionValid = false;
+  let personalPhotoUrl = null;
+  let photoReadVersion = 0;
+  const defaultPhoto = './images/pilgrimage-journey.webp';
+  function applyPersonalPhoto() {
+    const image = document.querySelector('#assistantRoot .journey-trend-card > img');
+    if (!image) return;
+    image.src = personalPhotoUrl || defaultPhoto;
+    image.alt = personalPhotoUrl ? '我的啟程照片' : '旅人背著綠色背包走訪宮廟';
+  }
+  async function refreshPersonalPhoto() {
+    const version = ++photoReadVersion;
+    try {
+      await window.mazuJourneys.open();
+      const entry = await window.mazuJourneys.getPilgrimageStory(window.mazuJourneys.taiwanYear());
+      if (version !== photoReadVersion) return;
+      const next = entry?.departure?.photo ? URL.createObjectURL(entry.departure.photo) : null;
+      const previous = personalPhotoUrl;
+      personalPhotoUrl = next;
+      applyPersonalPhoto();
+      if (previous) URL.revokeObjectURL(previous);
+    } catch { /* Keep the last successfully displayed photo on storage errors. */ }
+  }
   const trendEngine = window.mazuTrendEngine?.createTrendEngine();
 
   const formatDistance = value => window.mazuGpsStateMachine?.formatDistance?.(value) || '等待有效定位';
@@ -79,6 +101,7 @@
     const wake = window.mazuWakeLock?.status();
     const wakeControl = s.touring ? `<p class="assistant-wake"><strong>巡禮螢幕常亮</strong><br><small>保持畫面開啟，可能增加耗電。停止巡禮後自動解除。</small><br><button type="button" class="secondary-action" data-assistant-wake aria-pressed="${wake?.userEnabled ? 'true' : 'false'}">${wake?.userEnabled ? '關閉巡禮螢幕常亮' : '開啟巡禮螢幕常亮'}</button><br><small>${escape(wake?.message || '正在準備螢幕常亮功能。')}</small></p>` : '';
     root.innerHTML = `<article class="card assistant-card assistant-intro"><h3><img src="./images/flag.jpg" alt="" width="28" height="28"> 智慧朝聖之路</h3><p id="assistantClock" class="assistant-clock">${escape(taiwanClock())}</p><p>${s.touring ? '巡禮進行中' : '尚未開始巡禮'}｜<span id="assistantElapsed">本次巡禮時間：${duration(s.elapsedMs)}</span></p><button type="button" class="assistant-primary" data-assistant-start ${s.touring ? 'disabled' : ''}>開始巡禮</button><button type="button" class="assistant-stop" data-assistant-stop ${s.touring ? '' : 'disabled'}>結束巡禮</button><p id="assistantReadySummary">尚未開始巡禮，等待啟動</p>${lastError ? `<p class="assistant-error">${escape(lastError)}</p>` : ''}</article><article class="card assistant-card destination-dashboard"><h3>我的巡禮目的地</h3><div class="destination-name"><span aria-hidden="true">⛩️</span><strong class="assistant-target">${target ? escape(target.name) : '等待有效定位'}</strong></div><div class="distance-panel"><span>距離目的地</span><strong class="assistant-distance ${distanceParts ? '' : 'distance-waiting'}">${distanceParts ? `<span class="distance-value">${escape(distanceParts[1])}</span><span class="distance-unit">${distanceParts[2]}</span>` : escape(formattedDistance)}</strong><small>直線距離</small></div><div class="journey-trend-card trend-${currentTrend}"><img src="./images/pilgrimage-journey.webp" alt="旅人背著綠色背包走訪宮廟"><div class="journey-trend-content"><h4>智慧移動趨勢</h4><div class="assistant-trend">${trendPresentation(currentTrend)}</div><p>${trendDescriptions[currentTrend]}</p><p class="muted">趨勢圖示代表距離變化，非道路方向。</p></div></div><p class="destination-gps"><strong>${gpsDescription}</strong><br>GPS：${Number.isFinite(accuracy) ? `水平精度 ${Math.round(accuracy)}m` : '尚未取得'}｜${age === null ? '尚未更新' : `${age} 秒前更新`}</p><label>目的地模式 <select id="assistantDestination"><option value="auto">自動選擇最近宮廟</option><option value="locked">手動指定目的地</option></select></label><label>指定宮廟 <select id="assistantTemple">${options}</select></label><button type="button" class="secondary-action" data-assistant-select>指定目的地</button><div class="actions"><a ${target && Number.isFinite(distance) ? `href="${map}" target="_blank" rel="noopener noreferrer"` : 'aria-disabled="true"'}>🚶 步行導航</a><button type="button" data-checkin="${escape(target?.id || '')}" ${target && Number.isFinite(distance) && distance <= s.rules.checkinRadius && s.journey?.status === 'active' ? '' : 'disabled'}>📷 拍照打卡</button></div><p class="muted">${!target || !Number.isFinite(distance) ? '等待有效定位，無法打卡。' : s.journey?.status !== 'active' ? '目前旅程為唯讀，無法打卡。' : distance > s.rules.checkinRadius ? '距離須在 50 公尺內才能打卡。' : '可進入拍照打卡，儲存時將再次驗證定位。'}</p></article><article class="card assistant-card"><h3>最近三間宮廟</h3><ol>${nearby}</ol></article><article class="card assistant-card"><h3>智慧巡禮就緒狀態</h3><div id="formalReadiness"></div>${wakeControl}</article><article class="card assistant-card"><h3>今日巡禮成果</h3><div class="assistant-results"><div><b>${todayCount}</b>今日有效打卡站</div><div><b>${newStamps}</b>今日新增印章</div><div><b id="assistantElapsedResult">${duration(s.elapsedMs)}</b>本次巡禮時間</div><div><b>${officialProgress}／${s.temples.length}</b>累積正式進度</div></div><p>今日打卡時間：${escape(todayTimes)}</p></article>`;
+    applyPersonalPhoto();
     const readinessHost = document.getElementById('formalReadiness');
     if (readinessHost && window.mazuReadiness) {
       readiness = window.mazuReadiness.create({ id:'formalReadinessCard', owner:'formal', getPosition:() => lastError ? null : state()?.lastPosition, getRules:() => state()?.rules, isActive:() => Boolean(state()?.touring) });
@@ -103,7 +126,10 @@
   });
   document.addEventListener('mazu-audio-status', () => readiness?.refresh());
   document.addEventListener('mazu-audio-settings', () => readiness?.refresh());
-  window.addEventListener('mazu-panel-change', event => { if (event.detail?.id === 'assistant') render(); });
+  window.addEventListener('mazu-panel-change', event => { if (event.detail?.id === 'assistant') { render(); refreshPersonalPhoto(); } });
+  window.addEventListener('mazu-pilgrimage-story-changed', refreshPersonalPhoto);
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshPersonalPhoto(); });
+  window.addEventListener('pagehide', () => { photoReadVersion++; if (personalPhotoUrl) URL.revokeObjectURL(personalPhotoUrl); personalPhotoUrl = null; });
   document.addEventListener('click', async event => {
     if (event.target.closest('[data-assistant-start]')) {
       if (startPending || state()?.touring) return;

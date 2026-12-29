@@ -1,15 +1,26 @@
-const CACHE = "mazu-checkin-v83";
-const BUILD_VERSION = "1.7.13";
-const CORE_HASHES = {"./index.html":"8730a6cb68e7d5968f010360d8150225f317f05eefa5fe5af8db8fe942f9f4fb","./update-manager.js":"6c2396e5ba0f7dba39f0a8b52cd1260008ebccdb8d57c47516f7e4e423c2a0c5","./pilgrimage.js":"d38b3c355093037e8d012c62bbe935572c4aa113f1169ad9c4e49e525b4c0038","./journey.css":"a5cde03f87dcba7a1b94e9ed195fbc1c209f0beb3abc125b74596fce08865ed2"};
+const CACHE = "mazu-checkin-v84";
+const BUILD_VERSION = "1.8.0";
+const CORE_HASHES = {"./index.html":"5f9c82504a99af3a6df919a80bb0270339eb73a7753853fd4bc5b58f5c21a516","./update-manager.js":"794d70bfb95085dfce26a18f2c88239e4481147f9cbf2695cb83ad3c3e58f970","./pilgrimage.js":"d38b3c355093037e8d012c62bbe935572c4aa113f1169ad9c4e49e525b4c0038","./journey.css":"a5cde03f87dcba7a1b94e9ed195fbc1c209f0beb3abc125b74596fce08865ed2","./pilgrimage-assistant.js":"3c3cf6184a332a465aa10e3f650d95758c699ee6b64e638c0f4f139c67021b53","./journey-store.js":"a8cd23565a6a8e68e74d134ccaa94fda83cff9c124a7e3ecd09f712f3fcb488e","./journey-ui.js":"393f9bf7cf40ab5a6acdf978629126f3d76f52ac592848439729c592fe28eb9e","./pilgrimage-story.js":"9ee89ea529d9dd88db976b366b4d248fd8ff83bbf2284af43f7b2cc7c02f2dc6","./annual-archive-policy.js":"87d40b0685d6b25a15546b57b853818175954a7ddb470b593ce51b0b3e7472d3","./annual-archive-store.js":"09d2424d777378ae27b88534d1734424ca1019ead891543bb6b3bdabc8021bdc","./annual-archive-lifecycle.js":"9e4e950b361aafb6b68c0cfe8290c92c05e7c64ac19901ea3583415f9a02b0fc","./annual-backup-codec.js":"ad0f5fa0fcbee6b635d8210f14a7e57941aa39b7288c57f36092b2e7701c8bb5","./annual-encounter.js":"fb237f4f4f3c191106fb33383bfe960cd1e6db284f3fd3d1c3cc2c8e676d6ec4","./annual-encounter.css":"c95f88ed56f8aedc91da47561edb83f3a3fc6f6bc5b93af2c6eabb31c3426664","./passport.js":"e7113905c2cf245b7e0567f49a78f5dbf3eb547fa0de341d722f04eba6aa46f1","./pilgrimage-story.css":"f2298af6e3746817288c9768200bedb2f810da448ebd1e36999e6018b1da80e0"};
 const ASSETS = [
   "./",
   "./index.html",
+  "./annual-archive-policy.js",
+  "./annual-backup-codec.js",
+  "./annual-archive-store.js",
+  "./annual-archive-lifecycle.js",
   "./journey-store.js",
   "./journey-ui.js",
   "./journey.css",
   "./backup.css",
   "./experience.css",
   "./experience.js",
+  "./pilgrimage-story.css",
+  "./pilgrimage-story.js",
+  "./annual-encounter.css",
+  "./annual-encounter.js",
+  "./assets/pilgrimage-story/pilgrimage-story-template.webp",
+  "./assets/pilgrimage-story/encounter-stamp-locked.webp",
+  "./assets/pilgrimage-story/encounter-stamp-frame.webp",
   "./pilgrimage.js",
   "./update-manager.js",
   "./passport.js",
