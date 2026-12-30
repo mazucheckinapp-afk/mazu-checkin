@@ -17,7 +17,7 @@
       if (!imageType(value.type) || value.size <= 0 || value.size > 12 * 1024 * 1024) throw new Error('年度快照含有無法安全備份的照片。');
       return { t: 'image', v: await blobToData(value) };
     }
-    if (Array.isArray(value)) return { t: 'array', v: await Promise.all(value.map(item => encode(item, depth + 1))) };
+    if (Array.isArray(value)) { const result=[]; for(const item of value)result.push(await encode(item,depth+1)); return {t:'array',v:result}; }
     if (object(value) && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
       const entries = [];
       for (const key of Object.keys(value).sort()) entries.push([key, await encode(value[key], depth + 1)]);
@@ -34,7 +34,7 @@
       if (!imageType(blob.type) || !blob.size || blob.size > 12 * 1024 * 1024) throw new Error('年度快照照片格式不正確。');
       return blob;
     }
-    if (node.t === 'array' && Array.isArray(node.v)) return Promise.all(node.v.map(item => decode(item, depth + 1)));
+    if (node.t === 'array' && Array.isArray(node.v)) { const result=[]; for(const item of node.v)result.push(await decode(item,depth+1)); return result; }
     if (node.t === 'object' && Array.isArray(node.v)) {
       const result = Object.create(null), seen = new Set();
       for (const entry of node.v) {
@@ -47,7 +47,8 @@
   }
   function validateRow(row) {
     if (!object(row) || !isYear(row.year) || row.key !== `annual-archive:${row.year}` || row.kind !== 'annual-archive' || row.schemaVersion !== 1 || !['archived','unsealed'].includes(row.status)) throw new Error('年度快照資料格式不正確。');
-    if (!object(row.story) || !object(row.story.departure) || !object(row.story.encounter) || !(row.story.departure.photo instanceof Blob) || !(row.story.encounter.photo instanceof Blob) || !Array.isArray(row.visits) || !Array.isArray(row.formalTempleIds) || !Array.isArray(row.lifetimeAchievements)) throw new Error('年度快照內容不完整。');
+    const validSide = side => side === null || (object(side) && Object.prototype.hasOwnProperty.call(side, 'photo') && (side.photo === null || (side.photo instanceof Blob && imageType(side.photo.type) && side.photo.size > 0 && side.photo.size <= 12 * 1024 * 1024)));
+    if (!object(row.story) || !Object.prototype.hasOwnProperty.call(row.story, 'departure') || !Object.prototype.hasOwnProperty.call(row.story, 'encounter') || !validSide(row.story.departure) || !validSide(row.story.encounter) || !Array.isArray(row.visits) || !Array.isArray(row.formalTempleIds) || !Array.isArray(row.lifetimeAchievements)) throw new Error('年度快照內容不完整。');
     if (typeof row.firstArchivedAt !== 'string' || !Number.isFinite(Date.parse(row.firstArchivedAt)) || typeof row.lastArchivedAt !== 'string' || !Number.isFinite(Date.parse(row.lastArchivedAt)) || !['manual','auto'].includes(row.archiveMethod)) throw new Error('年度快照封存資訊不正確。');
     return row;
   }

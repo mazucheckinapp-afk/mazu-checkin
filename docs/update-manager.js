@@ -1,9 +1,23 @@
 (() => {
   'use strict';
-  const executingVersion = '1.8.0';
+  const executingVersion = '1.8.1';
   const localVersion = document.querySelector('meta[name="mazu-build-version"]')?.content || null;
   const localCache = document.querySelector('meta[name="mazu-build-cache"]')?.content || null;
   const state = { registration: null, version: null, controller: null, status: '正在確認版本資訊…', lastCheckAt: 0, promptedVersion: null, reloadRequested: false, checkInProgress: false, checkAgain: false, waitReady: false };
+  let activeWrites=0;
+  if (typeof IDBDatabase !== 'undefined') {
+    const originalTransaction=IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction=function(...args) {
+      const transaction=originalTransaction.apply(this,args);
+      if(transaction.mode==='readwrite'||transaction.mode==='versionchange') {
+        activeWrites++;
+        const finished=()=>{ activeWrites=Math.max(0,activeWrites-1); };
+        transaction.addEventListener('complete',finished,{once:true});
+        transaction.addEventListener('abort',finished,{once:true});
+      }
+      return transaction;
+    };
+  }
   const promptKey = 'mazu-update-prompted-v1';
   const promptIdentity = version => JSON.stringify([version.version, version.cacheVersion]);
   function rememberedPrompt() { try { return sessionStorage.getItem(promptKey); } catch { return null; } }
@@ -34,7 +48,7 @@
     document.dispatchEvent(new CustomEvent('mazu-update-status', {detail:{...state}}));
   }
   function status(value) { state.status = value; render(); }
-  function isBusy() { return Boolean(document.getElementById('modal')?.open || [...document.querySelectorAll('input[type=file]')].some(input => input.files?.length)); }
+  function isBusy() { return Boolean(activeWrites || window.mazuJourneyUIBusy?.() || window.mazuStoryBusy?.() || window.mazuAnnualLifecycleBusy?.() || window.mazuPilgrimage?.getState?.().touring || document.querySelector('dialog[open]:not(#updateModal)') || [...document.querySelectorAll('input[type=file]')].some(input => input.files?.length)); }
   function aboutHtml() {
     return `<h3>媽祖智慧打卡</h3><p>《媽祖智慧打卡》是學生專題，參考大甲媽祖遶境行程規劃平日文化巡禮，並非鎮瀾宮或其他宮廟推出的官方服務。</p><p>本系統以手機 PWA 方式提供宮廟探索、個人巡禮紀錄、拍照打卡與數位巡禮紀念章功能，可從瀏覽器安裝至手機主畫面使用。</p><h3>目前版本</h3><p>目前執行版本：<span id="updateLocal">${esc(localVersion ? `V${localVersion}` : '尚未確認')}</span><br>最新發布版本：<span id="updateRemote">${esc(state.version ? `V${state.version.version}` : '尚未確認')}</span><br>控制中的 Service Worker：<span id="updateController">${esc(state.controller ? `V${state.controller.version}（${state.controller.cache}）` : '尚未確認')}</span><br>更新日期：${esc(state.version?.updatedAt || '—')}</p><p>本系統持續開發中，宮廟專屬數位巡禮紀念章將陸續更新。部分宮廟定位資料仍待驗證，實際遶境路線請以主辦單位公告為準。</p><p id="updateStatus" role="status">${esc(state.status)}</p><button type="button" data-check-update>檢查是否有新版本</button> <button type="button" data-apply-update data-about-apply ${state.waitReady ? '' : 'hidden'}>立即更新</button><h3>開發原則</h3><p>保留既有美術、導覽與宮廟站點，採用本機優先的資料保存方式；不需下載 App，也不提供 App Store 或 Google Play 上架版本。</p>`;
   }
@@ -84,11 +98,12 @@
     registration.addEventListener('updatefound', () => watch(registration.installing)); watch(registration.installing);
   }
   async function applyUpdate() {
-    if (isBusy()) return status('請先完成或取消拍照及心得操作，再進行更新。');
+    if (isBusy()) return status('請先結束巡禮並完成或取消正在進行的操作，再進行更新。');
     const worker=state.registration?.waiting;
     if (!worker || !state.waitReady) return status('更新尚未完成，請稍後重試');
     const pending=await queryWorker(worker,'GET_VERSION');
     if (!pending?.coreComplete || pending.version!==state.version?.version || pending.cache!==state.version?.cacheVersion) return status('更新尚未完成，請稍後重試');
+    if (isBusy()) return status('請先結束巡禮並完成或取消正在進行的操作，再進行更新。');
     status('正在套用更新'); state.reloadRequested=true;
     const result=await queryWorker(worker,'SKIP_WAITING');
     if (!result?.accepted) { state.reloadRequested=false; status(result?.reason==='multiple-windows' ? '請先儲存資料並關閉其他開啟的頁面，再重新檢查。' : '更新尚未完成，請稍後重試'); }

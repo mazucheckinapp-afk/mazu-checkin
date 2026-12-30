@@ -1,10 +1,14 @@
 (() => {
   const key = 'mazu-audio-settings-v1';
   const sounds = ['01-peace-bell','02-mazu-blessing','03-culture-walk','04-happy-trip','05-wind-chimes','06-clear-alert'];
-  let settings = { sound:'06-clear-alert', volume:50, muted:false };
+  const defaults = { sound:'06-clear-alert', volume:50, muted:false };
+  let settings = {...defaults};
   let audio = null, token = 0, running = false, resolvePlayback = null, initialized = false, hasSuccessfulPlayback = false, lastResult = 'not-initialized', lastError = '';
   try { settings = { ...settings, ...JSON.parse(localStorage.getItem(key) || '{}') }; } catch {}
-  const save = () => localStorage.setItem(key, JSON.stringify(settings));
+  let personalReady=null, pending=Promise.resolve();
+  async function refreshPersonal(){const values=await window.mazuJourneys.getPersonalSettings();const raw=values[key];settings={...defaults};if(raw){try{settings={...defaults,...JSON.parse(raw)}}catch{}}if(audio)audio.volume=settings.muted?0:settings.volume/100;document.dispatchEvent(new CustomEvent('mazu-audio-settings',{detail:settings}));}
+  personalReady=refreshPersonal().catch(()=>{});
+  window.addEventListener('mazu-personal-settings-changed',()=>refreshPersonal().catch(()=>{}));
   const name = () => ({ '01-peace-bell':'平安鐘聲','02-mazu-blessing':'媽祖祝福','03-culture-walk':'文化巡禮','04-happy-trip':'歡樂旅程','05-wind-chimes':'悠揚風鈴','06-clear-alert':'清脆提醒' }[settings.sound] || settings.sound);
   const status = () => ({ settings:{...settings}, initialized, running, hasSuccessfulPlayback, lastResult, lastError, name:name() });
   const notify = () => document.dispatchEvent(new CustomEvent('mazu-audio-status',{detail:status()}));
@@ -12,7 +16,7 @@
   const get = () => { audio ||= new Audio(); audio.src=`./audio/${settings.sound}.mp3`; audio.volume=settings.muted?0:settings.volume/100; return audio; };
   const initialize = () => { const a=get(); a.load?.(); initialized=true; lastError=''; if(lastResult==='not-initialized') lastResult='initialized'; notify(); return true; };
   const play = async (count=1) => { initialize(); stop(); if(settings.muted || settings.volume===0){lastResult='muted';notify();return false;} const id=++token; running=true; lastResult='playing'; const a=get(); notify(); try { for(let i=0;i<count && id===token;i++){ a.currentTime=0; await a.play(); hasSuccessfulPlayback=true; lastResult='playing'; notify(); document.dispatchEvent(new CustomEvent('mazu-audio-play',{detail:{cycle:i+1,count,sound:settings.sound,volume:a.volume}})); const ended=await new Promise(resolve=>{resolvePlayback=resolve;a.onended=()=>resolve('ended');a.onerror=()=>resolve('error');}); resolvePlayback=null; lastResult=ended; document.dispatchEvent(new CustomEvent('mazu-audio-ended',{detail:{cycle:i+1,count,sound:settings.sound,result:ended}})); } return id===token; } catch(error) { lastResult='error'; lastError=error?.message || '瀏覽器拒絕播放'; throw error; } finally { running=false; document.dispatchEvent(new CustomEvent('mazu-audio-state',{detail:{running:false}})); notify(); } };
-  const set = value => { settings={...settings,...value}; save(); if(audio) audio.volume=settings.muted?0:settings.volume/100; document.dispatchEvent(new CustomEvent('mazu-audio-settings',{detail:settings})); notify(); };
+  const set = value => { pending=pending.then(async()=>{await personalReady;const current=await window.mazuJourneys.getPersonalSettings(),raw=current[key]??null;let previous={...settings};try{if(raw)previous={...previous,...JSON.parse(raw)}}catch{}const next={...previous,...value};await window.mazuJourneys.setPersonalSetting(key,JSON.stringify(next),raw);settings=next;if(audio)audio.volume=settings.muted?0:settings.volume/100;document.dispatchEvent(new CustomEvent('mazu-audio-settings',{detail:settings}));notify()}).catch(()=>{alert('音效設定未能保存，請重試。')});return pending; };
   window.mazuAudio = { sounds, get settings(){return {...settings};}, status, initialize, set, playPreview:()=>play(1), playArrival:()=>play(10), stop };
   window.addEventListener('load', () => {
     const guide = document.getElementById('guide'); if (!guide) return;

@@ -18,6 +18,7 @@
   const deletionPreviews = new WeakMap();
   const rolloverPreviews = new WeakMap();
   const visitYearPreviews = new WeakMap();
+  const archivePreviews = new WeakMap();
   const clockNow = () => new Date();
   const dayKey = value => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(value);
   const unknown = (value, allowed) => Boolean(value && typeof value === 'object' && Object.keys(value).some(key => !allowed.includes(key)));
@@ -26,7 +27,9 @@
     if (!snapshot?.story || unknown(snapshot.story, sides) || !Array.isArray(snapshot.visits) || !Array.isArray(snapshot.lifetimeAchievements)) return true;
     for (const side of sides) {
       const row = snapshot.story[side];
-      if (!row || typeof row !== 'object' || Array.isArray(row) || !validImage(row.photo) || unknown(row, ['photo', 'mood', 'reflection', 'transform', 'updatedAt']) || unknown(row.transform, ['x', 'y', 'scale'])) return true;
+      if (row === null) continue;
+      if (!row || typeof row !== 'object' || Array.isArray(row) || !Object.prototype.hasOwnProperty.call(row,'photo') || (row.photo !== null && !validImage(row.photo)) || unknown(row, ['photo', 'mood', 'reflection', 'transform', 'updatedAt', 'assistantTransform']) || unknown(row.transform, ['x', 'y', 'scale'])) return true;
+      if (Object.prototype.hasOwnProperty.call(row,'assistantTransform') && (side!=='departure' || !validStampTransform(row.assistantTransform))) return true;
     }
     if (unknown(snapshot.stampTransform, ['x', 'y', 'scale'])) return true;
     if (snapshot.visits.some(row => !row || typeof row !== 'object' || Array.isArray(row) || !Array.isArray(row.photos) || row.photos.some(photo => !validImage(photo)) || unknown(row, ['key', 'journeyId', 'templeId', 'id', 'photos', 'reflection', 'time', 'verified', 'deleted', 'migratedFrom','annualTimeUncertain','annualAssignedYear']))) return true;
@@ -38,6 +41,59 @@
     Number.isFinite(value.x) && value.x >= -80 && value.x <= 80 &&
     Number.isFinite(value.y) && value.y >= -80 && value.y <= 80 &&
     Number.isFinite(value.scale) && value.scale >= 0.01 && value.scale <= 4);
+
+  async function validateOptionalPhotos(story) {
+    for (const side of ['departure','encounter']) {
+      const data = story?.[side];
+      if (data === null) continue;
+      if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.prototype.hasOwnProperty.call(data,'photo')) throw new Error('年度照片資料不完整。');
+      if (data.photo === null) continue;
+      if (!validImage(data.photo) || data.photo.size > 12 * 1024 * 1024) throw new Error('年度照片無效，未封存。');
+      try {
+        if (typeof createImageBitmap === 'function') { const image = await createImageBitmap(data.photo); if (!image.width || !image.height) throw new Error(); image.close(); }
+        else await new Promise((resolve,reject) => { const url=URL.createObjectURL(data.photo), image=new Image(); image.onload=()=>{URL.revokeObjectURL(url);image.naturalWidth&&image.naturalHeight?resolve():reject()}; image.onerror=()=>{URL.revokeObjectURL(url);reject()};image.src=url; });
+      } catch { throw new Error('年度照片無法解碼，未封存。'); }
+    }
+  }
+  async function prepareArtwork(records, years) {
+    const codec=window.mazuFixedAssetCodec;
+    if (!codec) throw new Error('固定素材模組尚未載入，未封存。');
+    const bundle=await codec.decode(await codec.encode());
+    const rows=records.journeyMeta, byKey=new Map(rows.map(row=>[row.key,row]));
+    const setKey=`fixed-asset-set:${bundle.assetSetVersion}`;
+    const set={key:setKey,kind:'fixed-asset-set',schemaVersion:1,version:bundle.assetSetVersion,refs:bundle.refs};
+    const blobs=Object.entries(bundle.blobs).map(([hash,blob])=>({key:`fixed-asset-blob:${hash}`,kind:'fixed-asset-blob',schemaVersion:1,hash,blob}));
+    for (const expected of [set,...blobs]) {
+      const existing=byKey.get(expected.key);
+      if (existing && JSON.stringify(await deletionComparable(existing))!==JSON.stringify(await deletionComparable(expected))) throw new Error('固定素材資料不一致，未封存。');
+    }
+    for (const year of years) {
+      const ref=byKey.get(`annual-artwork:${year}`), snapshot=byKey.get(PREFIX+year);
+      if (ref && (!snapshot || ref.kind!=='annual-artwork' || ref.schemaVersion!==1 || ref.year!==year || typeof ref.version!=='string' || !/^sha256:[a-f0-9]{64}$/.test(ref.version) || unknown(ref,['key','kind','schemaVersion','year','version']))) throw new Error('年度素材引用不一致，未封存。');
+      if (snapshot && Object.prototype.hasOwnProperty.call(snapshot,'artworkVersion') && (!ref || snapshot.artworkVersion!==ref.version)) throw new Error('年度快照與素材引用不一致，未封存。');
+      if (ref) { const old=byKey.get(`fixed-asset-set:${ref.version}`); if (!old || old.kind!=='fixed-asset-set' || old.version!==ref.version || !old.refs || Object.values(old.refs).some(hash=>!byKey.has(`fixed-asset-blob:${hash}`))) throw new Error('舊年度素材不完整，未重新封存。'); }
+    }
+    return {set,blobs};
+  }
+  function writeArtwork(meta, rows, artwork, years) {
+    const existing=new Set(rows.map(row=>row.key));
+    for (const row of [artwork.set,...artwork.blobs]) if (!existing.has(row.key)) { meta.add(row); existing.add(row.key); }
+    for (const year of years) meta.put({key:`annual-artwork:${year}`,kind:'annual-artwork',schemaVersion:1,year,version:artwork.set.version});
+  }
+  async function prepareArchive(year, options = {}) {
+    if (!validYear(year)) throw new Error('年度不正確。');
+    const database = await window.mazuJourneys.open(), names=['journeyMeta','journeyVisits','journeys'];
+    const records = await new Promise((resolve,reject)=>{const t=database.transaction(names,'readonly'), reads=names.map(name=>t.objectStore(name).getAll());t.oncomplete=()=>resolve(Object.fromEntries(names.map((name,i)=>[name,reads[i].result])));t.onabort=()=>reject(t.error||new Error('年度資料讀取失敗。'));});
+    const story=records.journeyMeta.find(row=>row.key===STORY_PREFIX+year);
+    if (!story || story.kind!=='pilgrimage-story' || story.year!==year) throw new Error('找不到年度紀錄。');
+    await validateOptionalPhotos(story);
+    const artwork=await prepareArtwork(records,[year]);
+    const expected=JSON.stringify(await deletionComparable(records));
+    const preview={year};
+    const now=clockNow();
+    archivePreviews.set(preview,{year,artwork,expected,date:dayKey(now),wallTime:now.getTime(),monotonicTime:performance.now()});
+    return preview;
+  }
 
   // The editor reuses the existing annual encounter Blob. It never writes a
   // snapshot; a revision check rejects changes since the editor was opened.
@@ -91,6 +147,24 @@
       transaction.onerror = () => {};
     });
   }
+  async function getAssistantDraft(year) {
+    if (!editingTestGate() || !validYear(year)) throw new Error('年度構圖尚未開放。');
+    const db=await window.mazuJourneys.open();
+    return new Promise((resolve,reject)=>{const t=db.transaction('journeyMeta','readonly'),s=t.objectStore('journeyMeta'),story=s.get(STORY_PREFIX+year),archive=s.get(PREFIX+year),deleted=s.get(`annual-deleted:${year}`),clock=s.get(CLOCK_KEY);let value,reason='';
+      clock.onsuccess=()=>{const row=story.result,snapshot=archive.result;
+        if(deleted.result!==undefined || !row || row.year!==year || row.kind!=='pilgrimage-story' || (row.status!=null && row.status!=='draft') || !validImage(row.departure?.photo) || typeof row.revision!=='string' || !row.revision || !clock.result || clock.result.highestYear!==year || POLICY().taiwanYear(clockNow())!==year || (snapshot && (snapshot.status!=='unsealed'||row.userUnsealed!==true)) || (!snapshot && row.userUnsealed===true) || (Object.prototype.hasOwnProperty.call(row.departure,'assistantTransform') && !validStampTransform(row.departure.assistantTransform))) { reason='年度資料尚未確認或已封存，請先確認年度並解除封存。';return; }
+        value={year,revision:row.revision,photo:row.departure.photo,transform:row.departure.assistantTransform||{x:0,y:0,scale:1}};
+      };t.oncomplete=()=>reason?reject(new Error(reason)):resolve(value);t.onabort=()=>reject(t.error||new Error('年度資料讀取失敗。'));
+    });
+  }
+  async function saveAssistantTransform(year, transform, expectedRevision) {
+    if(!editingTestGate()||!validYear(year)||!validStampTransform(transform)||typeof expectedRevision!=='string'||!expectedRevision)throw new Error('巡禮助手構圖不正確。');
+    const db=await window.mazuJourneys.open();
+    await new Promise((resolve,reject)=>{const t=db.transaction('journeyMeta','readwrite'),s=t.objectStore('journeyMeta'),story=s.get(STORY_PREFIX+year),archive=s.get(PREFIX+year),deleted=s.get(`annual-deleted:${year}`),clock=s.get(CLOCK_KEY);let reason='';
+      clock.onsuccess=()=>{const row=story.result,snapshot=archive.result;if(deleted.result!==undefined||!row||row.year!==year||row.kind!=='pilgrimage-story'||row.revision!==expectedRevision||(row.status!=null&&row.status!=='draft')||!validImage(row.departure?.photo)||!clock.result||clock.result.highestYear!==year||POLICY().taiwanYear(clockNow())!==year||(snapshot&&(snapshot.status!=='unsealed'||row.userUnsealed!==true))||(!snapshot&&row.userUnsealed===true)||(Object.prototype.hasOwnProperty.call(row.departure,'assistantTransform')&&!validStampTransform(row.departure.assistantTransform))){reason='年度資料已變更或無法安全編輯，原資料保持不變。';t.abort();return} s.put({...row,departure:{...row.departure,assistantTransform:{...transform}},updatedAt:new Date().toISOString(),revision:crypto.randomUUID()})};
+      t.oncomplete=resolve;t.onabort=()=>reject(t.error||new Error(reason||'構圖儲存失敗，原資料保持不變。'));t.onerror=()=>{};
+    });window.dispatchEvent(new CustomEvent('mazu-pilgrimage-story-changed',{detail:{year,annualChanged:true}}));
+  }
 
   // Both manual and automatic callers use the same transaction. The snapshot
   // and source story are read inside its lock, together with formal visits.
@@ -103,6 +177,10 @@
     const timestamp = options.now == null ? new Date() : new Date(options.now);
     const currentYear = policy.taiwanYear(timestamp);
     if (!currentYear || year > currentYear || (options.method === 'auto' && year >= currentYear)) throw new Error('時間或封存年度不正確。');
+    const preview = options.preview || await prepareArchive(year, options);
+    const approved = archivePreviews.get(preview);
+    if (!approved || approved.year !== year) throw new Error('年度確認已失效，請重新確認。');
+    archivePreviews.delete(preview);
     const database = await window.mazuJourneys.open();
     return new Promise((resolve, reject) => {
       const transaction = database.transaction(['journeyMeta', 'journeyVisits', 'journeys'], 'readwrite');
@@ -115,14 +193,23 @@
       const readClock = meta.get(CLOCK_KEY);
       const readDeleted = meta.get(`annual-deleted:${year}`);
       const readHold = meta.get(BASELINE_HOLD_KEY);
+      const allMeta = meta.getAll();
       let result;
       let reason = '';
-      let remaining = 8;
+      let remaining = 9;
       const ready = () => {
         if (--remaining) return;
+        const records={journeyMeta:allMeta.result,journeyVisits:readVisits.result,journeys:readJourneys.result};
+        let finished=false, identical=false;
+        deletionComparable(records).then(value=>{identical=JSON.stringify(value)===approved.expected;finished=true}).catch(()=>{finished=true});
+        const tick=()=>{const keep=meta.get('__archive_keepalive__');keep.onsuccess=()=>{if(!finished)return tick();const now=clockNow(),drift=Math.abs((now.getTime()-approved.wallTime)-(performance.now()-approved.monotonicTime));if(!identical||dayKey(now)!==approved.date||drift>5000){reason='年度或日期已變更，請重新確認。';transaction.abort();return;} commitSnapshot();}};
+        tick();
+      };
+      const commitSnapshot = () => {
         try {
           const story = readStory.result;
           const existing = readArchive.result;
+          if (options.method === 'auto' && policy.taiwanYear(clockNow()) !== currentYear) throw new Error('裝置年度已改變，未自動封存。');
           if (readDeleted.result !== undefined) throw new Error('年度紀念冊已刪除，禁止自動重建或封存。');
           if (readClock.result && !validYear(readClock.result.highestYear)) throw new Error('年度時鐘資料無效，已停止封存。');
           if (readClock.result && currentYear < readClock.result.highestYear) throw new Error('裝置年度回撥，已停止封存。');
@@ -138,7 +225,7 @@
           if (story.status === 'archived') throw new Error('封存狀態不一致，請勿重複封存。');
           if (options.method === 'auto' && story.userUnsealed === true) { result = { status: 'user-unsealed', year }; return; }
           if (story.status != null && story.status !== 'draft') throw new Error('年度紀錄狀態無法確認。');
-          if (!validImage(story.departure?.photo) || !validImage(story.encounter?.photo)) throw new Error('請先儲存啟程及遇見照片。');
+          for (const side of ['departure','encounter']) if (story[side] !== null && (!story[side] || !Object.prototype.hasOwnProperty.call(story[side],'photo') || (story[side].photo !== null && !validImage(story[side].photo)))) throw new Error('年度照片無效，未封存。');
           if (options.method === 'manual' && options.cropConfirmed !== true) throw new Error('請先確認紀念章照片構圖。');
           const visits = policy.annualVisits(readVisits.result, year);
           const allVisits = readVisits.result.filter(row => row?.verified === true && !row.deleted);
@@ -151,6 +238,7 @@
           const snapshot = {
             ...(resealing ? existing : {}),
             key: PREFIX + year, kind: 'annual-archive', schemaVersion: 1, year,
+            artworkVersion: approved.artwork.set.version,
             status: 'archived', firstArchivedAt: resealing ? existing.firstArchivedAt : time, lastArchivedAt: time, archiveMethod: options.method,
             story: { departure: story.departure, encounter: story.encounter },
             stampTransform: story.stampTransform || { x: 0, y: 0, scale: 1 },
@@ -158,6 +246,7 @@
             formalTempleIds: [...new Set(visits.map(v => v.templeId || v.id))],
             lifetimeAchievements: achievements.achievements.map(({ id, current, unlocked }) => ({ id, current, unlocked }))
           };
+          writeArtwork(meta,allMeta.result,approved.artwork,[year]);
           if (resealing) {
             meta.put(snapshot);
             meta.put({ ...story, userUnsealed: false, revision: crypto.randomUUID() });
@@ -165,7 +254,7 @@
           result = { status: resealing ? 'resealed' : 'archived', year };
         } catch (error) { reason = error.message; transaction.abort(); }
       };
-      [readStory, readArchive, readVisits, readJourneys, readSettings, readClock, readDeleted, readHold].forEach(request => { request.onsuccess = ready; });
+      [readStory, readArchive, readVisits, readJourneys, readSettings, readClock, readDeleted, readHold, allMeta].forEach(request => { request.onsuccess = ready; });
       transaction.oncomplete = () => {
         if (result?.status === 'archived' || result?.status === 'resealed') window.dispatchEvent(new CustomEvent('mazu-pilgrimage-story-changed', { detail:{ year, annualChanged:true } }));
         resolve(result);
@@ -226,17 +315,21 @@
     const snapshot = rows.find(row => row.key === PREFIX + year) || null;
     if (!story && !snapshot) throw new Error('找不到指定年度紀念冊。');
     if (rows.some(row => row.key === `annual-deleted:${year}`)) throw new Error('年度刪除標記已存在。');
-    if (rows.some(row => (row?.year === year || typeof row?.key === 'string' && row.key.endsWith(`:${year}`)) && ![STORY_PREFIX + year, PREFIX + year, `annual-recreated:${year}`].includes(row.key))) throw new Error('年度資料包含未識別的獨立紀錄，已停止刪除。');
+    if (rows.some(row => (row?.year === year || typeof row?.key === 'string' && row.key.endsWith(`:${year}`)) && ![STORY_PREFIX + year, PREFIX + year, `annual-recreated:${year}`, `annual-artwork:${year}`].includes(row.key))) throw new Error('年度資料包含未識別的獨立紀錄，已停止刪除。');
+    const artworkRef=rows.find(row=>row.key===`annual-artwork:${year}`);
+    if (artworkRef && (!snapshot || artworkRef.kind!=='annual-artwork' || artworkRef.schemaVersion!==1 || artworkRef.year!==year || !/^sha256:[a-f0-9]{64}$/.test(artworkRef.version) || unknown(artworkRef,['key','kind','schemaVersion','year','version']))) throw new Error('年度素材引用無法安全辨識。');
     if (!story || story.kind !== 'pilgrimage-story' || story.year !== year || story.schemaVersion !== 1 || (story.status != null && story.status !== 'draft') ||
         unknown(story, ['key','kind','schemaVersion','year','createdAt','updatedAt','departure','encounter','systemBlank','revision','status','userUnsealed','stampTransform'])) throw new Error('年度紀錄含無法安全辨識的欄位。');
     for (const side of ['departure','encounter']) {
       const data = story[side];
-      if (data != null && (typeof data !== 'object' || Array.isArray(data) || (data.photo != null && !validImage(data.photo)) || unknown(data, ['photo','mood','reflection','transform','updatedAt']) || unknown(data.transform, ['x','y','scale']))) throw new Error('年度照片或引用含無法安全辨識的資料。');
+      if (data != null && (typeof data !== 'object' || Array.isArray(data) || (data.photo != null && !validImage(data.photo)) || unknown(data, ['photo','mood','reflection','transform','updatedAt','assistantTransform']) || unknown(data.transform, ['x','y','scale']))) throw new Error('年度照片或引用含無法安全辨識的資料。');
+      if (data && Object.prototype.hasOwnProperty.call(data,'assistantTransform') && (side!=='departure' || !validStampTransform(data.assistantTransform))) throw new Error('年度助手構圖資料無法安全辨識。');
     }
     if (unknown(story.stampTransform, ['x','y','scale'])) throw new Error('年度構圖含無法安全辨識的欄位。');
     if (snapshot && (snapshot.kind !== 'annual-archive' || snapshot.year !== year || snapshot.schemaVersion !== 1 ||
         !['archived','unsealed'].includes(snapshot.status) || (snapshot.status === 'unsealed') !== (story.userUnsealed === true) ||
-        unknown(snapshot, ['key','kind','schemaVersion','year','status','firstArchivedAt','lastArchivedAt','archiveMethod','story','stampTransform','visits','formalTempleIds','lifetimeAchievements']) || hasUnrecognizedSnapshotDetails(snapshot))) throw new Error('年度快照含無法安全辨識的欄位。');
+        unknown(snapshot, ['key','kind','schemaVersion','year','status','firstArchivedAt','lastArchivedAt','archiveMethod','story','stampTransform','visits','formalTempleIds','lifetimeAchievements','artworkVersion']) || hasUnrecognizedSnapshotDetails(snapshot))) throw new Error('年度快照含無法安全辨識的欄位。');
+    if (snapshot && Object.prototype.hasOwnProperty.call(snapshot,'artworkVersion') && (!artworkRef || artworkRef.version!==snapshot.artworkVersion)) throw new Error('年度快照與素材引用不一致。');
     if (!snapshot && story.userUnsealed === true) throw new Error('年度資料狀態不一致。');
     // Compare bytes, not object identity: IndexedDB structured-clones Blob
     // wrappers. This is a conservative content match, not proof that two
@@ -305,6 +398,7 @@
             if (!identical) { error = '年度資料已變更，請重新確認。'; t.abort(); return; }
             store.delete(STORY_PREFIX + year);
             store.delete(PREFIX + year);
+            store.delete(`annual-artwork:${year}`);
             store.add({ key:`annual-deleted:${year}`, kind:'annual-deleted', schemaVersion:1, year, deletedAt:new Date().toISOString() });
           };
         };
@@ -437,8 +531,21 @@
     const clock=records.journeyMeta.find(row=>row.key===CLOCK_KEY);
     if ((clock && (!validYear(clock.highestYear) || Object.keys(clock).some(k=>!['key','highestYear'].includes(k)) || targetYear<=clock.highestYear)) || !targetYear) throw new Error('目前沒有可確認的新年度。');
     if (!clock && records.journeyMeta.some(row=>row.key===BASELINE_HOLD_KEY)) throw new Error('年度基準資料不一致。');
+    let artwork=null, artworkYears=[];
+    if (clock) {
+      const rows=records.journeyMeta, setting=rows.find(row=>row.key===SETTING_KEY), deleted=new Set(rows.filter(row=>typeof row?.key==='string'&&/^annual-deleted:\d{4}$/.test(row.key)).map(row=>Number(row.key.slice(-4))));
+      const stories=rows.filter(row=>row.kind==='pilgrimage-story'&&!deleted.has(row.year));
+      const plan=POLICY().plan({now,lastObservedYear:clock.highestYear,enabled:setting?.enabled!==false&&!rows.some(row=>row.key===BASELINE_HOLD_KEY),stories,visits:records.journeyVisits});
+      const pending=plan.years.filter(row=>row.action==='archive'&&!rows.some(value=>value.key===PREFIX+row.year));
+      for (const item of pending) await validateOptionalPhotos(stories.find(row=>row.year===item.year));
+      artworkYears=pending.map(row=>row.year);
+      if (artworkYears.length) artwork=await prepareArtwork(records,artworkYears);
+    }
+    const expected=JSON.stringify(await deletionComparable(records));
+    const checkedAt=clockNow();
+    if (dayKey(checkedAt)!==dayKey(now) || POLICY().taiwanYear(checkedAt)!==targetYear) throw new Error('裝置日期已改變，請重新檢查。');
     const preview={previousYear:clock?.highestYear ?? null,targetYear,date:dayKey(now)};
-    rolloverPreviews.set(preview,{expected:JSON.stringify(await deletionComparable(records)),...preview,wallTime:now.getTime(),monotonicTime:performance.now()});
+    rolloverPreviews.set(preview,{expected,...preview,artwork,artworkYears,wallTime:checkedAt.getTime(),monotonicTime:performance.now()});
     return preview;
   }
   async function inspectVisitYear(key, year) {
@@ -514,12 +621,15 @@
               const temples=records.journeys.flatMap(j=>Array.isArray(j.templeSnapshot)?j.templeSnapshot:[]);
               const achievements=window.mazuAchievements?.calculate(temples,records.journeyVisits.filter(v=>v?.verified===true&&!v.deleted));
               if (!achievements) throw new Error('無法建立年度成就快照。');
+              const archiveYears=plan.years.filter(v=>v.action==='archive'&&!rows.some(row=>row.key===PREFIX+v.year)).map(v=>v.year);
+              if (JSON.stringify(archiveYears)!==JSON.stringify(approved.artworkYears)) throw new Error('年度素材預覽已改變。');
+              if (archiveYears.length) { if (!approved.artwork) throw new Error('年度素材尚未準備。'); writeArtwork(meta,rows,approved.artwork,archiveYears); }
               for (const item of plan.years.filter(v=>v.action==='archive')) {
                 const story=stories.find(s=>s.year===item.year);
                 if (rows.some(row=>row.key===PREFIX+item.year)) continue;
-                if (!validImage(story?.departure?.photo)||!validImage(story?.encounter?.photo)) throw new Error('年度照片無效。');
+                for (const side of ['departure','encounter']) if (story?.[side] !== null && (!story?.[side] || !Object.prototype.hasOwnProperty.call(story[side],'photo') || (story[side].photo !== null && !validImage(story[side].photo)))) throw new Error('年度照片無效。');
                 const visits=policy.annualVisits(records.journeyVisits,item.year), time=now.toISOString();
-                meta.add({key:PREFIX+item.year,kind:'annual-archive',schemaVersion:1,year:item.year,status:'archived',firstArchivedAt:time,lastArchivedAt:time,archiveMethod:'auto',story:{departure:story.departure,encounter:story.encounter},stampTransform:story.stampTransform||{x:0,y:0,scale:1},visits,formalTempleIds:[...new Set(visits.map(v=>v.templeId||v.id))],lifetimeAchievements:achievements.achievements.map(({id,current,unlocked})=>({id,current,unlocked}))});
+                meta.add({key:PREFIX+item.year,kind:'annual-archive',schemaVersion:1,year:item.year,artworkVersion:approved.artwork.set.version,status:'archived',firstArchivedAt:time,lastArchivedAt:time,archiveMethod:'auto',story:{departure:story.departure,encounter:story.encounter},stampTransform:story.stampTransform||{x:0,y:0,scale:1},visits,formalTempleIds:[...new Set(visits.map(v=>v.templeId||v.id))],lifetimeAchievements:achievements.achievements.map(({id,current,unlocked})=>({id,current,unlocked}))});
               }
               if (!deleted.has(year) && !rows.some(row=>row.key===STORY_PREFIX+year)) {
                 const time=now.toISOString();
@@ -538,5 +648,5 @@
     window.dispatchEvent(new CustomEvent('mazu-pilgrimage-story-changed',{detail:{annualChanged:true,year:approved.targetYear}}));
     return outcome;
   }
-  window.mazuAnnualArchiveStore = { archive, unseal, listYears, inspectDeletion, deleteYear, recreateCurrentYear, getStampDraft, saveStampTransform, inspectRollover, confirmRollover, inspectVisitYear, confirmVisitYear, get, isDeleted, scan, setAutoEnabled, testGate, editingTestGate };
+  window.mazuAnnualArchiveStore = { archive, prepareArchive, unseal, listYears, inspectDeletion, deleteYear, recreateCurrentYear, getStampDraft, saveStampTransform, getAssistantDraft, saveAssistantTransform, inspectRollover, confirmRollover, inspectVisitYear, confirmVisitYear, get, isDeleted, scan, setAutoEnabled, testGate, editingTestGate };
 })();

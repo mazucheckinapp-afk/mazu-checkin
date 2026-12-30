@@ -28,7 +28,7 @@
     return ['departure', 'encounter'].some(side => {
       const data = story[side];
       if (!data) return false;
-      const allowed = ['photo','mood','reflection','transform','updatedAt'];
+      const allowed = ['photo','mood','reflection','transform','updatedAt','assistantTransform'];
       if (Object.keys(data).some(key => !allowed.includes(key))) return true;
       return Boolean(data.photo || data.mood || data.reflection ||
         (data.transform && (data.transform.x !== 0 || data.transform.y !== 0 || data.transform.scale !== 1)));
@@ -57,8 +57,7 @@
       if (!hasPersonalContent(story) && !valid.length) continue;
       if (counts.get(year) !== 1) { if (!years.some(item => item.year === year)) years.push({ year, action: 'pending', reason: 'duplicate-year' }); continue; }
       if (story.status != null && story.status !== 'draft') { years.push({ year, action: 'pending', reason: 'unknown-status' }); continue; }
-      const complete = Boolean(story.departure?.photo && story.encounter?.photo);
-      years.push({ year, action: enabled && complete ? 'archive' : 'pending', reason: !enabled ? 'disabled' : !complete ? 'incomplete' : 'ready' });
+      years.push({ year, action: enabled ? 'archive' : 'pending', reason: !enabled ? 'disabled' : 'ready' });
     }
     const knownYears = new Set((Array.isArray(stories) ? stories : []).map(story => story?.year));
     for (const visit of Array.isArray(visits) ? visits : []) {

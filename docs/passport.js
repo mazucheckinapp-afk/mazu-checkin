@@ -28,11 +28,16 @@
     return Number.isFinite(parsed.getTime()) ? parsed.toLocaleDateString('zh-TW') : String(value);
   };
   const validVisit = visit => Boolean(visit?.verified && !visit.deleted);
+  let personalValues=null;
+  async function refreshPersonal(){ try { personalValues=await window.mazuJourneys.getPersonalSettings(); render(); } catch { /* Keep legacy values available; do not overwrite them. */ } }
+  const personalValue = key => personalValues ? (personalValues[key] ?? null) : localStorage.getItem(key);
   const preferences = () => {
-    try { return { sound: false, vibration: false, ...JSON.parse(localStorage.getItem(preferencesKey) || '{}') }; }
-    catch { return { sound: false, vibration: false }; }
+    try { return { sound:false, vibration:false, ...JSON.parse(personalValue(preferencesKey) || '{}') }; }
+    catch { return {sound:false,vibration:false}; }
   };
-  const savePreferences = next => localStorage.setItem(preferencesKey, JSON.stringify(next));
+  const savePreferences = async next => { const expected=personalValue(preferencesKey); await window.mazuJourneys.setPersonalSetting(preferencesKey, JSON.stringify(next),expected); await refreshPersonal(); };
+  window.addEventListener('mazu-personal-settings-changed',refreshPersonal);
+  if(window.mazuJourneys) refreshPersonal();
 
   function assetFor(id) {
     return state.manifest.stamps?.[id]?.asset || PLACEHOLDER;
@@ -140,7 +145,8 @@
   function openCertificate() {
     const modal = dialog('certificateModal', 'sheet certificate-dialog');
     let savedName = '';
-    try { savedName = localStorage.getItem(nameKey) || ''; } catch {}
+    let baseline = null; try { baseline = personalValue(nameKey); savedName = baseline || ''; } catch {}
+    modal.dataset.nameBaseline = JSON.stringify(baseline);
     modal.innerHTML = `<h2>巡禮完成紀念證書</h2><div class="info-body"><p>請輸入要印在本機紀念證書上的姓名或暱稱。資料只保存在此裝置，不會上傳。</p><label>姓名或暱稱<input id="certificateName" maxlength="30" value="${escapeHtml(savedName)}"></label></div><button type="button" data-generate-certificate>產生 PNG 紀念證書</button><button type="button" class="secondary" data-close-passport-dialog>取消</button>`;
     modal.showModal();
   }
@@ -166,7 +172,7 @@
 
   async function generateCertificate() {
     const name = document.getElementById('certificateName')?.value.trim() || '';
-    try { localStorage.setItem(nameKey, name); } catch {}
+    try { await window.mazuJourneys.setPersonalSetting(nameKey, name, JSON.parse(document.getElementById('certificateModal')?.dataset.nameBaseline || 'null')); await refreshPersonal(); } catch { alert('姓名設定未能保存，請重試。'); return; }
     const canvas = certificateCanvas(name);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!blob) return;
@@ -198,7 +204,7 @@
     if (!button) return;
     if (button.dataset.passportFilter) { state.filter = button.dataset.passportFilter; render(); }
     if (button.dataset.openStamp) openStamp(button.dataset.openStamp);
-    if (button.hasAttribute('data-toggle-sound')) { const next = preferences(); next.sound = !next.sound; savePreferences(next); render(); }
+    if (button.hasAttribute('data-toggle-sound')) { const next = preferences(); next.sound = !next.sound; savePreferences(next).catch(()=>alert('設定未能保存，請重試。')); }
     if (button.hasAttribute('data-toggle-vibration')) { const next = preferences(); next.vibration = !next.vibration; savePreferences(next); render(); }
     if (button.hasAttribute('data-open-certificate')) openCertificate();
     if (button.hasAttribute('data-generate-certificate')) generateCertificate();

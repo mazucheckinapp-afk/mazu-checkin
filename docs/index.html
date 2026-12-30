@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
   <head>
-    <meta name="mazu-build-version" content="1.8.0" />
-    <meta name="mazu-build-cache" content="mazu-checkin-v84" />
+    <meta name="mazu-build-version" content="1.8.1" />
+    <meta name="mazu-build-cache" content="mazu-checkin-v85" />
     <meta charset="utf-8" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#9b3c39" />
+    <style>button, [role="button"], a.journey-button { touch-action: manipulation; } .backup-actions .journey-button, .backup-actions .secondary { min-height: 44px; }</style>
     <meta
       name="description"
       content="國立佳冬高農學生專題「媽祖智慧打卡」，探索大甲媽祖遶境沿線及周邊35間宮廟，透過智慧定位、拍照打卡、電子紀念章、7・21・35分級巡禮成就與分享功能，記錄每一站的文化朝聖足跡。"
@@ -1391,6 +1392,7 @@
           <div class="story-board">
             <img class="story-template" src="./assets/pilgrimage-story/pilgrimage-story-template.webp" alt="啟程與遇見雙明信片" />
             <div class="story-photo departure" hidden><img data-story-photo="departure" alt="" hidden /></div>
+            <img class="story-template-encounter" src="./assets/pilgrimage-story/pilgrimage-story-template.webp" alt="" aria-hidden="true" />
             <div class="story-photo encounter" hidden><img data-story-photo="encounter" alt="" hidden /></div>
             <img class="story-template-tape" src="./assets/pilgrimage-story/pilgrimage-story-template.webp" alt="" aria-hidden="true" />
           </div>
@@ -1732,6 +1734,7 @@
     </style>
     <script src="./annual-archive-policy.js" defer></script>
     <script src="./annual-backup-codec.js" defer></script>
+    <script src="./fixed-asset-codec.js" defer></script>
     <script src="./journey-store.js" defer></script>
     <script src="./annual-archive-store.js" defer></script>
     <script src="./annual-archive-lifecycle.js" defer></script>

@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  let running = false;
+  let running = false, confirming = false;
+  window.mazuAnnualLifecycleBusy = () => running || confirming;
   let requested = false;
   let latestPreview = null;
   let dismissed = '';
@@ -28,10 +29,10 @@
         }
         if (button.hasAttribute('data-rollover-open')) { panel.querySelector('[data-rollover-body]').hidden=false; return; }
         if (!button.hasAttribute('data-rollover-confirm') || !latestPreview) return;
-        button.disabled=true;
+        button.disabled=true; confirming=true;
         try { await window.mazuAnnualArchiveStore.confirmRollover(latestPreview); dismissed=''; await check(); }
         catch(error) { latestPreview=null; await check(); const status=panel?.querySelector('[data-rollover-status]'); if(status) status.textContent=error.message||'資料已改變，請重新檢查。'; }
-        finally { if(button.isConnected) button.disabled=false; }
+        finally { confirming=false; if(button.isConnected) button.disabled=false; }
       });
     }
     panel.innerHTML = `<h2>新年度・新旅程</h2><button type="button" data-rollover-open>檢查新年度</button><div data-rollover-body ${dismissed===identity?'hidden':''}><p>原年度：${preview.previousYear===null?'無法確認':preview.previousYear+' 年'}；裝置顯示新年度：${preview.targetYear} 年；裝置日期：${preview.date}。</p><p>${preview.previousYear===null?'確認只會建立年度基準，不會自動修改歷史紀念冊。':preview.targetYear-preview.previousYear>1?'日期跨越多個年度，請特別確認手機日期是否正確。':'請先確認手機日期正確；確認前不會自動封存或建立新年度。'}</p><button type="button" data-rollover-confirm>確認日期，迎接新年度</button><button type="button" data-rollover-later>稍後確認</button></div><p data-rollover-status role="status"></p>`;
