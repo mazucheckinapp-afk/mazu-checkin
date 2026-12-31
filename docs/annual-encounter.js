@@ -91,17 +91,6 @@
       const locked = document.createElement('img'); locked.src = nextArtwork.url(asset + 'encounter-stamp-locked.webp'); locked.alt = '尚未封存的灰色相遇紀念章'; host.append(locked);
       state.textContent = deleted ? '此年度紀念冊已刪除。' : snapshot?.status === 'unsealed' ? '已解除封存，可調整草稿並重新封存。' : snapshot?.status === 'archived' && (snapshot.story?.encounter === null || snapshot.story?.encounter?.photo === null) ? '年度已封存；尚未設定遇見照片，相遇紀念章維持灰色。' : snapshot ? '封存資料無法安全顯示相遇紀念章。' : '年度尚未封存。';
     }
-    if (snapshot && !deleted) {
-      const details=document.createElement('details'); details.className='annual-encounter-story';
-      const summary=document.createElement('summary'); summary.textContent=`${year} 年封存素材與紀念章`;details.append(summary);
-      const note=document.createElement('p');note.textContent=nextArtwork.status==='legacy'?'原始素材版本未記錄，使用目前可取得的相容素材。':'使用此年度封存時保存的素材版本。';details.append(note);
-      const add=(path,label,earned=true)=>{const img=document.createElement('img');img.src=nextArtwork.url(path);img.alt=label;img.loading='lazy';img.width=72;img.height=72;if(!earned)img.style.filter='grayscale(1)';details.append(img)};
-      add('./images/passport-cover-mazu-q.webp','巡禮護照封面');
-      add('./images/experience/experience-stamp-approved.webp','啟程體驗章素材');
-      for(let n=1;n<=35;n++){const id=`temple_${String(n).padStart(2,'0')}`;add(`./images/stamps/${id}.webp`,`${year} 年第 ${n} 站紀念章`,snapshot.formalTempleIds.includes(id));}
-      for(const [id,n] of [['classic','07'],['free','21'],['master','35']])add(`./assets/achievements/achievement_${n}.webp`,`${n} 站成就章`,Boolean(snapshot.lifetimeAchievements.find(row=>row.id===id)?.unlocked));
-      section.append(details);
-    }
     previousArtwork?.dispose();
   }
   async function openEditor() {

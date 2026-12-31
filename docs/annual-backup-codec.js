@@ -72,5 +72,12 @@
     if (!object(row) || row.key !== 'annual-archive-clock' || !isYear(row.highestYear) || Object.keys(row).some(k => !['key','highestYear'].includes(k))) throw new Error('年度高水位資料格式不正確。');
     return { key: row.key, highestYear: row.highestYear };
   }
-  window.mazuAnnualBackupCodec = { encodeArchive, decodeArchive, encodeStory, decodeStory, validateSettings, validateClock };
+  function validateHome(row) {
+    if(!object(row)||row.key!=='home-pilgrimage-story:v1'||row.kind!=='home-pilgrimage-story'||row.schemaVersion!==1||typeof row.revision!=='string'||!row.revision||!Object.prototype.hasOwnProperty.call(row,'departure')||!Object.prototype.hasOwnProperty.call(row,'encounter')) throw new Error('首頁照片備份資料不正確。');
+    for(const side of ['departure','encounter']) {const value=row[side];if(value!==null&&(!object(value)||!Object.prototype.hasOwnProperty.call(value,'photo')||(value.photo!==null&&(!(value.photo instanceof Blob)||!imageType(value.photo.type)||!value.photo.size||value.photo.size>12*1024*1024))))throw new Error('首頁照片備份資料不正確。');}
+    return row;
+  }
+  async function encodeHome(row){return encode(validateHome(row));}
+  async function decodeHome(node){return validateHome(await decode(node));}
+  window.mazuAnnualBackupCodec = { encodeArchive, decodeArchive, encodeStory, decodeStory, encodeHome, decodeHome, validateSettings, validateClock };
 })();

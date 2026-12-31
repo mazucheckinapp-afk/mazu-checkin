@@ -35,7 +35,7 @@
   let previewUrl = null;
   let otherPreviewUrl = null;
   let previewBlob = null;
-  let boardUrls = [];
+  let boardUrls = [], boardReleased = false;
   let selectionVersion = 0;
   let mainStatus = '';
   const pointers = new Map();
@@ -114,7 +114,7 @@
         }
       }
       if (button) {
-        button.disabled = annualBusy || annualDeleted || annualClockPending || Boolean(annualArchive && annualArchive.status !== 'unsealed');
+        button.disabled = annualBusy;
         button.setAttribute('aria-label', `${entry?.photo ? '編輯' : '拍攝或選擇'}${sideConfig(side).action}`);
         button.textContent = entry?.photo ? `編輯${sideConfig(side).action}` : `拍攝${sideConfig(side).action}`;
       }
@@ -143,30 +143,11 @@
   }
 
   async function loadYear(year) {
-    const version = ++annualLoadVersion;
-    const [nextStory, archive, deleted] = await Promise.all([window.mazuJourneys.getPilgrimageStory(year), window.mazuAnnualArchiveStore.get(year), window.mazuAnnualArchiveStore.isDeleted(year)]);
-    let nextArtwork=null, artworkError='';
-    try { nextArtwork=await window.mazuFixedAssetCodec.openYear(year); } catch(error) { artworkError=error.message || '年度素材無法讀取，資料未變更。'; }
-    let artworkVersion=null;
-    if (archive) { const database=await window.mazuJourneys.open(); artworkVersion=await new Promise((resolve,reject)=>{const t=database.transaction('journeyMeta','readonly'),r=t.objectStore('journeyMeta').get(`annual-artwork:${year}`);t.oncomplete=()=>{const ref=r.result;resolve(ref?.kind==='annual-artwork' && ref.year===year && /^sha256:[a-f0-9]{64}$/.test(ref.version)?ref.version:null)};t.onabort=()=>reject(t.error)}); }
-    let hasNewVisits=false;
-    if (archive?.status==='archived') {
-      const database=await window.mazuJourneys.open();
-      const visits=await new Promise((resolve,reject)=>{const t=database.transaction('journeyVisits','readonly'),r=t.objectStore('journeyVisits').getAll();t.oncomplete=()=>resolve(r.result);t.onabort=()=>reject(t.error)});
-      const saved=new Set((archive.visits||[]).map(row=>row.key));
-      hasNewVisits=window.mazuAnnualArchivePolicy.annualVisits(visits,year).some(row=>!saved.has(row.key));
-    }
-    if (version !== annualLoadVersion) { nextArtwork?.dispose(); return; }
-    const previousArtwork=storyArtwork; storyArtwork=nextArtwork;
-    storyYear = year; story = nextStory; annualArchive = archive; annualArtworkVersion=artworkVersion; annualArtworkError=artworkError; annualDeleted = deleted; annualNewVisits=hasNewVisits;
-    const templates=[...storyRoot().querySelectorAll('.story-board > .story-template,.story-board > .story-template-encounter,.story-board > .story-template-tape')];
-    for(const image of templates) { if(artworkError){image.removeAttribute('src');image.hidden=true;}else{image.hidden=false;image.src=nextArtwork.url('./assets/pilgrimage-story/pilgrimage-story-template.webp');} }
-    Promise.all(templates.filter(image=>!image.hidden).map(image=>typeof image.decode==='function'?image.decode().catch(()=>{}):Promise.resolve())).finally(()=>previousArtwork?.dispose());
-    const yearNode = $('[data-story-year]', storyRoot());
-    if (yearNode) yearNode.textContent = `${year} 年`;
-    const select = $('[data-annual-year]', storyRoot());
-    if (select) select.value = String(year);
-    mainStatus = artworkError;
+    const version=++annualLoadVersion;
+    const next=await window.mazuJourneys.getHomeStory();
+    if(version!==annualLoadVersion)return;
+    storyYear=year;story=next;annualArchive=null;annualDeleted=false;annualArtworkError='';annualArtworkVersion=null;
+    const yearNode=$('[data-story-year]',storyRoot());if(yearNode)yearNode.hidden=true;
     renderStory();
   }
 
@@ -339,14 +320,14 @@
   }
 
   async function openEditor(side, source) {
-    if (!SIDES[side] || !window.mazuJourneys || storyEditorOpening || dialog?.open || annualBusy || annualDeleted || annualClockPending || annualArtworkError || (annualArchive && annualArchive.status !== 'unsealed')) return;
+    if (!SIDES[side] || !window.mazuJourneys || storyEditorOpening || dialog?.open || annualBusy) return;
     storyEditorOpening=true;
     const openingVersion=annualLoadVersion;
     let imageSource='./assets/pilgrimage-story/pilgrimage-story-template.webp';
     try {
       const src=storyArtwork?.url(imageSource) || imageSource;
       if(src.startsWith('blob:')) {const response=await fetch(src);if(!response.ok)throw new Error('年度素材無法讀取。');editorArtworkUrl=URL.createObjectURL(await response.blob());imageSource=editorArtworkUrl;}
-      if(openingVersion!==annualLoadVersion || annualBusy || annualDeleted || annualClockPending || annualArtworkError || (annualArchive && annualArchive.status!=='unsealed')) {revoke(editorArtworkUrl);editorArtworkUrl=null;return;}
+      if(openingVersion!==annualLoadVersion || annualBusy) {revoke(editorArtworkUrl);editorArtworkUrl=null;return;}
     } catch(error) {revoke(editorArtworkUrl);editorArtworkUrl=null;updateMainStatus(error.message||'年度素材無法讀取。');return;} finally {storyEditorOpening=false;}
     if (!dialog) buildDialog();
     const stored = story?.[side] || null;
@@ -359,6 +340,7 @@
       reflection: safeText(stored?.reflection),
       transform: { ...defaultTransform(), ...(stored?.transform || {}) },
       hadStoredPhoto: Boolean(stored?.photo),
+      revision: story?.revision || null,
       busy: false
     };
     dialog.innerHTML = `<form class="story-editor-form" data-story-editor-form><div class="story-editor-head"><div><h2 id="pilgrimageStoryEditorTitle">${config.name}・我的朝聖照片</h2><p>照片僅保存在這台裝置。可拍照或從相簿選擇，再用拖曳、雙指縮放或按鈕調整。</p></div><button type="button" class="story-editor-close" data-story-cancel aria-label="取消並關閉">×</button></div><div class="story-editor-preview story-board" data-story-editor-preview aria-label="照片裁切預覽區，可拖曳或雙指縮放"><img class="story-template" src="./assets/pilgrimage-story/pilgrimage-story-template.webp" alt=""><div class="story-photo ${side}" hidden><img data-story-editor-image alt="${config.action}預覽" hidden></div><img class="story-template-encounter" src="./assets/pilgrimage-story/pilgrimage-story-template.webp" alt="" aria-hidden="true"><img class="story-template-tape" src="./assets/pilgrimage-story/pilgrimage-story-template.webp" alt=""></div><div class="story-zoom" aria-label="照片縮放控制"><button type="button" data-story-zoom="-0.1" aria-label="縮小照片">−</button><output data-story-zoom-output aria-live="polite">100%</output><button type="button" data-story-zoom="0.1" aria-label="放大照片">＋</button></div><p class="story-gesture-help">可用一指拖曳照片、雙指縮放；也可使用放大或縮小按鈕。</p><div class="story-source-actions"><button type="button" data-story-source="camera">📷 立即拍照</button><button type="button" data-story-source="album">🖼️ 從相簿選擇</button></div><input class="story-file-input" type="file" accept="image/*" capture="environment" data-story-file="camera" tabindex="-1"><input class="story-file-input" type="file" accept="image/*" data-story-file="album" tabindex="-1"><fieldset class="story-mood-fieldset"><legend>現在的心情（選填）</legend><div class="story-moods">${moodControls(side)}</div></fieldset><label class="story-reflection-label">${config.reflectionLabel}<textarea data-story-reflection rows="4" maxlength="1000" aria-describedby="storyCharacterCount"></textarea></label><p id="storyCharacterCount" class="story-character-count" data-story-character-count>0／1000 字</p><p class="story-editor-status" data-story-editor-status role="status" aria-live="polite"></p><div class="story-editor-actions"><button type="submit" class="story-save" data-story-save>儲存${config.action}</button><button type="button" data-story-cancel>取消</button><button type="button" class="story-delete" data-story-delete hidden>刪除已儲存的${config.action}</button></div></form>`;
@@ -494,7 +476,7 @@
       updatedAt: new Date().toISOString()
     };
     try {
-      const saved = await window.mazuJourneys.savePilgrimageStorySide(storyYear, draft.side, snapshot);
+      const saved = await window.mazuJourneys.saveHomeStorySide(draft.side, snapshot, draft.revision);
       story = saved;
       mainStatus = sideConfig(draft.side).saved;
       renderStory();
@@ -515,7 +497,7 @@
     updateEditorPreview();
     setEditorStatus('正在刪除指定照片…', 'busy');
     try {
-      story = await window.mazuJourneys.deletePilgrimageStorySide(storyYear, draft.side);
+      story = await window.mazuJourneys.deleteHomeStorySide(draft.side, draft.revision);
       mainStatus = '';
       renderStory();
       dialog.close();
@@ -537,10 +519,7 @@
     if (yearNode) yearNode.textContent = `${storyYear} 年`;
     try {
       await window.mazuJourneys.open();
-      story = await window.mazuJourneys.ensurePilgrimageStory(storyYear);
-      annualArchive = await window.mazuAnnualArchiveStore?.get(storyYear) || null;
-      annualDeleted = await window.mazuAnnualArchiveStore?.isDeleted(storyYear) || false;
-      await setupAnnualControls();
+      await window.mazuJourneys.ensurePilgrimageStory(storyYear);
       await loadYear(storyYear);
     } catch (error) {
       mainStatus = '暫時無法讀取本機故事資料；請允許網站儲存資料後重新載入。';
@@ -553,13 +532,14 @@
     const button = event.target.closest('[data-story-open]');
     if (button) openEditor(button.dataset.storyOpen, button);
   });
-  window.addEventListener('pagehide', () => { clearBoardUrls(); storyArtwork?.dispose(); storyArtwork=null; });
+  window.addEventListener('pagehide', () => { clearBoardUrls(); storyArtwork?.dispose(); storyArtwork=null; boardReleased=true; });
   window.addEventListener('resize', () => {
     for (const side of Object.keys(SIDES)) setPhotoTransform($(`[data-story-photo="${side}"]`, storyRoot() || document), story?.[side]?.transform);
     if (dialog?.open && draft) { applyEditorTransform(); const other=$('[data-story-editor-other]',dialog); if(other) setPhotoTransform(other,story?.[other.dataset.storyEditorOther]?.transform); }
   });
-  window.addEventListener('pageshow', event => { if (event.persisted && storyYear) loadYear(storyYear).catch(()=>{}); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && storyYear && annualArchive?.status==='archived') loadYear(storyYear).catch(()=>{}); });
+  window.addEventListener('pageshow', event => { if ((event.persisted || boardReleased) && storyYear) { boardReleased=false; loadYear(storyYear).catch(()=>{boardReleased=true;updateMainStatus('照片暫時無法顯示，請重新開啟頁面。');}); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && storyYear) { boardReleased=false; loadYear(storyYear).catch(()=>{boardReleased=true;}); } });
+  window.addEventListener('mazu-home-story-changed', () => { if (!dialog?.open && storyYear) loadYear(storyYear).catch(()=>{}); });
   window.addEventListener('mazu-pilgrimage-story-changed', async event => {
     if ((!event.detail?.restored && !event.detail?.annualChanged) || !storyYear) return;
     try {
@@ -578,7 +558,7 @@
     const pending=['awaiting-confirmation','clock-rollback','unanchored-clock','invalid-clock'].includes(event.detail?.status);
     if (pending !== annualClockPending) {
       annualClockPending=pending;
-      updateMainStatus(pending ? '裝置年度尚待確認，年度故事暫停編輯；打卡與巡禮功能仍可使用。' : '');
+      updateMainStatus(pending ? '裝置年度尚待確認；首頁照片仍可編輯。' : '');
       renderStory();
     }
   });

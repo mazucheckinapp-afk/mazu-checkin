@@ -509,3 +509,6 @@
   }
 }
 .pilgrimage-story[hidden] { display: none !important; }
+
+/* Keep long annual identifiers within narrow viewports. */
+.pilgrimage-story [data-annual-record] { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }

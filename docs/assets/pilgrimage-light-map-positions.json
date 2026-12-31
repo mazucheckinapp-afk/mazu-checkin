@@ -1,0 +1,402 @@
+{
+  "schema": "illustration-preview-v1",
+  "artWidth": 1024,
+  "artHeight": 1536,
+  "notes": "Approximate positions on approved illustration. Two northern extra overlays; two unlabelled southern background buildings. Existing three painted lights muted by CSS in uncollected mode. Not navigation.",
+  "stations": [
+    {
+      "id": "temple_01",
+      "name": "鎮瀾宮",
+      "district": "大甲區",
+      "city": "臺中市",
+      "x": 449,
+      "y": 153,
+      "labelY": 207,
+      "extra": false,
+      "baked": [
+        449,
+        177
+      ]
+    },
+    {
+      "id": "temple_35",
+      "name": "清水朝興宮",
+      "district": "清水區",
+      "city": "臺中市",
+      "x": 666,
+      "y": 211,
+      "labelY": 252,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_02",
+      "name": "沙鹿朝興宮",
+      "district": "沙鹿區",
+      "city": "臺中市",
+      "x": 360,
+      "y": 280,
+      "labelY": 326,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_03",
+      "name": "青山宮",
+      "district": "沙鹿區",
+      "city": "臺中市",
+      "x": 532,
+      "y": 270,
+      "labelY": 314,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_04",
+      "name": "南斗宮",
+      "district": "沙鹿區",
+      "city": "臺中市",
+      "x": 699,
+      "y": 315,
+      "labelY": 360,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_05",
+      "name": "中臺武尊宮",
+      "district": "大肚區",
+      "city": "臺中市",
+      "x": 450,
+      "y": 375,
+      "labelY": 416,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_06",
+      "name": "溝仔尾福德祠",
+      "district": "大肚區",
+      "city": "臺中市",
+      "x": 593,
+      "y": 384,
+      "labelY": 429,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_07",
+      "name": "慈惠堂鎮明宮",
+      "district": "大肚區",
+      "city": "臺中市",
+      "x": 797,
+      "y": 406,
+      "labelY": 451,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_13",
+      "name": "和美糖聖宮",
+      "district": "和美鎮",
+      "city": "彰化縣",
+      "x": 307,
+      "y": 425,
+      "labelY": 465,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_10",
+      "name": "茄苳王廟",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 467,
+      "y": 510,
+      "labelY": 554,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_09",
+      "name": "久長安宮",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 284,
+      "y": 550,
+      "labelY": 595,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_11",
+      "name": "茄苳里福龍宮",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 399,
+      "y": 611,
+      "labelY": 650,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_08",
+      "name": "國聖里永安宮",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 570,
+      "y": 610,
+      "labelY": 650,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_15",
+      "name": "忠權里北極宮",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 763,
+      "y": 624,
+      "labelY": 670,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_12",
+      "name": "茄南宮",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 202,
+      "y": 636,
+      "labelY": 678,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_14",
+      "name": "彰化聖安宮",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 481,
+      "y": 700,
+      "labelY": 745,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_34",
+      "name": "彰化天后宮",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 650,
+      "y": 708,
+      "labelY": 753,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_17",
+      "name": "修水岩",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 253,
+      "y": 749,
+      "labelY": 794,
+      "extra": false,
+      "baked": [
+        253,
+        770
+      ]
+    },
+    {
+      "id": "temple_16",
+      "name": "彰化南瑤宮",
+      "district": "彰化市",
+      "city": "彰化縣",
+      "x": 778,
+      "y": 781,
+      "labelY": 824,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_19",
+      "name": "白沙坑文德宮",
+      "district": "花壇鄉",
+      "city": "彰化縣",
+      "x": 875,
+      "y": 557,
+      "labelY": 600,
+      "extra": true,
+      "baked": null
+    },
+    {
+      "id": "temple_20",
+      "name": "聖惠宮",
+      "district": "花壇鄉",
+      "city": "彰化縣",
+      "x": 147,
+      "y": 825,
+      "labelY": 873,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_18",
+      "name": "大村賜福宮",
+      "district": "大村鄉",
+      "city": "彰化縣",
+      "x": 486,
+      "y": 805,
+      "labelY": 847,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_22",
+      "name": "員林福寧宮",
+      "district": "員林市",
+      "city": "彰化縣",
+      "x": 320,
+      "y": 874,
+      "labelY": 918,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_21",
+      "name": "員林福營宮",
+      "district": "員林市",
+      "city": "彰化縣",
+      "x": 643,
+      "y": 874,
+      "labelY": 916,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_33",
+      "name": "北斗奠安宮",
+      "district": "北斗鎮",
+      "city": "彰化縣",
+      "x": 875,
+      "y": 820,
+      "labelY": 865,
+      "extra": true,
+      "baked": null
+    },
+    {
+      "id": "temple_23",
+      "name": "啟興宮",
+      "district": "西螺鎮",
+      "city": "雲林縣",
+      "x": 215,
+      "y": 1008,
+      "labelY": 1051,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_24",
+      "name": "威天宮",
+      "district": "西螺鎮",
+      "city": "雲林縣",
+      "x": 569,
+      "y": 1009,
+      "labelY": 1053,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_25",
+      "name": "伽藍爺廟",
+      "district": "西螺鎮",
+      "city": "雲林縣",
+      "x": 360,
+      "y": 1050,
+      "labelY": 1092,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_28",
+      "name": "西螺福興宮",
+      "district": "西螺鎮",
+      "city": "雲林縣",
+      "x": 730,
+      "y": 1081,
+      "labelY": 1127,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_26",
+      "name": "西螺四十一媽慈惠堂",
+      "district": "西螺鎮",
+      "city": "雲林縣",
+      "x": 140,
+      "y": 1108,
+      "labelY": 1151,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_27",
+      "name": "廣福宮",
+      "district": "西螺鎮",
+      "city": "雲林縣",
+      "x": 498,
+      "y": 1121,
+      "labelY": 1164,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_30",
+      "name": "廣聖宮",
+      "district": "西螺鎮",
+      "city": "雲林縣",
+      "x": 272,
+      "y": 1161,
+      "labelY": 1206,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_29",
+      "name": "西螺天聖宮",
+      "district": "西螺鎮",
+      "city": "雲林縣",
+      "x": 425,
+      "y": 1235,
+      "labelY": 1279,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_31",
+      "name": "復興路福德宮",
+      "district": "虎尾鎮",
+      "city": "雲林縣",
+      "x": 241,
+      "y": 1300,
+      "labelY": 1343,
+      "extra": false,
+      "baked": null
+    },
+    {
+      "id": "temple_32",
+      "name": "新港奉天宮",
+      "district": "新港鄉",
+      "city": "嘉義縣",
+      "x": 561,
+      "y": 1375,
+      "labelY": 1433,
+      "extra": false,
+      "baked": [
+        561,
+        1401
+      ]
+    }
+  ]
+}

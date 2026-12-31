@@ -82,11 +82,13 @@
   }
   async function prepareArchive(year, options = {}) {
     if (!validYear(year)) throw new Error('年度不正確。');
+    await window.mazuJourneys.getHomeStory();
     const database = await window.mazuJourneys.open(), names=['journeyMeta','journeyVisits','journeys'];
     const records = await new Promise((resolve,reject)=>{const t=database.transaction(names,'readonly'), reads=names.map(name=>t.objectStore(name).getAll());t.oncomplete=()=>resolve(Object.fromEntries(names.map((name,i)=>[name,reads[i].result])));t.onabort=()=>reject(t.error||new Error('年度資料讀取失敗。'));});
     const story=records.journeyMeta.find(row=>row.key===STORY_PREFIX+year);
     if (!story || story.kind!=='pilgrimage-story' || story.year!==year) throw new Error('找不到年度紀錄。');
-    await validateOptionalPhotos(story);
+    const home=records.journeyMeta.find(row=>row.key==='home-pilgrimage-story:v1');
+    await validateOptionalPhotos(home && year===POLICY().taiwanYear(clockNow()) ? home : story);
     const artwork=await prepareArtwork(records,[year]);
     const expected=JSON.stringify(await deletionComparable(records));
     const preview={year};
@@ -225,7 +227,9 @@
           if (story.status === 'archived') throw new Error('封存狀態不一致，請勿重複封存。');
           if (options.method === 'auto' && story.userUnsealed === true) { result = { status: 'user-unsealed', year }; return; }
           if (story.status != null && story.status !== 'draft') throw new Error('年度紀錄狀態無法確認。');
-          for (const side of ['departure','encounter']) if (story[side] !== null && (!story[side] || !Object.prototype.hasOwnProperty.call(story[side],'photo') || (story[side].photo !== null && !validImage(story[side].photo)))) throw new Error('年度照片無效，未封存。');
+          const home=allMeta.result.find(row=>row.key==='home-pilgrimage-story:v1');
+          const snapshotStory=home && year===currentYear ? home : story;
+          for (const side of ['departure','encounter']) if (snapshotStory[side] !== null && (!snapshotStory[side] || !Object.prototype.hasOwnProperty.call(snapshotStory[side],'photo') || (snapshotStory[side].photo !== null && !validImage(snapshotStory[side].photo)))) throw new Error('年度照片無效，未封存。');
           if (options.method === 'manual' && options.cropConfirmed !== true) throw new Error('請先確認紀念章照片構圖。');
           const visits = policy.annualVisits(readVisits.result, year);
           const allVisits = readVisits.result.filter(row => row?.verified === true && !row.deleted);
@@ -240,7 +244,7 @@
             key: PREFIX + year, kind: 'annual-archive', schemaVersion: 1, year,
             artworkVersion: approved.artwork.set.version,
             status: 'archived', firstArchivedAt: resealing ? existing.firstArchivedAt : time, lastArchivedAt: time, archiveMethod: options.method,
-            story: { departure: story.departure, encounter: story.encounter },
+            story: { departure: snapshotStory.departure, encounter: snapshotStory.encounter },
             stampTransform: story.stampTransform || { x: 0, y: 0, scale: 1 },
             visits,
             formalTempleIds: [...new Set(visits.map(v => v.templeId || v.id))],

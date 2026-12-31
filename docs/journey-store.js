@@ -6,6 +6,7 @@
   const STORY_KIND = 'pilgrimage-story';
   const STORY_SCHEMA_VERSION = 1;
   const STORY_PREFIX = 'pilgrimage-story:';
+  const HOME_STORY_KEY = 'home-pilgrimage-story:v1';
   const ANNUAL_ARCHIVE_PREFIX = 'annual-archive:';
   const ANNUAL_SETTINGS_KEY = 'annual-archive-settings';
   const ANNUAL_CLOCK_KEY = 'annual-archive-clock';
@@ -79,7 +80,7 @@
   const annualMetaRow = row => row?.kind === STORY_KIND && typeof row.key === 'string' && row.key.startsWith(STORY_PREFIX) ||
     row?.kind === 'annual-archive' || typeof row?.key === 'string' && row.key.startsWith(ANNUAL_ARCHIVE_PREFIX) ||
     typeof row?.key === 'string' && (row.key.startsWith('annual-deleted:') || row.key.startsWith('annual-recreated:')) ||
-    row?.key === ANNUAL_SETTINGS_KEY || row?.key === ANNUAL_CLOCK_KEY || row?.key === ANNUAL_HOLD_KEY || row?.key === PERSONAL_KEY || row?.key === PERSONAL_LEGACY_KEY ||
+    row?.key === ANNUAL_SETTINGS_KEY || row?.key === ANNUAL_CLOCK_KEY || row?.key === ANNUAL_HOLD_KEY || row?.key === HOME_STORY_KEY || row?.key === PERSONAL_KEY || row?.key === PERSONAL_LEGACY_KEY ||
     typeof row?.key==='string' && /^(annual-artwork:|fixed-asset-set:|fixed-asset-blob:)/.test(row.key);
   const validStorySide = side => Object.prototype.hasOwnProperty.call(STORY_MOODS, side);
   const isImageBlob = value => value instanceof Blob && /^image\/(?:jpeg|png|webp)$/i.test(value.type || '') && value.size > 0 && value.size <= 12 * 1024 * 1024;
@@ -273,6 +274,27 @@
     });
   }
 
+  function validateHomeStory(row) {
+    if(!isObject(row)||row.key!==HOME_STORY_KEY||row.kind!=='home-pilgrimage-story'||row.schemaVersion!==1||!text(row.revision,100)||!row.revision||!Object.prototype.hasOwnProperty.call(row,'departure')||!Object.prototype.hasOwnProperty.call(row,'encounter')) throw new Error('首頁照片資料格式不正確。');
+    for(const side of ['departure','encounter']) if(row[side]!==null) normalizeStorySide(side,row[side]);
+    return row;
+  }
+  async function getHomeStory() {
+    await open();let result=null;
+    await tx(['journeyMeta'],'readwrite',t=>{const store=t.objectStore('journeyMeta'),h=store.get(HOME_STORY_KEY),y=store.getAll();let left=2;const ready=()=>{if(--left)return;try{if(h.result){result=validateHomeStory(h.result);return;}const clock=y.result.find(row=>row.key===ANNUAL_CLOCK_KEY);if(clock && !validStoryYear(clock.highestYear))throw new Error('年度資料無法確認。');const year=clock?.highestYear || taiwanYear();if(!clock && y.result.some(row=>row?.kind===STORY_KIND && validStoryYear(row.year) && row.year!==year))throw new Error('既有年度基準尚未確認，暫停遷移首頁照片。');const original=y.result.find(row=>row.key===storyKey(year));if(original && (original.departure || original.encounter)){normalizeStory(original);result={key:HOME_STORY_KEY,kind:'home-pilgrimage-story',schemaVersion:1,revision:newRevision(),departure:original.departure||null,encounter:original.encounter||null};store.add(result)}}catch{t.abort()}};h.onsuccess=ready;y.onsuccess=ready});
+    return result;
+  }
+  async function updateHomeSide(side,value,expectedRevision,remove) {
+    if(!validStorySide(side))throw new Error('首頁照片資料不正確。');const normalized=remove?null:normalizeStorySide(side,value);await getHomeStory();let result=null;
+    await tx(['journeyMeta','journeyVisits'],'readwrite',t=>{const store=t.objectStore('journeyMeta'),all=store.getAll(),visits=t.objectStore('journeyVisits').getAll();let remaining=2;const ready=()=>{if(--remaining)return;try{const rows=all.result,current=rows.find(row=>row.key===HOME_STORY_KEY),base=current?validateHomeStory(current):{key:HOME_STORY_KEY,kind:'home-pilgrimage-story',schemaVersion:1,revision:null,departure:null,encounter:null};if((base.revision||null)!==(expectedRevision||null))throw new Error('首頁照片已在其他頁面變更，請重新開啟。');const old=base[side];const nextSide=remove?(old?{...old,photo:null,transform:defaultTransform(),updatedAt:new Date().toISOString()}:null):{...(old||{}),...normalized};result={...base,[side]:nextSide,revision:newRevision()};store.put(result);
+      const year=taiwanYear(),clock=rows.find(row=>row.key===ANNUAL_CLOCK_KEY),deleted=rows.some(row=>row.key==='annual-deleted:'+year),annual=rows.find(row=>row.key===storyKey(year));
+      const hasOlder=rows.some(row=>row?.kind===STORY_KIND&&validStoryYear(row.year)&&row.year<year)||visits.result.some(row=>{const y=window.mazuAnnualArchivePolicy?.taiwanYear(row.time);return row?.verified===true&&!row.deleted&&y&&y<year});
+      if((clock?.highestYear===year||(!clock&&!hasOlder))&&!deleted&&annual){normalizeStory(annual);const oldAnnual=annual[side];const nextAnnual=nextSide?{...(oldAnnual||{}),...nextSide}:(oldAnnual?{...oldAnnual,photo:null,transform:defaultTransform(),updatedAt:new Date().toISOString()}:null);store.put({...annual,[side]:nextAnnual,systemBlank:false,updatedAt:new Date().toISOString(),revision:newRevision()});}
+    }catch{t.abort()}};all.onsuccess=ready;visits.onsuccess=ready});window.dispatchEvent(new CustomEvent('mazu-home-story-changed'));return result;
+  }
+  const saveHomeStorySide=(side,value,expectedRevision)=>updateHomeSide(side,value,expectedRevision,false);
+  const deleteHomeStorySide=(side,expectedRevision)=>updateHomeSide(side,null,expectedRevision,true);
+
   async function getPilgrimageStory(year = taiwanYear()) {
     if (!validStoryYear(year)) throw new Error('朝聖故事年度不正確。');
     const row = await tx(['journeyMeta'], 'readonly', t => get(t.objectStore('journeyMeta'), storyKey(year)));
@@ -440,7 +462,7 @@
   }
 
   async function backup(journeyId) {
-    if(!journeyId) await ensurePersonalSettings();
+    if(!journeyId) { await ensurePersonalSettings(); await getHomeStory(); }
     // Read the guard and all backup sources under one transaction so an
     // overlapping archive write cannot produce a misleading partial backup.
     const [allJourneys, allVisits, allCertificates, allMeta] = await tx(
@@ -452,8 +474,8 @@
     if (!journeyId && hasAssetSemantics && !assetRows.length) throw new Error('年度素材引用缺失，已停止備份。');
     const uncertainVisits = allVisits.some(row => row?.annualTimeUncertain === true || row?.annualAssignedYear != null);
     if (allVisits.some(row=>(row?.annualTimeUncertain !== undefined && typeof row.annualTimeUncertain !== 'boolean') || row?.annualAssignedYear != null && (!validStoryYear(row.annualAssignedYear) || row.annualTimeUncertain !== false))) throw new Error('年度確認資料不正確，未產生備份。');
-    const smallCrop = allMeta.some(row => (row?.kind === STORY_KIND || row?.kind === 'annual-archive') && hasSmallCrop(row));
-    const assistantCrop=allMeta.some(row=>(row?.kind===STORY_KIND||row?.kind==='annual-archive')&&hasAssistantCrop(row));
+    const smallCrop = allMeta.some(row => (row?.kind === STORY_KIND || row?.kind === 'annual-archive' || row?.key === HOME_STORY_KEY) && hasSmallCrop(row));
+    const assistantCrop=allMeta.some(row=>(row?.kind===STORY_KIND||row?.kind==='annual-archive'||row?.key===HOME_STORY_KEY)&&hasAssistantCrop(row));
     const annualPresent = !journeyId;
     const annualExportTest = true;
     if (annualPresent && !annualExportTest) {
@@ -491,6 +513,8 @@
       };
       const markers = allMeta.filter(row => typeof row?.key === 'string' && (row.key.startsWith('annual-deleted:') || row.key.startsWith('annual-recreated:'))).map(validateAnnualMarker);
       annualData.omittedTemplePhotosSemantics=1;
+      const home=allMeta.find(row=>row?.key===HOME_STORY_KEY);
+      if(home){annualData.homePhotoSemantics=1;annualData.homeStory=await codec.encodeHome(validateHomeStory(home));}
       const personal=allMeta.find(row=>row?.key===PERSONAL_KEY);
       if(personal){annualData.personalSettingsSemantics=1;annualData.personalSettings=clone(validatePersonalRow(personal));}
       if (markers.length) annualData.markers = markers;
@@ -588,12 +612,14 @@
     if ([4,5,6].includes(raw.version)) {
       const codec = window.mazuAnnualBackupCodec, annual = raw.annualData;
       if (raw.type !== 'full' || !codec || !isObject(annual) || annual.schemaVersion !== 1 || !Array.isArray(annual.stories) || !Array.isArray(annual.archives) || !Object.prototype.hasOwnProperty.call(annual, 'settings') || !Object.prototype.hasOwnProperty.call(annual, 'clock')) throw new Error('年度備份資料格式不正確。');
-      if (Object.keys(annual).some(key => !['archives','clock','schemaVersion','settings','stories','markers','uncertainVisitSemantics','baselineHold','assistantCropSemantics','optionalAnnualPhotosSemantics','fixedAssetsSemantics','fixedAssets','omittedTemplePhotosSemantics','personalSettingsSemantics','personalSettings'].includes(key)) || ((annual.personalSettingsSemantics!==undefined || annual.personalSettings!==undefined) && (raw.version!==6 || annual.personalSettingsSemantics!==1 || !annual.personalSettings)) || (annual.omittedTemplePhotosSemantics!==undefined && (raw.version!==6 || annual.omittedTemplePhotosSemantics!==1)) || (annual.markers !== undefined && !Array.isArray(annual.markers)) || (annual.uncertainVisitSemantics !== undefined && annual.uncertainVisitSemantics !== 1) || (annual.assistantCropSemantics!==undefined && (raw.version!==6 || annual.assistantCropSemantics!==1)) || (annual.optionalAnnualPhotosSemantics!==undefined && (raw.version!==6 || annual.optionalAnnualPhotosSemantics!==1)) || ((annual.fixedAssetsSemantics!==undefined || annual.fixedAssets!==undefined) && (raw.version!==6 || annual.fixedAssetsSemantics!==1 || !annual.fixedAssets))) throw new Error('年度備份包含無法還原的欄位。');
+      if (Object.keys(annual).some(key => !['archives','clock','schemaVersion','settings','stories','markers','uncertainVisitSemantics','baselineHold','assistantCropSemantics','optionalAnnualPhotosSemantics','fixedAssetsSemantics','fixedAssets','omittedTemplePhotosSemantics','personalSettingsSemantics','personalSettings','homePhotoSemantics','homeStory'].includes(key)) || ((annual.homePhotoSemantics!==undefined || annual.homeStory!==undefined) && (raw.version!==6 || annual.homePhotoSemantics!==1 || !annual.homeStory)) || ((annual.personalSettingsSemantics!==undefined || annual.personalSettings!==undefined) && (raw.version!==6 || annual.personalSettingsSemantics!==1 || !annual.personalSettings)) || (annual.omittedTemplePhotosSemantics!==undefined && (raw.version!==6 || annual.omittedTemplePhotosSemantics!==1)) || (annual.markers !== undefined && !Array.isArray(annual.markers)) || (annual.uncertainVisitSemantics !== undefined && annual.uncertainVisitSemantics !== 1) || (annual.assistantCropSemantics!==undefined && (raw.version!==6 || annual.assistantCropSemantics!==1)) || (annual.optionalAnnualPhotosSemantics!==undefined && (raw.version!==6 || annual.optionalAnnualPhotosSemantics!==1)) || ((annual.fixedAssetsSemantics!==undefined || annual.fixedAssets!==undefined) && (raw.version!==6 || annual.fixedAssetsSemantics!==1 || !annual.fixedAssets))) throw new Error('年度備份包含無法還原的欄位。');
       if (annual.baselineHold && (!annual.clock || annual.clock.highestYear < validateBaselineHold(annual.baselineHold).year)) throw new Error('年度基準保護資料不一致。');
       if (visits.some(row=>row.annualTimeUncertain === true || row.annualAssignedYear != null) && annual.uncertainVisitSemantics !== 1) throw new Error('備份缺少年度待釐清相容標記。');
       const stories = await Promise.all(annual.stories.map(codec.decodeStory));
       const archives = await Promise.all(annual.archives.map(codec.decodeArchive));
       for(const archive of archives) for(const visit of archive.visits) { if (Object.prototype.hasOwnProperty.call(visit,'photosOmitted') && (!omittedPhotos || visit.photosOmitted!==true)) throw new Error('年度快照照片省略標記不正確。'); if(omittedPhotos && (visit.photosOmitted!==true || !Array.isArray(visit.photos) || visit.photos.length)) throw new Error('年度快照照片省略資料不正確。'); if(omittedPhotos) delete visit.photosOmitted; }
+      const homeStory=annual.homeStory ? validateHomeStory(await codec.decodeHome(annual.homeStory)) : null;
+      if(homeStory && hasAssistantCrop(homeStory) && annual.assistantCropSemantics!==1) throw new Error('備份缺少巡禮助手構圖相容標記。');
       let fixedAssets=null;
       if (annual.fixedAssetsSemantics===1) {
         const assets=annual.fixedAssets, fixed=window.mazuFixedAssetCodec;
@@ -649,7 +675,7 @@
         if (!archivesByYear.has(year)) assertAnnualBundle(year, story, null, '備份');
       }
       pilgrimageStories = stories;
-      annualData = { archives, markers, fixedAssets, personalSettings:annual.personalSettings ? clone(validatePersonalRow(annual.personalSettings)) : null, omittedTemplePhotosSemantics: omittedPhotos ? 1 : undefined, settings: annual.settings == null ? null : codec.validateSettings(annual.settings), clock: annual.clock == null ? null : codec.validateClock(annual.clock), baselineHold:annual.baselineHold == null ? null : validateBaselineHold(annual.baselineHold) };
+      annualData = { archives, markers, fixedAssets, homeStory, personalSettings:annual.personalSettings ? clone(validatePersonalRow(annual.personalSettings)) : null, omittedTemplePhotosSemantics: omittedPhotos ? 1 : undefined, settings: annual.settings == null ? null : codec.validateSettings(annual.settings), clock: annual.clock == null ? null : codec.validateClock(annual.clock), baselineHold:annual.baselineHold == null ? null : validateBaselineHold(annual.baselineHold) };
     }
     return { version: raw.version, type: raw.type === 'journey' ? 'journey' : 'full', exportedAt: text(raw.exportedAt, 80) ? raw.exportedAt : null, journeys, visits, certificates, pilgrimageStories, annualData };
   }
@@ -862,6 +888,9 @@
     let annualDecisions = [], annualSettingsDecision = null, annualClockDecision = null, annualHoldDecision = null, addedArchives = 0;
     const markerAdditions = [];
     if ([4,5,6].includes(backupData.version)) {
+      const incomingHome=backupData.annualData.homeStory,localHome=metaByKey.get(HOME_STORY_KEY);
+      if(localHome)validateHomeStory(localHome);
+      if(incomingHome && localHome && !await sameRecord(incomingHome,localHome))throw new Error('本機首頁照片與備份不同，已保留本機並停止還原。');
       const incomingPersonal=backupData.annualData.personalSettings, localPersonal=metaByKey.get(PERSONAL_KEY);
       if(localPersonal)validatePersonalRow(localPersonal);
       if(incomingPersonal && localPersonal && stable(incomingPersonal)!==stable(localPersonal)) throw new Error('本機個人設定與備份不同，已保留本機並停止還原。');
@@ -1020,6 +1049,7 @@
             if (item.clearBlank) metaStore.delete(storyKey(item.row.year));
             metaStore.add(item.row);
           }
+          if (data.annualData.homeStory && !localKeys.has(HOME_STORY_KEY)) metaStore.add(data.annualData.homeStory);
           if (data.annualData.personalSettings && !localKeys.has(PERSONAL_KEY)) metaStore.add(data.annualData.personalSettings);
           if (preview.annualSettingsDecision?.status === 'add') metaStore.add(data.annualData.settings);
           if (preview.annualClockDecision?.status === 'add') metaStore.add(data.annualData.clock);
@@ -1091,6 +1121,7 @@
       };
       [journeysRead, visitsRead, certsRead, metaRead].forEach(read => { read.onsuccess = recheck; });
     });
+    if (data.annualData?.homeStory) window.dispatchEvent(new CustomEvent('mazu-home-story-changed'));
     if (data.annualData?.personalSettings) personalNotify();
     if (importedStories) window.dispatchEvent(new CustomEvent('mazu-pilgrimage-story-changed', { detail: { restored: true } }));
     return { journeys: additions.length, visits: visitRows.length, certificates: certRows.length, stories: importedStories, archives: importedArchives, conflicts: preview.conflicts, duplicates: preview.duplicates };
@@ -1098,7 +1129,7 @@
 
   window.mazuJourneys = {
     open, initialize, list, active, visits, saveVisit, removeVisit, archiveAndCreate, deleteArchivedJourney,
-    backup, inspectBackup, importBackup, saveCertificate, buildJourney, getPersonalSettings, setPersonalSetting,
+    backup, inspectBackup, importBackup, saveCertificate, buildJourney, getPersonalSettings, setPersonalSetting, getHomeStory, saveHomeStorySide, deleteHomeStorySide,
     taiwanYear, getPilgrimageStory, ensurePilgrimageStory, listPilgrimageStories, savePilgrimageStorySide, deletePilgrimageStorySide
   };
 })();
