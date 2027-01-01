@@ -27,7 +27,7 @@ document.getElementById('copyContactEmail')?.addEventListener('click', async () 
 });
 if (surveyButton && researchSurvey?.enabled) {
   surveyButton.dataset.info = 'survey';
-  surveyButton.querySelector('span:last-child').textContent = '使用體驗問卷';
+  surveyButton.querySelector('span:last-child').textContent = '朝聖問卷';
 } else if (surveyButton) {
   surveyButton.hidden = true;
   surveyButton.disabled = true;
@@ -332,8 +332,12 @@ const informationEntries = {
   },
   terms: {
     title: '使用條款',
-    body: `<h3>服務性質</h3><p>本系統為非官方的巡禮輔助工具，提供宮廟探索、個人打卡與本機紀錄功能，不代表主辦單位、宮廟或任何政府機關。</p><h3>資訊使用</h3><p>遶境路線、站點與活動資訊可能隨年度調整，請以主辦單位與各宮廟的正式公告為準。</p><h3>使用責任</h3><p>請依現場指示與交通規則使用本系統；本機打卡與數位印章不構成活動資格、官方證明或任何獎勵依據。</p>`
+    body: `<h3>服務性質</h3><p>本系統為非官方的巡禮輔助工具，提供宮廟探索、個人打卡與本機紀錄功能，不代表主辦單位、宮廟或任何政府機關。</p><h3>資訊使用</h3><p>遶境路線、站點與活動資訊可能隨年度調整，請以主辦單位與各宮廟的正式公告為準。</p><h3>使用責任</h3><p>請依現場指示與交通規則使用本系統；本機打卡與數位印章不構成活動資格、官方證明或任何獎勵依據。</p><h3>智慧財產權</h3><p>請尊重原創作品及第三方授權，未經相關權利人授權不得重製受保護作品或冒用本專題名義；法律允許的利用不受影響。歡迎分享自己的照片、紀念章與 PDF。</p>`
   },
+  currentJourney: { title: '本次巡禮', body: '<p>顯示目前所查看巡禮護照的印章進度；進行中的巡禮可繼續打卡。開始或結束定位巡禮與護照封存是不同操作。</p><p>開啟新巡禮護照會封存目前護照並建立新護照；封存不是刪除。</p>' },
+  journeyHistory: { title: '歷史巡禮護照', body: '<p>這裡保存已封存的各次巡禮護照及其打卡紀錄。查看歷史護照為唯讀，可再切回目前巡禮；封存不是刪除。</p><p>既有巡禮若顯示「年度待確認」，表示原有紀錄無法可靠判定單一年度，仍會保留，不代表紀錄遺失。</p>' },
+  annualMemories: { title: '我的年度朝聖紀念冊', body: '<p>年度封存依同年度合格打卡建立紀念快照，包含收藏進度、成就與選填的啟程、遇見照片及心得。它與依次數保存的歷史巡禮護照不同。</p><p>年度封存不是刪除，不會自動結束目前旅程。首頁照片與封存快照各自保存；之後更換首頁照片不會改變已封存照片。</p>' },
+  intellectualProperty: { title: '智慧財產權聲明', body: '<p>《媽祖智慧打卡》為國立佳冬高農師生共同參與開發的文化創新專題作品。系統中受保護的原創文字、設計與圖像，請尊重相關權利人的權益。</p><p>未經相關權利人授權，請勿重製、散布受保護作品或冒用本專題名義；合法使用、法律允許的利用及第三方素材既有授權不受本聲明限制。</p><p>歡迎就合法使用、授權或合作交流，聯絡專題團隊：mazu.checkin.app@gmail.com。使用者仍可正常分享自己的照片、紀念章及 PDF。</p>' },
   privacy: {
     title: '隱私權政策',
     body: `<h3>定位資料</h3><p>定位僅在您主動使用「取得定位」、「開始巡禮」或儲存需驗證的打卡時，由瀏覽器處理。本系統不設帳號，也不將定位資料上傳至伺服器。</p><h3>照片與心得</h3><p>您選擇的照片、心得與打卡時間儲存於此裝置的瀏覽器資料庫。清除瀏覽器網站資料可能造成資料遺失。</p><h3>網站造訪統計</h3><p>正式網站使用 Google Sheets 與 Apps Script 記錄累積造訪次數。為避免短時間重複計數，瀏覽器會暫存一個隨機造訪識別碼最多 8 小時並傳送至統計服務。統計服務不會接收您在 App 輸入的照片、心得、GPS 座標、打卡紀錄或其他內容。</p><h3>外部服務</h3><p>點選地圖導航後會前往 Google Maps；其資料處理方式依 Google 的服務與隱私權政策為準。</p>`
@@ -343,7 +347,7 @@ const informationEntries = {
     body: `<h3>優先注意安全</h3><ul><li>請勿在行進、騎車、開車或穿越道路時操作手機。</li><li>請遵從交通管制、工作人員與宮廟現場指示。</li><li>定位可能有誤差，請勿因打卡而進入管制區、危險區或影響他人通行。</li></ul><h3>拍照提醒</h3><p>拍攝前請尊重現場規範與他人隱私，避免記錄他人臉部、車牌、住址或其他敏感資訊。</p>`
   },
   survey: {
-    title: '使用體驗問卷',
+    title: '朝聖問卷',
     body: `<p>感謝您體驗媽祖智慧打卡！誠摯邀請您分享使用感想，您的寶貴意見將成為學生專題研究與持續改善 App 的重要力量。</p><h3>外部表單提醒</h3><p>按下「前往填寫問卷」後，將開啟 Google 外部表單；問卷資料將依該表單的設定進行處理。</p><p>本系統不會自動傳送您的 GPS 座標、照片、打卡紀錄或其他本機資料至問卷。</p><button type="button" data-external-url="${researchSurvey?.formUrl || ''}">前往填寫問卷</button>`
   },
   about: {
@@ -385,6 +389,7 @@ $('pilgrimageSurveyExperience')?.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'auto' });
 });
 $('pilgrimageSurveyFeedback')?.addEventListener('click', () => researchSurvey?.openForm?.());
+$('guideSurveyOpen')?.addEventListener('click', () => researchSurvey?.openForm?.());
 
 $('infoClose').onclick = () => $('infoModal').close();
 
@@ -773,7 +778,7 @@ $('checkinForm').onsubmit = async event => {
     selectPanel(touring ? 'assistant' : (verified ? 'stamps' : 'records'));
     if (isNewFormalCheckin) {
       const stampCeremony = window.mazuPassport?.showCeremony(selected);
-      const offerSurvey = () => researchSurvey?.offerAfterSuccessfulFormalCheckin();
+      const offerSurvey = () => {};
       const continueAfterStamp = () => {
         if (window.mazuAchievementUi?.afterCheckin) window.mazuAchievementUi.afterCheckin(offerSurvey);
         else offerSurvey();

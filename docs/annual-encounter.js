@@ -34,6 +34,7 @@
       paint(canvas, person, frame, transform);
     } finally { URL.revokeObjectURL(url); }
   }
+  window.mazuEncounterRenderer=Object.freeze({draw});
   async function refresh() {
     if (!section) return;
     const token = ++renderId;

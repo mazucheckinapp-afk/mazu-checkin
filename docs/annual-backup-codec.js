@@ -45,6 +45,20 @@
     }
     throw new Error('年度快照備份格式不正確。');
   }
+  async function encodeQuarantine(value,depth=0,path="root"){
+    if(depth>40)throw new Error('隔離資料結構過深。');
+    if(value instanceof Blob){if(value.size>12*1024*1024)throw new Error('隔離檔案超出可安全處理大小。');let bytes;try{bytes=new Uint8Array(await value.arrayBuffer())}catch(cause){const error=new Error('照片原始資料無法讀取。',{cause});error.code='PHOTO_BYTES_UNREADABLE';error.photoPath=path;throw error}if(bytes.length!==value.size){const error=new Error('照片原始資料讀取不完整。');error.code='PHOTO_BYTES_UNREADABLE';error.photoPath=path;throw error}let parts=[];for(let i=0;i<bytes.length;i+=32768)parts.push(String.fromCharCode(...bytes.subarray(i,i+32768)));return {t:'binary',v:btoa(parts.join('')),mime:value.type};}
+    if(value===null||typeof value==='string'||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value))return {t:'value',v:value};
+    if(Array.isArray(value))return {t:'array',v:await Promise.all(value.map((v,i)=>encodeQuarantine(v,depth+1,`${path}[${i}]`)))};
+    if(object(value)&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null)){const entries=[];for(const key of Object.keys(value).sort()){if(['__proto__','prototype','constructor'].includes(key))throw new Error('隔離資料包含無法辨識的欄位。');entries.push([key,await encodeQuarantine(value[key],depth+1,`${path}.${key}`)])}return {t:'object',v:entries};}throw new Error('隔離資料含無法完整備份的欄位。');
+  }
+  async function decodeQuarantine(node,depth=0){
+    if(depth>40||!object(node))throw new Error('隔離資料格式不正確。');
+    if(node.t==='binary'){if(Object.keys(node).sort().join(',')!=='mime,t,v'||typeof node.mime!=='string'||node.mime.length>255||typeof node.v!=='string'||node.v.length>17*1024*1024||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(node.v))throw new Error('隔離照片格式不正確。');const raw=atob(node.v),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);if(bytes.length>12*1024*1024)throw new Error('隔離照片過大。');return new Blob([bytes],{type:node.mime})}
+    if(Object.keys(node).sort().join(',')!=='t,v')throw new Error('隔離資料格式不正確。');if(node.t==='value'&&(node.v===null||typeof node.v==='string'||typeof node.v==='boolean'||typeof node.v==='number'&&Number.isFinite(node.v)))return node.v;
+    if(node.t==='array'&&Array.isArray(node.v))return Promise.all(node.v.map(v=>decodeQuarantine(v,depth+1)));
+    if(node.t==='object'&&Array.isArray(node.v)){const out=Object.create(null),seen=new Set();for(const pair of node.v){if(!Array.isArray(pair)||pair.length!==2||typeof pair[0]!=='string'||seen.has(pair[0])||['__proto__','prototype','constructor'].includes(pair[0]))throw new Error('隔離資料欄位格式不正確。');seen.add(pair[0]);out[pair[0]]=await decodeQuarantine(pair[1],depth+1)}return out}throw new Error('隔離資料格式不正確。');
+  }
   function validateRow(row) {
     if (!object(row) || !isYear(row.year) || row.key !== `annual-archive:${row.year}` || row.kind !== 'annual-archive' || row.schemaVersion !== 1 || !['archived','unsealed'].includes(row.status)) throw new Error('年度快照資料格式不正確。');
     const validSide = side => side === null || (object(side) && Object.prototype.hasOwnProperty.call(side, 'photo') && (side.photo === null || (side.photo instanceof Blob && imageType(side.photo.type) && side.photo.size > 0 && side.photo.size <= 12 * 1024 * 1024)));
@@ -79,5 +93,5 @@
   }
   async function encodeHome(row){return encode(validateHome(row));}
   async function decodeHome(node){return validateHome(await decode(node));}
-  window.mazuAnnualBackupCodec = { encodeArchive, decodeArchive, encodeStory, decodeStory, encodeHome, decodeHome, validateSettings, validateClock };
+  window.mazuAnnualBackupCodec = { encodeQuarantine, decodeQuarantine, encodeRecoveryValue: encode, decodeRecoveryValue: decode, encodeArchive, decodeArchive, encodeStory, decodeStory, encodeHome, decodeHome, validateSettings, validateClock };
 })();

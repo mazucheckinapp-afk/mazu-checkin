@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
   <head>
-    <meta name="mazu-build-version" content="1.8.5" />
-    <meta name="mazu-build-cache" content="mazu-checkin-v89" />
+    <meta name="mazu-build-version" content="1.8.6" />
+    <meta name="mazu-build-cache" content="mazu-checkin-v90" />
     <meta charset="utf-8" />
     <meta
       name="viewport"
@@ -833,6 +833,8 @@
       .contact-actions a,.contact-actions button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; box-sizing:border-box; padding:10px 14px; border:1px solid #a65a48; border-radius:11px; color:#853c36; background:#fff; font:inherit; font-weight:700; text-decoration:none; }
       .contact-actions a { background:#923b37; color:#fff; }
       .contact-status { min-height:1.5em; color:#765548; font-size:14px; }
+      .collection-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+      .collection-info { flex:none; min-width:44px; min-height:44px; border:1px solid #d5ad60; border-radius:50%; background:#fcf3e1; color:#a5302d; font-size:1.3rem; cursor:pointer; }
       .info-sheet {
         max-width: 620px;
         border-radius: 20px;
@@ -1508,6 +1510,14 @@
           </p>
           <div id="guideBackupHost"></div>
         </section>
+        <section class="service-section" aria-labelledby="guideSurveyTitle">
+          <h3 id="guideSurveyTitle">朝聖問卷｜讓您的體驗成為創新的力量</h3>
+          <p>《媽祖智慧打卡》是由學生發想與參與設計的文化創意專題作品，結合傳統紙本朝聖護照、電子紀念章及智慧巡禮功能，讓科技與臺灣媽祖文化相互融合。</p>
+          <p>誠摯邀請您在體驗本系統後，分享您的使用感受與寶貴建議。</p>
+          <h4>如何參與？</h4><ol><li>開啟首頁的「體驗集章」。</li><li>完成一枚體驗紀念章，無須實際前往宮廟。</li><li>瀏覽並體驗其他有興趣的功能。</li><li>填寫「朝聖問卷」，分享您的真實感受。</li></ol>
+          <p>本問卷採匿名、自願填答方式，研究結果將作為學生專題研究與作品改進之參考。</p><p>感謝您陪伴學生一起探索臺灣朝聖文化，讓每一份體驗都成為創新的力量。</p>
+          <button type="button" class="pilgrimage-survey-link" id="guideSurveyOpen">前往填寫朝聖問卷</button>
+        </section>
         <section class="service-section" aria-labelledby="mobileUseTitle">
           <h3 id="mobileUseTitle">📱 手機安裝與使用</h3>
           <div id="mobileUseCard" class="card">
@@ -1549,6 +1559,7 @@
             ><button type="button" class="service-link" data-info="feedback">
               <span class="service-icon" aria-hidden="true">💬</span
               ><span>意見回饋</span></button
+            ><button type="button" class="service-link" data-info="intellectualProperty"><span class="service-icon" aria-hidden="true">🛡️</span><span>智慧財產權聲明</span></button
             ><button type="button" class="service-link" data-info="about">
               <span class="service-icon" aria-hidden="true">🏮</span
               ><span>關於本系統</span>
@@ -1711,15 +1722,9 @@
         <p>你是否想過，也能像旅行一樣，探索沿途文化、收藏紀念章，記錄每一站的美好回憶？</p>
         <p>國立佳冬高農師生共同開發的《媽祖智慧打卡》，誠摯邀請您參與智慧巡禮體驗研究！</p>
         <p>❤️ 無論您是媽祖信眾、文化旅行愛好者，或是對智慧科技與地方文化有興趣的朋友，都歡迎參與！</p>
-        <h3>只需要三個簡單步驟：</h3>
-        <h3>📝 ① 填寫使用前問卷</h3><p>尚未使用 App 的朋友可先填寫。</p>
-        <a class="pilgrimage-survey-link" href="https://docs.google.com/forms/d/e/1FAIpQLScY0vXvS4Zj0bBFa2t8n8nru18t4JxNfGX9WfZKC6t6lojq1g/viewform?usp=header" target="_blank" rel="noopener noreferrer">填寫使用前問卷</a>
-        <h3>🏮 ② 免費體驗「媽祖智慧打卡」</h3>
-        <button type="button" class="pilgrimage-survey-link" id="pilgrimageSurveyExperience">開始免費體驗</button>
-        <h3>❤️ ③ 填寫使用體驗問卷</h3><p>體驗後，可依問卷填答資格直接填寫 App 內既有使用體驗問卷。</p>
-        <button type="button" class="pilgrimage-survey-link" id="pilgrimageSurveyFeedback">填寫使用體驗問卷</button>
-        <p>✅ 無須註冊<br>✅ 完全免費<br>✅ 問卷不要求提供姓名及聯絡資料</p>
-        <p>（填答資格請參閱問卷說明）</p>
+        <h3>邀請您分享體驗</h3>
+        <p>體驗集章後，歡迎分享您的使用感受。</p>
+        <button type="button" class="pilgrimage-survey-link" id="pilgrimageSurveyFeedback">前往填寫朝聖問卷</button>
         <p>您的每一份回饋，都是支持學生學習、科技創新與文化傳承的重要力量！</p>
         <p>讓我們一起探索台灣的文化之美，走出屬於自己的朝聖旅程。</p>
         <p>✨ 讓科技傳承文化，讓朝聖留下足跡。</p>

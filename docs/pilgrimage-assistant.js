@@ -11,8 +11,11 @@
   let startPending = false;
   let displayedPositionValid = false;
   let personalPhotoUrl = null;
+  let personalPrevious = null;
+  const personalOwned = new Set();
   let personalTransform = {x:0,y:0,scale:1};
   let photoReadVersion = 0;
+  let photoRetry = false;
   const defaultPhoto = './images/pilgrimage-journey.webp';
   const clampPhoto=(v,a,b)=>Math.max(a,Math.min(b,v));
   function applyCrop(image, transform, personal=true) {
@@ -26,7 +29,8 @@
     if (!image) return;
     const frame=image.parentElement,button=frame.querySelector('[data-assistant-photo-adjust]');
     frame.classList.toggle('has-personal',Boolean(personalPhotoUrl)); if(button)button.hidden=!personalPhotoUrl;
-    image.onload=()=>applyCrop(image,personalTransform,Boolean(personalPhotoUrl));
+    const displayed=personalPhotoUrl;image.onload=()=>{if(image.getAttribute('src')!==(displayed||defaultPhoto))return;photoRetry=false;applyCrop(image,personalTransform,Boolean(displayed));personalOwned.forEach(url=>{if(url!==displayed){URL.revokeObjectURL(url);personalOwned.delete(url)}})};
+    image.onerror=()=>{if(displayed&&personalPhotoUrl===displayed){image.onerror=null;personalPhotoUrl=personalPrevious;personalPrevious=null;if(personalPhotoUrl)applyPersonalPhoto();else image.removeAttribute('src');URL.revokeObjectURL(displayed);personalOwned.delete(displayed);image.alt='啟程照片暫時無法讀取，原資料仍保留';console.warn('巡禮助手照片顯示失敗');if(!photoRetry){photoRetry=true;refreshPersonalPhoto()}}};
     image.src = personalPhotoUrl || defaultPhoto;
     image.alt = personalPhotoUrl ? '我的啟程照片' : '旅人背著綠色背包走訪宮廟';
     applyCrop(image,personalTransform,Boolean(personalPhotoUrl));
@@ -38,21 +42,23 @@
       const entry = await window.mazuJourneys.getHomeStory();
       if (version !== photoReadVersion) return;
       const next = entry?.departure?.photo ? URL.createObjectURL(entry.departure.photo) : null;
-      const previous = personalPhotoUrl;
+      if(next){personalOwned.add(next);try{await new Promise((resolve,reject)=>{const image=new Image();image.onload=resolve;image.onerror=reject;image.src=next})}catch(error){URL.revokeObjectURL(next);personalOwned.delete(next);console.warn('巡禮助手照片預載失敗',error);if(!photoRetry){photoRetry=true;refreshPersonalPhoto()}return}}
+      if(version!==photoReadVersion){if(next){URL.revokeObjectURL(next);personalOwned.delete(next)}return}
+      personalPrevious = personalPhotoUrl;
       personalPhotoUrl = next;
       personalTransform=entry?.departure?.assistantTransform || {x:0,y:0,scale:1};
       applyPersonalPhoto();
-      if (previous) URL.revokeObjectURL(previous);
     } catch { /* Keep the last successfully displayed photo on storage errors. */ }
   }
   async function openPhotoEditor() {
     let data;try{const home=await window.mazuJourneys.getHomeStory();if(!home?.departure?.photo)throw new Error('請先設定首頁啟程照片。');data={revision:home.revision,photo:home.departure.photo,entry:home.departure,transform:home.departure.assistantTransform||{x:0,y:0,scale:1}}}catch(error){window.alert(error.message||'目前無法調整照片。');return}
-    const dialog=document.createElement('dialog');dialog.className='assistant-photo-dialog';dialog.innerHTML='<h2>調整巡禮助手照片</h2><p>此構圖獨立保存，不會改變首頁照片。</p><div class="assistant-photo-frame assistant-photo-preview has-personal"><img alt="照片構圖預覽"></div><div class="assistant-photo-actions"><button type="button" data-photo-zoom="-0.1">縮小</button><output>100%</output><button type="button" data-photo-zoom="0.1">放大</button></div><div class="assistant-photo-actions"><button type="button" data-photo-fill>填滿畫面</button><button type="button" data-photo-fit>適合相框</button><button type="button" data-photo-reset>恢復預設</button></div><div class="assistant-photo-actions"><button type="button" data-photo-save>儲存</button><button type="button" data-photo-cancel>取消</button></div><p role="status"></p>';
-    document.body.append(dialog);const frame=dialog.querySelector('.assistant-photo-preview'),image=frame.querySelector('img'),output=dialog.querySelector('output'),status=dialog.querySelector('[role=status]'),url=URL.createObjectURL(data.photo),transform={...data.transform},pointers=new Map();let start=null,pinch=null,busy=false;
-    const render=()=>{applyCrop(image,transform);output.value=`${Math.round(transform.scale*100)}%`};image.onload=render;image.src=url;
+    const dialog=document.createElement('dialog');dialog.className='assistant-photo-dialog';dialog.innerHTML='<h2>調整巡禮助手照片</h2><p>此構圖獨立保存，不會改變首頁照片。</p><div class="assistant-photo-frame assistant-photo-preview has-personal"><img alt="照片構圖預覽"></div><div class="assistant-photo-actions"><button type="button" data-photo-zoom="-0.1">縮小</button><output>100%</output><button type="button" data-photo-zoom="0.1">放大</button></div><div class="assistant-photo-actions"><button type="button" data-photo-fill>填滿畫面</button><button type="button" data-photo-fit>適合相框</button><button type="button" data-photo-reset>恢復預設</button></div><div class="assistant-photo-actions"><button type="button" data-photo-retry hidden>重新載入照片</button><button type="button" data-photo-save>儲存</button><button type="button" data-photo-cancel>取消</button></div><p role="status"></p>';
+    document.body.append(dialog);const frame=dialog.querySelector('.assistant-photo-preview'),image=frame.querySelector('img'),output=dialog.querySelector('output'),status=dialog.querySelector('[role=status]'),transform={...data.transform},pointers=new Map();let url=null,previewVersion=0,previewRetries=0,start=null,pinch=null,busy=false;
+    const render=()=>{applyCrop(image,transform);output.value=`${Math.round(transform.scale*100)}%`};
+    const loadPreview=photo=>{const version=++previewVersion,old=url,next=URL.createObjectURL(photo);url=next;image.onload=()=>{if(version!==previewVersion||url!==next)return;render();status.textContent='';dialog.querySelector('[data-photo-retry]').hidden=true;dialog.querySelector('[data-photo-save]').disabled=busy;if(old)URL.revokeObjectURL(old)};image.onerror=async()=>{if(version!==previewVersion||url!==next)return;image.removeAttribute('src');URL.revokeObjectURL(next);url=null;if(old)URL.revokeObjectURL(old);status.textContent='照片暫時無法讀取，原資料仍保留；可重新載入照片。';dialog.querySelector('[data-photo-retry]').hidden=false;dialog.querySelector('[data-photo-save]').disabled=true;console.warn('巡禮助手照片預覽讀取失敗');if(previewRetries++)return;try{const fresh=await window.mazuJourneys.getHomeStory();if(version!==previewVersion||!dialog.open||fresh?.revision!==data.revision||!fresh?.departure?.photo)return;loadPreview(fresh.departure.photo)}catch(error){console.warn('巡禮助手照片重新讀取失敗',error)}};image.src=next};loadPreview(data.photo);
     window.addEventListener('resize',render);
-    dialog.addEventListener('close',()=>{window.removeEventListener('resize',render);URL.revokeObjectURL(url);dialog.remove()},{once:true});dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-    dialog.addEventListener('click',async e=>{const button=e.target.closest('button');if(!button||busy)return;if(button.hasAttribute('data-photo-cancel'))return dialog.close();if(button.hasAttribute('data-photo-fill')||button.hasAttribute('data-photo-reset'))Object.assign(transform,{x:0,y:0,scale:1});if(button.hasAttribute('data-photo-fit')&&image.naturalWidth&&image.naturalHeight){const x=frame.clientWidth/image.naturalWidth,y=frame.clientHeight/image.naturalHeight;Object.assign(transform,{x:0,y:0,scale:clampPhoto(Math.min(x,y)/Math.max(x,y),.01,4)})}if(button.hasAttribute('data-photo-zoom'))transform.scale=clampPhoto(transform.scale+Number(button.dataset.photoZoom),.01,4);if(button.hasAttribute('data-photo-save')){busy=true;button.disabled=true;try{await window.mazuJourneys.saveHomeStorySide('departure',{...data.entry,assistantTransform:{...transform}},data.revision);dialog.close();await refreshPersonalPhoto()}catch(error){status.textContent=error.message||'儲存失敗，原資料保留。';busy=false;button.disabled=false}return}render()});
+    dialog.addEventListener('close',()=>{window.removeEventListener('resize',render);previewVersion++;image.removeAttribute('src');if(url)URL.revokeObjectURL(url);dialog.remove()},{once:true});dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+    dialog.addEventListener('click',async e=>{const button=e.target.closest('button');if(!button||busy)return;if(button.hasAttribute('data-photo-cancel'))return dialog.close();if(button.hasAttribute('data-photo-retry')){try{const fresh=await window.mazuJourneys.getHomeStory();if(!dialog.open||fresh?.revision!==data.revision||!fresh?.departure?.photo)throw new Error('照片資料已變更，請重新開啟編輯。');previewRetries=1;loadPreview(fresh.departure.photo)}catch(error){status.textContent=error.message||'照片重新讀取失敗，原資料仍保留。'}return}if(button.hasAttribute('data-photo-fill')||button.hasAttribute('data-photo-reset'))Object.assign(transform,{x:0,y:0,scale:1});if(button.hasAttribute('data-photo-fit')&&image.naturalWidth&&image.naturalHeight){const x=frame.clientWidth/image.naturalWidth,y=frame.clientHeight/image.naturalHeight;Object.assign(transform,{x:0,y:0,scale:clampPhoto(Math.min(x,y)/Math.max(x,y),.01,4)})}if(button.hasAttribute('data-photo-zoom'))transform.scale=clampPhoto(transform.scale+Number(button.dataset.photoZoom),.01,4);if(button.hasAttribute('data-photo-save')){busy=true;button.disabled=true;try{await window.mazuJourneys.saveHomeStorySide('departure',{assistantTransform:{...transform}},data.revision);dialog.close();await refreshPersonalPhoto()}catch(error){status.textContent=error.message||'儲存失敗，原資料保留。';window.dispatchEvent(new Event('mazu-photo-protection-changed'));busy=false;button.disabled=false}return}render()});
     frame.addEventListener('pointerdown',e=>{e.preventDefault();frame.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)start={x:e.clientX,y:e.clientY,value:{...transform},rect:frame.getBoundingClientRect()};if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={distance:Math.hypot(a.x-b.x,a.y-b.y),scale:transform.scale};start=null}});
     frame.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||busy)return;e.preventDefault();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size>=2&&pinch?.distance){const [a,b]=[...pointers.values()];transform.scale=clampPhoto(pinch.scale*Math.hypot(a.x-b.x,a.y-b.y)/pinch.distance,.01,4)}else if(pointers.size===1&&start){transform.x=clampPhoto(start.value.x+(e.clientX-start.x)/start.rect.width*100,-80,80);transform.y=clampPhoto(start.value.y+(e.clientY-start.y)/start.rect.height*100,-80,80)}render()});
     const end=e=>{pointers.delete(e.pointerId);pinch=null;if(pointers.size===1){const q=[...pointers.values()][0];start={x:q.x,y:q.y,value:{...transform},rect:frame.getBoundingClientRect()}}else start=null};frame.addEventListener('pointerup',end);frame.addEventListener('pointercancel',end);dialog.showModal();render();
@@ -154,9 +160,10 @@
   window.addEventListener('mazu-panel-change', event => { if (event.detail?.id === 'assistant') { render(); refreshPersonalPhoto(); } });
   window.addEventListener('mazu-pilgrimage-story-changed', refreshPersonalPhoto);
   window.addEventListener('mazu-home-story-changed', refreshPersonalPhoto);
+  window.addEventListener('mazu-photo-reload', () => {photoRetry=false;refreshPersonalPhoto()});
   window.addEventListener('pageshow', event => { if (event.persisted) refreshPersonalPhoto(); });
   window.addEventListener('resize',()=>{const image=document.querySelector('#assistantRoot .assistant-photo-frame > img');if(image)applyCrop(image,personalTransform,Boolean(personalPhotoUrl))});
-  window.addEventListener('pagehide', () => { photoReadVersion++; if (personalPhotoUrl) URL.revokeObjectURL(personalPhotoUrl); personalPhotoUrl = null; });
+  window.addEventListener('pagehide', () => { photoReadVersion++;const image=document.querySelector('#assistantRoot .assistant-photo-frame > img');if(image)image.removeAttribute('src');personalOwned.forEach(url=>URL.revokeObjectURL(url));personalOwned.clear();personalPhotoUrl = null;personalPrevious=null; });
   document.addEventListener('click', async event => {
     if (event.target.closest('[data-assistant-photo-adjust]')) { await openPhotoEditor(); return; }
     if (event.target.closest('[data-assistant-start]')) {

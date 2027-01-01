@@ -74,8 +74,10 @@
     if (busy || step !== 3) return;
     busy = true;
     const current = state();
-    if (!current.awarded)
+    if (!current.awarded) {
       save({ awarded: true, awardedAt: new Date().toISOString() });
+    }
+    window.mazuResearchSurvey?.markFirstExperience();
     step = 4;
     render();
     renderCollection();
@@ -89,6 +91,9 @@
       return document.querySelector('[data-panel="home"]')?.click();
     if (event.target.closest("[data-experience-stamps]"))
       return document.querySelector('[data-panel="stamps"]')?.click();
+  });
+  window.addEventListener("mazu-panel-change", () => {
+    if (step === 4 && !host()?.classList.contains("active")) { step = 1; window.mazuResearchSurvey?.offerAfterExperience(); }
   });
   document.addEventListener("mazu-render", () => {
     renderCollection();
@@ -116,8 +121,8 @@
       const backup = api.backup,
         inspect = api.inspectBackup,
         importBackup = api.importBackup;
-      api.backup = async (id) => ({
-        ...(await backup(id)),
+      api.backup = async (id, options) => ({
+        ...(await backup(id, options)),
         experienceStamp: state(),
       });
       api.inspectBackup = async (raw) => {
