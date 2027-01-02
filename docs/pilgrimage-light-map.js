@@ -6,5 +6,6 @@
   document.addEventListener('mazu-render',event=>sync(event.detail));
   function selectMap(show){panel.classList.toggle('map-active',show);page.hidden=!show;stampTab.setAttribute('aria-selected',String(!show));mapTab.setAttribute('aria-selected',String(show));if(show&&!frame){frame=document.createElement('iframe');frame.id='pilgrimageMapFrame';frame.title='我的朝聖足跡地圖';frame.addEventListener('load',()=>{sync();frame?.contentWindow?.postMessage({type:'mazu-map-layout'},location.origin)});frame.src='./pilgrimage-light-map.html';page.append(frame)}else if(!show&&frame){frame.remove();frame=null}}
   stampTab.addEventListener('click',()=>selectMap(false));mapTab.addEventListener('click',()=>selectMap(true));
+  window.addEventListener('mazu-panel-change',event=>{if(event.detail?.id!=='stamps'&&frame)selectMap(false)});
   document.querySelector('.bottom')?.addEventListener('click',event=>{const button=event.target.closest('button[data-panel]');if(button&&button.dataset.panel!=='stamps')selectMap(false)});
 })();

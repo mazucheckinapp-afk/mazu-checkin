@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const executingVersion = '1.9.0';
+  const executingVersion = '1.9.1';
   const localVersion = document.querySelector('meta[name="mazu-build-version"]')?.content || null;
   const localCache = document.querySelector('meta[name="mazu-build-cache"]')?.content || null;
   const state = { registration: null, version: null, controller: null, status: '正在確認版本資訊…', lastCheckAt: 0, promptedVersion: null, reloadRequested: false, checkInProgress: false, checkAgain: false, waitReady: false };
@@ -44,20 +44,29 @@
   function render() {
     const fields = { updateStatus: state.status, updateLocal: localVersion ? `V${localVersion}` : '尚未確認', updateRemote: state.version ? `V${state.version.version}` : '尚未確認', updateController: state.controller ? `V${state.controller.version}（${state.controller.cache}）` : '尚未確認', updatePromptStatus: state.status };
     for (const [id, value] of Object.entries(fields)) { const el = document.getElementById(id); if (el) el.textContent = value; }
-    const apply = document.querySelector('[data-about-apply]'); if (apply) apply.hidden = !state.waitReady;
+    const busy = state.checkInProgress || state.reloadRequested || Boolean(state.registration?.installing);
+    for (const actions of document.querySelectorAll('.update-actions')) {
+      const check = actions.querySelector('[data-check-update]');
+      const apply = actions.querySelector('[data-apply-update]');
+      const later = actions.querySelector('[data-later-update]');
+      check.hidden = busy || state.waitReady;
+      check.textContent = state.status.includes('重試') || state.status.includes('無法確認') ? '重新檢查更新' : '檢查是否有新版本';
+      apply.hidden = later.hidden = busy || !state.waitReady;
+    }
     document.dispatchEvent(new CustomEvent('mazu-update-status', {detail:{...state}}));
   }
   function status(value) { state.status = value; render(); }
-  function isBusy() { return Boolean(activeWrites || window.mazuAnnualAlbumBusy?.() || window.mazuJourneyUIBusy?.() || window.mazuStoryBusy?.() || window.mazuAnnualLifecycleBusy?.() || window.mazuPilgrimage?.getState?.().touring || document.querySelector('dialog[open]:not(#updateModal)') || [...document.querySelectorAll('input[type=file]')].some(input => input.files?.length)); }
+  function isBusy() { return Boolean(activeWrites || window.mazuAnnualAlbumBusy?.() || window.mazuJourneyUIBusy?.() || window.mazuStoryBusy?.() || window.mazuAnnualLifecycleBusy?.() || window.mazuPilgrimage?.getState?.().touring || [...document.querySelectorAll('dialog[open]:not(#updateModal)')].some(dialog => dialog.id !== 'infoModal' || !dialog.querySelector('[data-about-apply]')) || [...document.querySelectorAll('input[type=file]')].some(input => input.files?.length)); }
   function aboutHtml() {
-    return `<h3>媽祖智慧打卡</h3><p>《媽祖智慧打卡》是學生專題，參考大甲媽祖遶境行程規劃平日文化巡禮，並非鎮瀾宮或其他宮廟推出的官方服務。</p><p>本系統以手機 PWA 方式提供宮廟探索、個人巡禮紀錄、拍照打卡與數位巡禮紀念章功能，可從瀏覽器安裝至手機主畫面使用。</p><h3>目前版本</h3><p>目前執行版本：<span id="updateLocal">${esc(localVersion ? `V${localVersion}` : '尚未確認')}</span><br>最新發布版本：<span id="updateRemote">${esc(state.version ? `V${state.version.version}` : '尚未確認')}</span><br>控制中的 Service Worker：<span id="updateController">${esc(state.controller ? `V${state.controller.version}（${state.controller.cache}）` : '尚未確認')}</span><br>更新日期：${esc(state.version?.updatedAt || '—')}</p><p>本系統持續開發中，宮廟專屬數位巡禮紀念章將陸續更新。部分宮廟定位資料仍待驗證，實際遶境路線請以主辦單位公告為準。</p><p id="updateStatus" role="status">${esc(state.status)}</p><button type="button" data-check-update>檢查是否有新版本</button> <button type="button" data-apply-update data-about-apply ${state.waitReady ? '' : 'hidden'}>立即更新</button><h3>開發原則</h3><p>保留既有美術、導覽與宮廟站點，採用本機優先的資料保存方式；不需下載 App，也不提供 App Store 或 Google Play 上架版本。</p>`;
+    return `<h3>媽祖智慧打卡</h3><p>《媽祖智慧打卡》是學生專題，參考大甲媽祖遶境行程規劃平日文化巡禮，並非鎮瀾宮或其他宮廟推出的官方服務。</p><p>本系統以手機 PWA 方式提供宮廟探索、個人巡禮紀錄、拍照打卡與數位巡禮紀念章功能，可從瀏覽器安裝至手機主畫面使用。</p><h3>目前版本</h3><h3>${esc(state.version?.title || "")}</h3><p>${esc(state.version?.name || "")}</p><p>${esc(state.version?.intro || "")}</p><p>目前執行版本：<span id="updateLocal">${esc(localVersion ? `V${localVersion}` : '尚未確認')}</span><br>最新發布版本：<span id="updateRemote">${esc(state.version ? `V${state.version.version}` : '尚未確認')}</span><br>控制中的 Service Worker：<span id="updateController">${esc(state.controller ? `V${state.controller.version}（${state.controller.cache}）` : '尚未確認')}</span><br>更新日期：${esc(state.version?.updatedAt || '—')}</p><p>本系統持續開發中，宮廟專屬數位巡禮紀念章將陸續更新。部分宮廟定位資料仍待驗證，實際遶境路線請以主辦單位公告為準。</p><p id="updateStatus" role="status">${esc(state.status)}</p><div class="update-actions"><button type="button" data-check-update>檢查是否有新版本</button><button type="button" data-apply-update data-about-apply hidden>立即更新・點亮希望</button><button type="button" data-later-update hidden>稍後更新</button></div><h3>開發原則</h3><p>保留既有美術、導覽與宮廟站點，採用本機優先的資料保存方式；不需下載 App，也不提供 App Store 或 Google Play 上架版本。</p>`;
   }
   function queryWorker(worker, type) {
     return new Promise(resolve => {
       if (!worker) return resolve(null);
+
       const channel = new MessageChannel(); const timer = setTimeout(() => { channel.port1.close(); resolve(null); }, 1800);
       channel.port1.onmessage = event => { clearTimeout(timer); channel.port1.close(); resolve(event.data); };
-      try { worker.postMessage({type}, [channel.port2]); } catch { clearTimeout(timer); resolve(null); }
+      try { worker.postMessage({type}, [channel.port2]); } catch (error) { clearTimeout(timer); resolve(null); }
     });
   }
   function showUpdatePrompt() {
@@ -65,8 +74,8 @@
     let dialog = document.getElementById('updateModal');
     if (!dialog) { dialog = document.createElement('dialog'); dialog.id='updateModal'; dialog.className='sheet info-sheet'; dialog.setAttribute('aria-labelledby','updateTitle'); document.body.append(dialog); }
     const changes = (state.version.changes || []).map(c => `<li>${esc(c)}</li>`).join('');
-    dialog.innerHTML = `<h2 id="updateTitle">發現新版本</h2><div class="info-body"><p>新版本：v${esc(state.version.version)}</p><h3>更新內容</h3><ul>${changes}</ul><p>請先儲存正在填寫的資料，更新不會清除本機紀錄。</p><p id="updatePromptStatus" role="status">${esc(state.status)}</p></div><button type="button" data-apply-update>立即更新</button><button type="button" class="secondary" data-later-update>稍後更新</button>`;
-    dialog.showModal(); state.promptedVersion = promptIdentity(state.version); rememberPrompt(state.promptedVersion);
+    dialog.innerHTML = `<h2 id="updateTitle">${esc(state.version.title || "發現新版本")}</h2><div class="info-body"><p>${esc(state.version.name || "V"+state.version.version)}</p><p>${esc(state.version.intro || "")}</p><h3>更新內容</h3><ul>${changes}</ul><p>請先儲存正在填寫的資料，更新不會清除本機紀錄。</p><p id="updatePromptStatus" role="status">${esc(state.status)}</p></div><div class="update-actions"><button type="button" data-check-update hidden>重新檢查更新</button><button type="button" data-apply-update>立即更新・點亮希望</button><button type="button" class="secondary" data-later-update>稍後更新</button></div>`;
+    dialog.showModal(); render(); state.promptedVersion = promptIdentity(state.version); rememberPrompt(state.promptedVersion);
   }
   async function checkForUpdate({manual=false}={}) {
     if (state.checkInProgress) { if (manual) state.checkAgain=true; return; }
@@ -87,26 +96,27 @@
       if (match) status('目前已是最新版本');
       else if (state.waitReady) { status('發現新版本'); showUpdatePrompt(); }
       else if (state.registration.waiting) status('更新尚未完成，請稍後重試');
-      else if (state.registration.installing) status('正在準備更新');
+      else if (state.registration.installing) status('正在下載並驗證更新');
       else status('更新尚未完成，請稍後重試');
     } catch { state.version=null; state.waitReady=false; status('無法確認最新版本，請檢查網路連線'); }
     finally { state.checkInProgress=false; render(); if (state.checkAgain) { state.checkAgain=false; setTimeout(() => checkForUpdate({manual:true}), 0); } }
   }
   function observe(registration) {
     state.registration=registration;
-    const watch = worker => { if (!worker) return; worker.addEventListener('statechange', () => { if (worker.state==='installed') { status('正在準備更新'); setTimeout(() => checkForUpdate({manual:true}), 0); } else if (worker.state==='installing') status('正在準備更新'); else if (worker.state==='activating') status('正在套用更新'); else if (worker.state==='redundant') status('更新尚未完成，請稍後重試'); }); };
+    const watch = worker => { if (!worker) return; worker.addEventListener('statechange', () => { if (worker.state==='installed') { status('正在下載並驗證更新'); setTimeout(() => checkForUpdate({manual:true}), 0); } else if (worker.state==='installing') status('正在下載並驗證更新'); else if (worker.state==='activating') status('正在套用更新'); else if (worker.state==='redundant') status('更新尚未完成，請稍後重試'); }); };
     registration.addEventListener('updatefound', () => watch(registration.installing)); watch(registration.installing);
   }
   async function applyUpdate() {
+    if (state.reloadRequested || state.checkInProgress) return;
     if (isBusy()) return status('請先結束巡禮並完成或取消正在進行的操作，再進行更新。');
     const worker=state.registration?.waiting;
-    if (!worker || !state.waitReady) return status('更新尚未完成，請稍後重試');
+    if (!worker || !state.waitReady) { state.waitReady=false; return status('更新尚未完成，請稍後重試'); }
     const pending=await queryWorker(worker,'GET_VERSION');
-    if (!pending?.coreComplete || pending.version!==state.version?.version || pending.cache!==state.version?.cacheVersion) return status('更新尚未完成，請稍後重試');
+    if (!pending?.coreComplete || pending.version!==state.version?.version || pending.cache!==state.version?.cacheVersion) { state.waitReady=false; return status('更新尚未完成，請稍後重試'); }
     if (isBusy()) return status('請先結束巡禮並完成或取消正在進行的操作，再進行更新。');
-    status('正在套用更新'); state.reloadRequested=true;
+    state.reloadRequested=true; status('正在套用更新');
     const result=await queryWorker(worker,'SKIP_WAITING');
-    if (!result?.accepted) { state.reloadRequested=false; status(result?.reason==='multiple-windows' ? '請先儲存資料並關閉其他開啟的頁面，再重新檢查。' : '更新尚未完成，請稍後重試'); }
+    if (!result?.accepted) { state.reloadRequested=false; if(result?.reason!=='multiple-windows') state.waitReady=false; status(result?.reason==='multiple-windows' ? '請先儲存資料並關閉其他開啟的頁面，再重新檢查。' : '更新尚未完成，請稍後重試'); }
     else setTimeout(() => { if (state.reloadRequested) { state.reloadRequested=false; status('更新尚未完成，請稍後重試'); } }, 10000);
   }
   function start() {
@@ -117,7 +127,8 @@
     window.addEventListener('online', () => checkForUpdate({manual:true}));
     window.addEventListener('pagehide', () => {state.reloadRequested=false;});
     document.getElementById('modal')?.addEventListener('close', showUpdatePrompt);
-    document.addEventListener('click', event => {const button=event.target.closest('button'); if (!button) return; if (button.hasAttribute('data-check-update')) checkForUpdate({manual:true}); if (button.hasAttribute('data-apply-update')) applyUpdate(); if (button.hasAttribute('data-later-update')) {document.getElementById('updateModal')?.close(); status('已選擇稍後更新');}});
+    document.addEventListener('click', event => { if(event.target.closest('[data-info=about]')) render(); });
+    document.addEventListener('click', event => {const button=event.target.closest('button'); if (!button) return; if (button.hasAttribute('data-check-update')) checkForUpdate({manual:true}); if (button.hasAttribute('data-apply-update')) applyUpdate(); if (button.hasAttribute('data-later-update')) {button.closest('dialog')?.close(); status('已選擇稍後更新');}});
   }
   window.mazuUpdate={aboutHtml,checkForUpdate,getState:()=>({...state})}; start();
 })();
