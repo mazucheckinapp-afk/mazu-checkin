@@ -6,6 +6,7 @@
   let initialized = false;
   let last = null;
   let expanded = false;
+  let journey = null;
   const esc = value => String(value).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
   const saved = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } };
   const store = set => { try { localStorage.setItem(KEY, JSON.stringify([...set])); } catch {} };
@@ -20,7 +21,10 @@
         : a.id === 'free'
           ? `<p>已完成正式宮廟 ${last.formalDone} 間；任選 21 間即可完成，不需先完成經典巡禮。</p>`
           : `<p>已完成正式宮廟 ${last.formalDone} 間；完成全部 35 間即可完成。</p>`;
-      return `<article class="achievement-detail-card ${a.unlocked ? 'unlocked' : 'locked'}"><img src="${a.asset}" alt="${esc(a.title)}正式成就紀念章"><div><h4>${esc(a.title)}</h4><p class="achievement-state">${a.unlocked ? '已完成成就' : '尚未解鎖'}・${a.current}／${a.target}</p><div class="achievement-progress"><i style="width:${a.current / a.target * 100}%"></i></div>${body}${a.unlocked ? `<button type="button" class="secondary-action" data-achievement-share="${a.id}">分享此成就</button>` : ''}</div></article>`;
+      const certificate = a.id === 'master' && a.unlocked && journey
+        ? '<button type="button" class="secondary-action" data-open-certificate>查看或產生紀念證書</button>'
+        : '';
+      return `<article class="achievement-detail-card ${a.unlocked ? 'unlocked' : 'locked'}"><img src="${a.asset}" alt="${esc(a.title)}正式成就紀念章"><div><h4>${esc(a.title)}</h4><p class="achievement-state">${a.unlocked ? '已完成成就' : '尚未解鎖'}・${a.current}／${a.target}</p><div class="achievement-progress"><i style="width:${a.current / a.target * 100}%"></i></div>${body}${a.unlocked ? `<button type="button" class="secondary-action" data-achievement-share="${a.id}">分享此成就</button>` : ''}${certificate}</div></article>`;
     }).join('');
   }
 
@@ -46,6 +50,7 @@
 
   function render(detail) {
     if (!window.mazuAchievements || !detail?.temples) return;
+    journey = detail.journey;
     last = window.mazuAchievements.calculate(detail.temples, detail.records);
     renderCard();
   }

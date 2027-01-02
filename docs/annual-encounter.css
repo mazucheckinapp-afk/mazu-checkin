@@ -17,3 +17,17 @@
 #annualAlbumManagement select, #annualAlbumManagement input { color: #6f261c; background: #fff8e9; }
 #annualAlbumManagement [data-uncertain-fields] { display: grid; gap: 10px; }
 #annualRollover button { min-height: 44px; margin: 5px 6px 5px 0; padding: 8px 14px; border: 1px solid #a85a35; border-radius: 10px; background: #fff8e9; color: #6f261c; font: inherit; }
+
+.annual-encounter [hidden] { display:none !important; }
+.annual-encounter .stamp-locked { filter:grayscale(1); }
+.encounter-dialog canvas { border-radius:0; background:transparent; }
+.collection-fold { margin-top:12px; color:#712e21; text-align:left; }
+.collection-fold summary { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; min-height:44px; box-sizing:border-box; background:#fff6e2; border:1px solid #d8b57b; border-radius:12px; cursor:pointer; font-weight:700; }
+.collection-fold summary::-webkit-details-marker { display:none; }
+.collection-fold summary::after { content:'▾'; color:#91401c; }
+.collection-fold details[open] > summary::after, .collection-fold[open] > summary::after { transform:rotate(180deg); }
+.collection-fold details { margin-top:8px; }
+.collection-fold details summary { background:#fffdf8; }
+.annual-encounter .stamp-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
+.annual-encounter .stamp-grid button { padding:4px; margin:0; min-width:0; font-size:.8rem; overflow-wrap:anywhere; }
+.annual-encounter .stamp-grid canvas { margin:0 auto 5px; width:100%; }

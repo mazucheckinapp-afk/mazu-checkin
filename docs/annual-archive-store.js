@@ -81,6 +81,7 @@
     for (const year of years) meta.put({key:`annual-artwork:${year}`,kind:'annual-artwork',schemaVersion:1,year,version:artwork.set.version});
   }
   async function prepareArchive(year, options = {}) {
+    await window.mazuJourneys.ensureStampMigration();
     if (!validYear(year)) throw new Error('年度不正確。');
     await window.mazuJourneys.getHomeStory();
     const database = await window.mazuJourneys.open(), names=['journeyMeta','journeyVisits','journeys'];
@@ -306,6 +307,7 @@
   // visits, journeys, certificates, or any separate image store. IndexedDB
   // retains any Blob still referenced by those records.
   async function inspectDeletion(year) {
+    await window.mazuJourneys.ensureStampMigration();
     if (!editingTestGate() || !validYear(year)) throw new Error('年度管理尚未開放。');
     const database = await window.mazuJourneys.open();
     const records = await new Promise((resolve, reject) => {
@@ -319,7 +321,7 @@
     const snapshot = rows.find(row => row.key === PREFIX + year) || null;
     if (!story && !snapshot) throw new Error('找不到指定年度紀念冊。');
     if (rows.some(row => row.key === `annual-deleted:${year}`)) throw new Error('年度刪除標記已存在。');
-    if (rows.some(row => (row?.year === year || typeof row?.key === 'string' && row.key.endsWith(`:${year}`)) && ![STORY_PREFIX + year, PREFIX + year, `annual-recreated:${year}`, `annual-artwork:${year}`].includes(row.key))) throw new Error('年度資料包含未識別的獨立紀錄，已停止刪除。');
+    if (rows.some(row => !row.key?.startsWith('encounter:history:') && !row.key?.startsWith('encounter:free:') && !row.key?.startsWith('story-deleted:') && (row?.year === year || typeof row?.key === 'string' && row.key.endsWith(`:${year}`)) && ![STORY_PREFIX + year, PREFIX + year, `annual-recreated:${year}`, `annual-artwork:${year}`].includes(row.key))) throw new Error('年度資料包含未識別的獨立紀錄，已停止刪除。');
     const artworkRef=rows.find(row=>row.key===`annual-artwork:${year}`);
     if (artworkRef && (!snapshot || artworkRef.kind!=='annual-artwork' || artworkRef.schemaVersion!==1 || artworkRef.year!==year || !/^sha256:[a-f0-9]{64}$/.test(artworkRef.version) || unknown(artworkRef,['key','kind','schemaVersion','year','version']))) throw new Error('年度素材引用無法安全辨識。');
     if (!story || story.kind !== 'pilgrimage-story' || story.year !== year || story.schemaVersion !== 1 || (story.status != null && story.status !== 'draft') ||

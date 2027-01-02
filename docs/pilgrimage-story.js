@@ -10,7 +10,7 @@
     encounter: {
       name: '遇見',
       action: '遇見照片',
-      saved: '遇見照片已儲存，待未來封存旅程。',
+      saved: '遇見照片已儲存。',
       moods: ['感恩', '喜悅', '感動', '不捨', '成長', '其他'],
       reflectionLabel: '遇見的初衷／心得（選填）'
     }
@@ -32,12 +32,16 @@
   let dialog;
   let draft = null;
   let opener = null;
-  let previewUrl = null;
+  let previewView = null;
   let otherPreviewUrl = null;
   let previewBlob = null;
-  let boardUrls = {}, boardOwned = {}, boardVersions = {}, boardReleased = false;
+  const photoViews = {};
+  let boardReleased = false;
+  let homeRefreshPending = false;
   let selectionVersion = 0;
   const photoRetries = {};
+  let protectionState;
+  let protectionCheck = 0;
   let mainStatus = '';
   const pointers = new Map();
   let dragStart = null;
@@ -48,8 +52,8 @@
   const storyRoot = () => document.getElementById('pilgrimageStory');
   const hasPhoto = side => Boolean(story?.[side]?.photo);
   const revoke = url => { if (url) URL.revokeObjectURL(url); };
-  const clearBoardUrls = () => { Object.keys(SIDES).forEach(side => {boardVersions[side]=(boardVersions[side]||0)+1;const image=$(`[data-story-photo="${side}"]`,storyRoot());if(image)image.removeAttribute('src');(boardOwned[side]||new Set()).forEach(revoke);delete boardOwned[side];delete boardUrls[side]}); };
-  const clearPreviewUrl = () => { revoke(previewUrl); previewUrl = null; previewBlob = null; };
+  const clearBoardUrls = () => Object.values(photoViews).forEach(view => view.clear());
+  const clearPreviewUrl = () => { previewView?.clear(); previewView = null; previewBlob = null; };
   const safeText = value => typeof value === 'string' ? value : '';
   const imageAlt = side => `已儲存的${sideConfig(side).action}`;
 
@@ -90,39 +94,44 @@
     });
   }
 
-  function renderStory() {
+  function renderStory({side: savedSide, operation} = {}) {
     const root = storyRoot();
     if (!root) return;
-    Object.keys(SIDES).forEach(side => {
-      const entry = story?.[side];
-      const image = $(`[data-story-photo="${side}"]`, root);
-      const button = $(`[data-story-open="${side}"]`, root);
-      if (image) {
-        image.hidden = !entry?.photo;
-        image.parentElement.hidden = !entry?.photo;
-        if (entry?.photo) {
-          const version=boardVersions[side]=(boardVersions[side]||0)+1;
-          const url=URL.createObjectURL(entry.photo), previous=boardUrls[side], preload=new Image();(boardOwned[side] ||= new Set()).add(url);
-          preload.onload=()=>{if(boardVersions[side]!==version){revoke(url);boardOwned[side]?.delete(url);return}image.onload=()=>{if(boardVersions[side]!==version||image.getAttribute('src')!==url)return;boardUrls[side]=url;if(photoRetries[side]){photoRetries[side]=0;if(!Object.values(photoRetries).some(Boolean)&&mainStatus.startsWith('照片暫時無法'))updateMainStatus('');showPhotoProtection().catch(()=>{})}(boardOwned[side]||new Set()).forEach(old=>{if(old!==url){revoke(old);boardOwned[side].delete(old)}});setPhotoTransform(image,story?.[side]?.transform)};image.onerror=()=>{if(boardVersions[side]!==version)return;image.onerror=null;if(previous)image.src=previous;else image.removeAttribute('src');revoke(url);boardOwned[side]?.delete(url);console.warn('已保存照片顯示失敗',side);retryStoredPhoto(side)};image.src=url};
-          preload.onerror=()=>{revoke(url);boardOwned[side]?.delete(url);if(boardVersions[side]===version){console.warn('已保存照片預載失敗',side);retryStoredPhoto(side)}};
-          preload.src=url;
-          image.alt = imageAlt(side);
-          setPhotoTransform(image, entry.transform);
-        } else {
-          boardVersions[side]=(boardVersions[side]||0)+1;image.removeAttribute('src');(boardOwned[side]||new Set()).forEach(revoke);delete boardOwned[side];delete boardUrls[side];
-          image.alt = '';
-          setPhotoTransform(image, defaultTransform());
-        }
-      }
+    const rendering = Object.keys(SIDES).map(side => {
+      const button = $("[data-story-open=" + side + "]", root);
       if (button) {
         button.disabled = annualBusy;
-        button.setAttribute('aria-label', `${entry?.photo ? '編輯' : '拍攝或選擇'}${sideConfig(side).action}`);
-        button.textContent = entry?.photo ? `編輯${sideConfig(side).action}` : `拍攝${sideConfig(side).action}`;
+        button.textContent = (hasPhoto(side) ? '編輯' : '拍攝') + sideConfig(side).action;
+        button.setAttribute('aria-label', (hasPhoto(side) ? '編輯' : '拍攝或選擇') + sideConfig(side).action);
       }
+      const image = $("[data-story-photo=" + side + "]", root);
+      if (!image) return;
+      const view = photoViews[side] ||= window.mazuPhotoView.create(image, {
+        area:side,
+        measure:photo=>Object.fromEntries(['x','y','scale'].map(key=>[key,parseFloat(photo.style.getPropertyValue('--story-'+key))])),
+        read: async () => (await window.mazuJourneys.getHomeStory())?.[side],
+        paint: (photo, entry) => {
+          photo.hidden = photo.parentElement.hidden = !entry?.photo;
+          photo.alt = entry?.photo ? imageAlt(side) : '';
+          setPhotoTransform(photo, entry?.transform);
+          if (photoRetries[side]) {
+            delete photoRetries[side];
+            if (!Object.values(photoRetries).some(Boolean) && mainStatus.startsWith('照片暫時無法')) updateMainStatus('');
+            paintPhotoProtection();
+          }
+        },
+        failed: () => {
+          photoRetries[side] = true;
+          updateMainStatus('照片暫時無法讀取，原資料仍保留，可重新載入照片。');
+          paintPhotoProtection();
+        }
+      });
+      return view.show(story?.[side],side===savedSide ? {operation} : {});
     });
     renderSummary();
     renderAnnualControls();
     updateMainStatus();
+    return Promise.all(rendering);
   }
 
   function renderAnnualControls() {
@@ -143,26 +152,54 @@
     manual.disabled=annualBusy || annualClockPending;
   }
 
-  function retryStoredPhoto(side) {
-    updateMainStatus('照片暫時無法顯示，原資料仍保留。正在重新讀取…');
-    const notice=$('[data-photo-protection]',storyRoot());if(notice){notice.hidden=false;notice.querySelector('[data-photo-protection-text]').textContent='照片暫時無法顯示，原資料仍保留；可重新載入照片。'}
-    if(photoRetries[side]) { updateMainStatus('照片暫時無法讀取，原資料仍保留；可按重新載入照片。'); return; }
-    photoRetries[side]=1;
-    loadYear(storyYear).catch(()=>updateMainStatus('照片暫時無法讀取，原資料仍保留；可按重新載入照片。'));
-  }
-  async function showPhotoProtection() {
-    const root=storyRoot();if(!root)return;
+  function paintPhotoProtection() {
+    const root=storyRoot();
+    if (!root) return;
     let notice=$('[data-photo-protection]',root);
-    if(!notice){notice=document.createElement('div');notice.dataset.photoProtection='';notice.setAttribute('role','status');notice.style.cssText='margin:12px 0;padding:14px;border:1px solid #d5ad60;border-radius:12px;background:#fcf3e1;line-height:1.6';notice.hidden=true;notice.innerHTML='<p data-photo-protection-text></p><button type="button" data-photo-reload style="min-height:44px">重新載入照片</button>';$('#pilgrimageStoryStatus',root)?.after(notice);notice.querySelector('[data-photo-reload]').addEventListener('click',async()=>{try{await loadYear(storyYear);window.dispatchEvent(new Event('mazu-photo-reload'));await showPhotoProtection();}catch{updateMainStatus('照片暫時無法讀取，原資料仍保留。')}})}
-    try{const result=await window.mazuJourneys.inspectPhotoProtection();notice.hidden=!result.pending&&!Object.values(photoRetries).some(Boolean);if(result.pending)notice.querySelector('[data-photo-protection-text]').textContent='上次照片儲存尚未確認完成，請保留目前資料，勿清除網站資料；可建立含保護照片的備份，還原暫時停止，請尋求協助。'}catch{notice.hidden=false;notice.querySelector('[data-photo-protection-text]').textContent='目前無法確認照片儲存狀態，請保留網站資料並尋求協助。'}
+    if (!notice) {
+      notice=document.createElement('div');
+      notice.dataset.photoProtection='';
+      notice.setAttribute('role','status');
+      notice.style.cssText='margin:12px 0;padding:14px;border:1px solid #d5ad60;border-radius:12px;background:#fcf3e1;line-height:1.6';
+      notice.innerHTML='<p data-photo-protection-text></p><button type="button" data-photo-reload style="min-height:44px">重新載入照片</button>';
+      $('#pilgrimageStoryStatus',root)?.after(notice);
+      $('[data-photo-reload]',notice).addEventListener('click',async()=>{
+        try {
+          await loadYear(storyYear);
+          window.dispatchEvent(new Event('mazu-photo-reload'));
+        } catch { updateMainStatus('照片暫時無法讀取，原資料仍保留。'); }
+      });
+    }
+    const displayFailed=Object.values(photoRetries).some(Boolean);
+    notice.hidden=!protectionState && !displayFailed;
+    $('[data-photo-reload]',notice).hidden=!displayFailed;
+    $('[data-photo-protection-text]',notice).textContent=protectionState==='pending'
+      ? '上次照片儲存尚未確認完成，請保留目前資料，勿清除網站資料；可建立含保護照片的備份，還原暫時停止，請尋求協助。'
+      : protectionState==='unknown'
+        ? '目前無法確認照片儲存狀態，請保留網站資料並尋求協助。'
+        : displayFailed ? '照片暫時無法讀取，原資料仍保留，可重新載入照片。' : '';
   }
-  async function loadYear(year) {
+
+  async function showPhotoProtection() {
+    const check=++protectionCheck;
+    try {
+      const result=await window.mazuJourneys.inspectPhotoProtection();
+      if (check!==protectionCheck) return;
+      protectionState=result.pending ? 'pending' : null;
+    } catch {
+      if (check!==protectionCheck) return;
+      protectionState='unknown';
+    }
+    paintPhotoProtection();
+  }
+  async function loadYear(year, {ifChanged = false} = {}) {
     const version=++annualLoadVersion;
     const next=await window.mazuJourneys.getHomeStory();
     if(version!==annualLoadVersion)return;
+    if (ifChanged && next?.revision === story?.revision) return;
     storyYear=year;story=next;annualArchive=null;annualDeleted=false;annualArtworkError='';annualArtworkVersion=null;
     const yearNode=$('[data-story-year]',storyRoot());if(yearNode)yearNode.hidden=true;
-    renderStory();
+    await renderStory();
     await showPhotoProtection();
   }
 
@@ -246,17 +283,37 @@
     const viewport = $('[data-story-editor-preview]', dialog);
     const image = $('[data-story-editor-image]', dialog);
     if (!viewport || !image) return;
-    if (draft.photo !== previewBlob) {
-      image.removeAttribute('src');
-      clearPreviewUrl();
-      if (draft.photo) {
-        previewBlob = draft.photo;
-        previewUrl = URL.createObjectURL(draft.photo);
-        const currentUrl=previewUrl, editorDraft=draft;
-        image.onload = () => { if (dialog?.open && draft===editorDraft && previewUrl===currentUrl) {draft.photoError=false;draft.previewRetries=0;applyEditorTransform();const save=$('[data-story-save]',dialog);if(save)save.disabled=Boolean(draft.busy);if($('[data-story-editor-status]',dialog)?.textContent.startsWith('照片暫時無法'))setEditorStatus('');const retry=$('[data-story-retry]',dialog);if(retry)retry.hidden=true} };
-        image.onerror = async () => { if(draft!==editorDraft || previewUrl!==currentUrl)return;draft.photoError=true;const retry=$('[data-story-retry]',dialog);if(retry)retry.hidden=false;const save=$('[data-story-save]',dialog);if(save)save.disabled=true;setEditorStatus('照片暫時無法讀取，原資料仍保留；可關閉後重新開啟。','error');console.warn('照片編輯預覽讀取失敗',draft.side);if(draft.previewRetries||draft.photoSelected)return;draft.previewRetries=1;try{const stored=await window.mazuJourneys.getHomeStory();if(draft!==editorDraft || previewUrl!==currentUrl || stored?.revision!==draft.revision || !stored?.[draft.side]?.photo)return;draft.photo=stored[draft.side].photo;previewBlob=null;updateEditorPreview()}catch(error){console.warn('照片編輯預覽重新讀取失敗',error)} };
-        image.src = previewUrl;
-      } else image.removeAttribute('src');
+    if (draft.photo && draft.photo !== previewBlob) {
+      const active = draft;
+      previewBlob = active.photo;
+      active.photoError = true;
+      previewView ||= window.mazuPhotoView.create(image, {
+        area:active.side+'-editor',
+        read: async () => {
+          if (active.photoSelected) return active;
+          const saved = await window.mazuJourneys.getHomeStory();
+          if (draft !== active || saved?.revision !== active.revision || !saved?.[active.side]?.photo) {
+            throw new Error('照片資料已變更，請重新開啟編輯。');
+          }
+          return saved[active.side];
+        },
+        paint: () => {
+          if (draft !== active) return;
+          active.photoError = false;
+          $('[data-story-save]',dialog).disabled = active.busy;
+          $('[data-story-retry]',dialog).hidden = true;
+          if ($('[data-story-editor-status]',dialog).textContent.startsWith('照片暫時無法')) setEditorStatus('');
+          applyEditorTransform();
+        },
+        failed: () => {
+          if (draft !== active) return;
+          active.photoError = true;
+          $('[data-story-save]',dialog).disabled = true;
+          $('[data-story-retry]',dialog).hidden = false;
+          setEditorStatus('照片暫時無法讀取，原資料仍保留，可重新載入照片。','error');
+        }
+      });
+      previewView.show(active);
     }
     image.hidden = !draft.photo;
     image.parentElement.hidden = !draft.photo;
@@ -283,7 +340,9 @@
     dialog.addEventListener('close', () => {
       selectionVersion++;
       clearPreviewUrl();
+      $('[data-story-editor-other]',dialog)?.removeAttribute('src');
       revoke(otherPreviewUrl); otherPreviewUrl = null;
+      dialog.querySelectorAll('.story-template,.story-template-encounter,.story-template-tape').forEach(image=>image.removeAttribute('src'));
       revoke(editorArtworkUrl); editorArtworkUrl = null;
       pointers.clear();
       dragStart = null;
@@ -291,6 +350,10 @@
       draft = null;
       if (opener?.isConnected) opener.focus();
       opener = null;
+      if (homeRefreshPending) {
+        homeRefreshPending = false;
+        loadYear(storyYear, {ifChanged:true}).catch(()=>{});
+      }
     });
     dialog.addEventListener('click', event => {
       const target = event.target.closest('button');
@@ -313,7 +376,7 @@
           applyEditorTransform();
         }
       }
-      if (target.hasAttribute('data-story-retry') && draft && !draft.busy) { const active=draft; (async()=>{try{if(!active.photoSelected){const h=await window.mazuJourneys.getHomeStory();if(draft!==active||h?.revision!==active.revision||!h?.[active.side]?.photo)throw new Error('照片資料已變更，請重新開啟編輯。');active.photo=h[active.side].photo}active.previewRetries=1;previewBlob=null;updateEditorPreview()}catch(error){setEditorStatus(error.message||'照片重新讀取失敗，原資料仍保留。','error')}})(); }
+      if (target.hasAttribute('data-story-retry') && draft && !draft.busy) { const active=draft; (async()=>{try{if(!active.photoSelected){const h=await window.mazuJourneys.getHomeStory();if(draft!==active||h?.revision!==active.revision||!h?.[active.side]?.photo)throw new Error('照片資料已變更，請重新開啟編輯。');active.photo=h[active.side].photo}previewBlob=null;updateEditorPreview()}catch(error){setEditorStatus(error.message||'照片重新讀取失敗，原資料仍保留。','error')}})(); }
       if (target.hasAttribute('data-story-delete')) deletePhoto();
     });
     dialog.addEventListener('submit', event => {
@@ -499,13 +562,19 @@
       transform: { ...draft.transform },
       updatedAt: new Date().toISOString()
     };
+    const side=draft.side;
+    const operation=window.mazuPhotoView.begin(side,snapshot.transform);
     try {
-      await window.mazuJourneys.saveHomeStorySide(draft.side, snapshot, draft.revision);
-      story = await window.mazuJourneys.getHomeStory();
+      const committed = await window.mazuJourneys.saveHomeStorySide(side, snapshot, draft.revision,{area:side,operation});
+      window.mazuPhotoView.record(side,'save-verified',{operation,expected:committed[side].transform});
+      annualLoadVersion++;
+      story = committed;
       mainStatus = sideConfig(draft.side).saved;
-      renderStory();
+      await renderStory({side,operation});
       dialog.close();
+      showPhotoProtection().catch(()=>{});
     } catch (error) {
+      window.mazuPhotoView.record(side,'save-rejected',{operation,error});
       if (!draft) return;
       draft.busy = false;
       updateEditorPreview();
@@ -524,7 +593,7 @@
     try {
       story = await window.mazuJourneys.deleteHomeStorySide(draft.side, draft.revision);
       mainStatus = '';
-      renderStory();
+      await renderStory();
       dialog.close();
     } catch (error) {
       if (!draft) return;
@@ -550,7 +619,6 @@
       mainStatus = '暫時無法讀取本機故事資料；請允許網站儲存資料後重新載入。';
       root.querySelectorAll('[data-story-open]').forEach(button => { button.disabled = true; });
     }
-    renderStory();
   }
 
   document.addEventListener('click', event => {
@@ -565,7 +633,11 @@
   window.addEventListener('pageshow', event => { if ((event.persisted || boardReleased) && storyYear) { boardReleased=false; loadYear(storyYear).catch(()=>{boardReleased=true;updateMainStatus('照片暫時無法顯示，請重新開啟頁面。');}); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && storyYear) { boardReleased=false; loadYear(storyYear).catch(()=>{boardReleased=true;}); } });
   window.addEventListener('mazu-photo-protection-changed', () => { showPhotoProtection().catch(()=>{}); });
-  window.addEventListener('mazu-home-story-changed', () => { if (!dialog?.open && storyYear) loadYear(storyYear).catch(()=>{}); });
+  window.addEventListener('mazu-home-story-changed', () => {
+    if (!storyYear) return;
+    if (dialog?.open) homeRefreshPending = true;
+    else loadYear(storyYear, {ifChanged:true}).catch(()=>{});
+  });
   window.addEventListener('mazu-pilgrimage-story-changed', async event => {
     if ((!event.detail?.restored && !event.detail?.annualChanged) || !storyYear) return;
     try {

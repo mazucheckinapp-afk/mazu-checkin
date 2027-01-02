@@ -50,15 +50,6 @@
     return state.temples.filter(temple => validVisit(state.records.get(temple.id)));
   }
 
-  function showCertificateControl(container, completed) {
-    const control = document.createElement('div');
-    control.className = 'certificate-lock card';
-    control.innerHTML = completed
-      ? '<h3><span class="certificate-emblem" aria-hidden="true">✦</span> 巡禮完成紀念證書</h3><p class="muted">已完成全部有效印章，可在本機產生非官方紀念證書。</p><button type="button" data-open-certificate>產生紀念證書</button>'
-      : `<h3><span class="certificate-emblem" aria-hidden="true">✦</span> 巡禮完成紀念證書</h3><p class="muted">集滿全部 ${state.temples.length} 枚有效印章後即可解鎖。目前尚差 ${state.temples.length - validTemples().length} 枚。</p>`;
-    container.append(control);
-  }
-
   function render() {
     const host = document.getElementById('stampCards');
     if (!host || !state.temples.length) return;
@@ -90,8 +81,6 @@
       return `<article class="stamp-card ${earned ? 'earned' : 'locked'}"><span class="lock" aria-hidden="true">${earned ? '✓' : '🔒'}</span><button type="button" data-open-stamp="${escapeHtml(temple.id)}" aria-label="查看${escapeHtml(temple.name)}巡禮紀念章"><span class="stamp-art"><img src="${escapeHtml(assetFor(temple.id))}" onerror="this.onerror=null;this.src='./images/stamps/placeholder.svg'" alt="${escapeHtml(temple.name)}${earned ? (official ? '巡禮紀念章' : '暫用紀念章') : '未取得紀念章'}"></span><strong class="stamp-name">${escapeHtml(temple.name)}</strong><small>${earned ? `首次取得：${date(visit.time)}` : '尚未取得'}</small>${official ? '<small class="official">巡禮紀念章</small>' : '<small class="temporary">暫用圖稿</small>'}</button></article>`;
     }).join('') || '<div class="empty">此篩選條件沒有印章。</div>';
     document.getElementById('stampCount').textContent = `已收集 ${stamped.length}／${state.temples.length} 枚`;
-    details.querySelector('.certificate-lock')?.remove();
-    showCertificateControl(details, stamped.length === state.temples.length && state.temples.length > 0);
   }
 
   function dialog(id, className = 'sheet info-sheet') {
@@ -142,13 +131,31 @@
       return modal;
   }
 
-  function openCertificate() {
+  const certificateEligible = () => window.mazuAchievements.calculate(state.temples,state.records)
+    .achievements.some(item => item.id === 'master' && item.unlocked);
+
+  async function openCertificate() {
+    const journey = state.journey;
+    if (!journey || !certificateEligible()) return;
+    const saved = await window.mazuJourneys.getCertificate(journey.id);
+    if (state.journey?.id !== journey.id || !certificateEligible()) return;
+    if (saved?.imageDataUrl) {
+      if (!/^data:image\/png;base64,[a-z0-9+/=]+$/i.test(saved.imageDataUrl)) throw Error('證書圖片格式不正確。');
+      showCertificate(saved.imageDataUrl, journey.status === 'active');
+      return;
+    }
+    if (journey.status !== 'active') throw Error('此歷史旅程尚未保存證書。');
+    certificateForm();
+  }
+
+  function certificateForm() {
     const modal = dialog('certificateModal', 'sheet certificate-dialog');
     let savedName = '';
     let baseline = null; try { baseline = personalValue(nameKey); savedName = baseline || ''; } catch {}
+    modal.dataset.journeyId = state.journey.id;
     modal.dataset.nameBaseline = JSON.stringify(baseline);
     modal.innerHTML = `<h2>巡禮完成紀念證書</h2><div class="info-body"><p>請輸入要印在本機紀念證書上的姓名或暱稱。資料只保存在此裝置，不會上傳。</p><label>姓名或暱稱<input id="certificateName" maxlength="30" value="${escapeHtml(savedName)}"></label></div><button type="button" data-generate-certificate>產生 PNG 紀念證書</button><button type="button" class="secondary" data-close-passport-dialog>取消</button>`;
-    modal.showModal();
+    if (!modal.open) modal.showModal();
   }
 
   function certificateCanvas(name) {
@@ -171,17 +178,24 @@
   }
 
   async function generateCertificate() {
+    const journey = state.journey;
+    const dialogNode = document.getElementById('certificateModal');
+    if (!journey || journey.status !== 'active' || dialogNode.dataset.journeyId !== journey.id || !certificateEligible()) return;
     const name = document.getElementById('certificateName')?.value.trim() || '';
     try { await window.mazuJourneys.setPersonalSetting(nameKey, name, JSON.parse(document.getElementById('certificateModal')?.dataset.nameBaseline || 'null')); await refreshPersonal(); } catch { alert('姓名設定未能保存，請重試。'); return; }
+    if (state.journey?.id !== journey.id || !certificateEligible()) return;
     const canvas = certificateCanvas(name);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) return;
-    try { await window.mazuJourneys.saveCertificate(state.journey, { name, completedAt: state.journey?.completedAt || new Date().toISOString(), imageDataUrl: canvas.toDataURL('image/png'), certificateVersion: 1 }); } catch (error) { alert(error.message || '證書資料未能保存。'); return; }
-    const url = URL.createObjectURL(blob);
+    const imageDataUrl = canvas.toDataURL('image/png');
+    try { await window.mazuJourneys.saveCertificate(journey, { name, completedAt: journey.completedAt || new Date().toISOString(), imageDataUrl, certificateVersion: 1 }); } catch (error) { alert(error.message || '證書資料未能保存。'); return; }
+    showCertificate(imageDataUrl, true);
+  }
+
+  function showCertificate(url, editable) {
     const modal = dialog('certificateModal', 'sheet certificate-dialog');
-    modal.innerHTML = `<h2>紀念證書已產生</h2><img class="certificate-preview" src="${url}" alt="巡禮完成紀念證書預覽"><a class="actions" download="mazu-pilgrimage-certificate.png" href="${url}">儲存 PNG 圖片</a><button type="button" data-share-certificate>分享圖片</button><button type="button" class="secondary" data-close-passport-dialog>關閉</button>`;
+    modal.dataset.journeyId = state.journey.id;
+    modal.innerHTML = `<h2>巡禮完成紀念證書</h2><img class="certificate-preview" src="${url}" alt="巡禮完成紀念證書預覽"><a class="actions" download="mazu-pilgrimage-certificate.png" href="${url}">儲存 PNG 圖片</a><button type="button" data-share-certificate>分享圖片</button>${editable ? '<button type="button" data-edit-certificate>重新產生紀念證書</button>' : ''}<button type="button" class="secondary" data-close-passport-dialog>關閉</button>`;
     modal.dataset.certificateUrl = url;
-    modal.dataset.certificateName = name;
+    if (!modal.open) modal.showModal();
   }
 
   async function shareCertificate() {
@@ -195,6 +209,7 @@
   }
 
   document.addEventListener('mazu-render', event => {
+    state.journey = event.detail.journey;
     state.temples = event.detail.temples;
     state.records = event.detail.records;
     render();
@@ -206,8 +221,12 @@
     if (button.dataset.openStamp) openStamp(button.dataset.openStamp);
     if (button.hasAttribute('data-toggle-sound')) { const next = preferences(); next.sound = !next.sound; savePreferences(next).catch(()=>alert('設定未能保存，請重試。')); }
     if (button.hasAttribute('data-toggle-vibration')) { const next = preferences(); next.vibration = !next.vibration; savePreferences(next); render(); }
-    if (button.hasAttribute('data-open-certificate')) openCertificate();
-    if (button.hasAttribute('data-generate-certificate')) generateCertificate();
+    if (button.hasAttribute('data-open-certificate')) openCertificate().catch(error=>alert(error.message));
+    if (button.hasAttribute('data-edit-certificate') && state.journey?.id === button.closest('dialog').dataset.journeyId) certificateForm();
+    if (button.hasAttribute('data-generate-certificate') && !button.disabled) {
+      button.disabled = true;
+      generateCertificate().finally(()=>{button.disabled=false;});
+    }
     if (button.hasAttribute('data-share-certificate')) shareCertificate();
     if (button.dataset.passportRecord) document.dispatchEvent(new CustomEvent('mazu-passport-record', { detail: button.dataset.passportRecord }));
     if (button.hasAttribute('data-close-passport-dialog')) button.closest('dialog')?.close();
